@@ -4,347 +4,432 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ORBIT MEDIA</title>
-
+<title>WSFlix TV</title>
 <style>
+:root {
+  --bg:#080b12;
+  --panel:#111827;
+  --red:#e50935;
+  --text:#fff;
+  --muted:#a4adbd;
+}
 *{box-sizing:border-box}
 body{
- margin:0;
- background:#080b14;
- color:white;
- font-family:Arial,sans-serif;
- overflow-x:hidden;
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  overflow-x:hidden;
 }
-.app{padding:35px 5%}
+button,a,input{font:inherit}
+button,a{
+  color:inherit;
+  text-decoration:none;
+}
 header{
- display:flex;
- justify-content:space-between;
- align-items:center;
- margin-bottom:30px;
+  height:85px;
+  padding:0 5%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  background:linear-gradient(180deg,#080b12,transparent);
+  position:relative;
+  z-index:5;
 }
 .logo{
- font-size:25px;
- font-weight:bold;
- letter-spacing:3px;
+  font-size:34px;
+  font-weight:900;
+  letter-spacing:-2px;
 }
-.logo span{color:#8465ff}
-.clock{font-size:20px;font-weight:bold}
+.logo span{color:var(--red)}
+.nav{display:flex;align-items:center;gap:18px}
+.nav a,.search-btn{
+  background:#151c29;
+  border:1px solid #263247;
+  padding:14px 22px;
+  border-radius:12px;
+  font-size:17px;
+  cursor:pointer;
+}
+.search-btn{
+  font-size:24px;
+  padding:10px 17px;
+}
+.clock{color:var(--muted);font-size:17px}
+main{padding:10px 5% 60px}
 .hero{
- min-height:350px;
- padding:45px;
- border-radius:25px;
- background:
- linear-gradient(90deg,#080b14 5%,#080b14dd 45%,transparent),
- radial-gradient(circle at 75% 30%,#a14b72,#292451 55%,#10172d);
- display:flex;
- align-items:center;
- border:1px solid #ffffff20;
+  min-height:340px;
+  border-radius:25px;
+  padding:45px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:
+    radial-gradient(circle at 80% 30%,#6e1736 0,transparent 35%),
+    linear-gradient(110deg,#191e31,#310e22 65%,#101827);
+  border:1px solid #333044;
+  margin-bottom:35px;
 }
-.hero-content{max-width:550px}
-.tag{
- color:#ad9bff;
- letter-spacing:3px;
- font-size:12px;
- font-weight:bold;
+.eyebrow{
+  color:#ff5577;
+  font-weight:bold;
+  letter-spacing:3px;
+  font-size:14px;
 }
-h1{font-size:48px;margin:15px 0}
-.hero p{color:#c1c6d5;line-height:1.6;font-size:17px}
-button{
- border:2px solid transparent;
- cursor:pointer;
- color:white;
+.hero h1{
+  font-size:54px;
+  margin:12px 0;
+  letter-spacing:-2px;
 }
+.hero p{
+  color:#c4c9d4;
+  font-size:19px;
+  max-width:600px;
+  line-height:1.5;
+}
+.hero-actions{display:flex;gap:15px;margin-top:18px}
 .action{
- padding:15px 23px;
- border-radius:10px;
- background:white;
- color:#111;
- font-weight:bold;
- margin:10px 8px 0 0;
+  background:var(--red);
+  padding:16px 26px;
+  border-radius:12px;
+  font-weight:bold;
+  display:inline-block;
+  border:2px solid transparent;
 }
-.secondary{
- background:#ffffff20;
- color:white;
- border-color:#ffffff30;
+.action.secondary{background:#263044}
+.section{margin:35px 0}
+.section-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:17px;
 }
-h2{font-size:22px;margin:35px 0 18px}
+.section h2{font-size:25px;margin:0}
+.section-head small{color:var(--muted)}
+.cards{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:17px;
+}
+.card{
+  min-width:0;
+  background:#111827;
+  border:2px solid transparent;
+  border-radius:15px;
+  overflow:hidden;
+  transition:.15s;
+  display:block;
+}
+.poster{
+  height:175px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:15px;
+  font-weight:900;
+  font-size:22px;
+  background:linear-gradient(145deg,#242d45,#60142d);
+}
+.poster.p2{background:linear-gradient(145deg,#162d48,#0b665d)}
+.poster.p3{background:linear-gradient(145deg,#44234c,#a54b35)}
+.poster.p4{background:linear-gradient(145deg,#202e55,#77521b)}
+.poster.p5{background:linear-gradient(145deg,#152e39,#55233b)}
+.card-info{padding:13px}
+.card-info strong{
+  display:block;
+  font-size:16px;
+  line-height:1.35;
+  min-height:43px;
+}
+.card-info small{color:var(--muted);font-size:13px}
 .categories{
- display:grid;
- grid-template-columns:repeat(5,1fr);
- gap:15px;
+  display:grid;
+  grid-template-columns:repeat(5,1fr);
+  gap:15px;
 }
 .category{
- background:#151c2e;
- border:1px solid #ffffff15;
- border-radius:15px;
- padding:20px;
- text-align:left;
- min-height:105px;
- display:flex;
- align-items:center;
- gap:13px;
-}
-.icon{font-size:30px}
-.category strong{font-size:16px}
-.category small{
- display:block;
- color:#9ba6b8;
- margin-top:7px;
-}
-.movies{
- display:grid;
- grid-template-columns:repeat(5,1fr);
- gap:15px;
-}
-.movie{
- height:205px;
- border-radius:15px;
- position:relative;
- overflow:hidden;
- display:flex;
- align-items:flex-end;
- padding:15px;
- text-align:left;
- font-size:18px;
- font-weight:bold;
- background:#35304e;
-}
-.movie:before{
- content:"";
- position:absolute;
- inset:0;
- background:linear-gradient(0deg,#080b14,transparent);
-}
-.movie span{z-index:1}
-.m1{background:radial-gradient(circle at 50% 30%,#ffca76,#a04d52 50%,#292449)}
-.m2{background:radial-gradient(circle at 50% 30%,#71d9d0,#176a79 50%,#13243a)}
-.m3{background:radial-gradient(circle at 50% 30%,#ffad6a,#a64255 50%,#30213d)}
-.m4{background:radial-gradient(circle at 50% 30%,#b5a0ff,#51468e 50%,#161d37)}
-.m5{background:radial-gradient(circle at 50% 30%,#e4d2a0,#75624a 50%,#202c36)}
-button:focus{
- outline:3px solid white;
- outline-offset:4px;
- transform:scale(1.04);
- box-shadow:0 0 0 6px #8465ff99;
+  padding:25px 15px;
+  text-align:center;
+  border-radius:14px;
+  background:#151d2b;
+  border:2px solid transparent;
+  font-weight:bold;
+  font-size:18px;
 }
 footer{
- margin-top:35px;
- color:#778397;
- font-size:12px;
- display:flex;
- justify-content:space-between;
+  padding:30px 5%;
+  color:#727d90;
+  border-top:1px solid #202838;
+  text-align:center;
 }
-.toast{
- position:fixed;
- bottom:30px;
- left:50%;
- transform:translateX(-50%);
- background:white;
- color:#111;
- padding:14px 22px;
- border-radius:10px;
- opacity:0;
- transition:.2s;
- pointer-events:none;
+:focus-visible,.focused{
+  outline:4px solid #fff!important;
+  outline-offset:4px;
+  transform:scale(1.045);
+  box-shadow:0 0 25px #e5093570;
+  z-index:2;
 }
-.toast.show{opacity:1}
+.search-panel{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:20;
+  background:#050811f5;
+  padding:8vh 8%;
+}
+.search-panel.open{display:block}
+.search-title{font-size:38px;margin-bottom:25px}
+.search-line{display:flex;gap:15px;max-width:1000px}
+.search-line input{
+  width:100%;
+  padding:22px;
+  border-radius:12px;
+  background:#151e2e;
+  border:2px solid #39445a;
+  color:white;
+  font-size:25px;
+  outline:none;
+}
+.search-line button{
+  border:0;
+  border-radius:12px;
+  background:var(--red);
+  padding:0 30px;
+  font-size:25px;
+  font-weight:bold;
+}
+.search-hint{color:#9aa5b8;margin-top:20px}
 @media(max-width:900px){
- .app{padding:20px 4%}
- .categories,.movies{grid-template-columns:repeat(2,1fr)}
- .hero{padding:25px;min-height:300px}
- h1{font-size:35px}
+  .cards{grid-template-columns:repeat(3,1fr)}
+  .categories{grid-template-columns:repeat(3,1fr)}
+  .hero h1{font-size:38px}
+  .clock{display:none}
 }
 </style>
 </head>
-
 <body>
-<div class="app">
 
 <header>
- <div class="logo">ORBIT <span>MEDIA</span></div>
- <div class="clock" id="clock">--:--</div>
+  <div class="logo">WS<span>FLIX</span></div>
+  <nav class="nav">
+    <a href="https://meusanimes.blog/a/">Animes</a>
+    <a href="https://meusanimes.blog/e/">Episódios</a>
+    <button class="search-btn focusable" id="openSearch" aria-label="Pesquisar">🔍</button>
+  </nav>
+  <div class="clock" id="clock">--:--</div>
 </header>
 
-<section class="hero">
- <div class="hero-content">
-  <div class="tag">SUA CENTRAL DE ENTRETENIMENTO</div>
-  <h1>Tudo em um só lugar.</h1>
-  <p>
-   Uma experiência multimídia feita para sua televisão.
-   Navegue usando as setas e o botão OK do controle remoto.
-  </p>
-  <button class="action" data-name="Biblioteca">▶ Explorar biblioteca</button>
-  <button class="action secondary" data-name="Configurações">⚙ Configurações</button>
- </div>
-</section>
+<main>
+  <section class="hero">
+    <div class="eyebrow">SEU UNIVERSO DE ANIMES</div>
+    <h1>Bem-vindo ao WSFlix.</h1>
+    <p>Encontre seus animes favoritos, descubra novos episódios e aproveite sua programação na tela grande.</p>
+    <div class="hero-actions">
+      <a class="action focusable" href="https://meusanimes.blog/a/">▶ EXPLORAR ANIMES</a>
+      <button class="action secondary focusable" id="heroSearch">🔍 PESQUISAR</button>
+    </div>
+  </section>
 
-<h2>Explore por categoria</h2>
+  <section class="section">
+    <div class="section-head">
+      <h2>🔥 Em destaque</h2>
+      <small>Selecione para abrir</small>
+    </div>
+    <div class="cards">
+      <a class="card focusable" href="https://meusanimes.blog/a/one-piece/">
+        <div class="poster">ONE PIECE</div>
+        <div class="card-info"><strong>One Piece</strong><small>Aventura • Anime</small></div>
+      </a>
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster p2">DRAGON BALL</div>
+        <div class="card-info"><strong>Dragon Ball Super: Beerus</strong><small>Em lançamento</small></div>
+      </a>
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster p3">DEMON SLAYER</div>
+        <div class="card-info"><strong>Demon Slayer</strong><small>Dublado</small></div>
+      </a>
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster p4">SOLO LEVELING</div>
+        <div class="card-info"><strong>Solo Leveling</strong><small>Popular</small></div>
+      </a>
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster p5">AO ASHI</div>
+        <div class="card-info"><strong>Ao Ashi</strong><small>Últimos episódios</small></div>
+      </a>
+    </div>
+  </section>
 
-<section class="categories">
- <button class="category" data-name="Filmes">
-  <span class="icon">🎬</span>
-  <span><strong>Filmes</strong><small>Sua coleção</small></span>
- </button>
+  <section class="section">
+    <div class="section-head">
+      <h2>📺 Últimos episódios</h2>
+      <small>Atualizados na fonte</small>
+    </div>
+    <div class="cards">
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster p3">DARK SUMMONER</div>
+        <div class="card-info"><strong>Dark Summoner to Dekiteiru</strong><small>Episódio 9 • Legendado</small></div>
+      </a>
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster p4">HOTEL INHUMANS</div>
+        <div class="card-info"><strong>Hotel Inhumans 2</strong><small>Episódio 9 • Legendado</small></div>
+      </a>
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster p2">TENSEI KIZOKU</div>
+        <div class="card-info"><strong>Tensei Kizoku</strong><small>Temporada 3 • Episódio 10</small></div>
+      </a>
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster">OVERGEARED</div>
+        <div class="card-info"><strong>Overgeared</strong><small>Episódio 10</small></div>
+      </a>
+      <a class="card focusable" href="https://meusanimes.blog/">
+        <div class="poster p5">TANK CHAIR</div>
+        <div class="card-info"><strong>Tank Chair</strong><small>Episódio 9</small></div>
+      </a>
+    </div>
+  </section>
 
- <button class="category" data-name="Séries">
-  <span class="icon">📺</span>
-  <span><strong>Séries</strong><small>Temporadas</small></span>
- </button>
+  <section class="section">
+    <div class="section-head"><h2>🎭 Categorias</h2></div>
+    <div class="categories">
+      <a class="category focusable" href="https://meusanimes.blog/g/acao/">⚔️ Ação</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/aventura/">🌎 Aventura</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/fantasia/">🪄 Fantasia</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/comedia/">😂 Comédia</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/romance/">❤️ Romance</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/terror/">👻 Terror</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/drama/">🎭 Drama</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/sobrenatural/">🌙 Sobrenatural</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/esporte/">🏆 Esporte</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/">📚 Todos</a>
+    </div>
+  </section>
 
- <button class="category" data-name="Animações">
-  <span class="icon">🪐</span>
-  <span><strong>Animações</strong><small>Para todos</small></span>
- </button>
+  <section class="section">
+    <div class="section-head"><h2>📚 Acesse o catálogo</h2></div>
+    <div class="categories">
+      <a class="category focusable" href="https://meusanimes.blog/a/">Todos os animes</a>
+      <a class="category focusable" href="https://meusanimes.blog/a/">Legendados</a>
+      <a class="category focusable" href="https://meusanimes.blog/a/">Dublados</a>
+      <a class="category focusable" href="https://meusanimes.blog/g/em-lancamento/">Em lançamento</a>
+      <a class="category focusable" href="https://meusanimes.blog/">Página inicial</a>
+    </div>
+  </section>
+</main>
 
- <button class="category" data-name="Música">
-  <span class="icon">🎵</span>
-  <span><strong>Música</strong><small>Playlists</small></span>
- </button>
+<footer>WSFlix • Central de entretenimento para TV</footer>
 
- <button class="category" data-name="Arquivos locais">
-  <span class="icon">💾</span>
-  <span><strong>Arquivos locais</strong><small>USB e rede</small></span>
- </button>
-</section>
-
-<h2>Em destaque</h2>
-
-<section class="movies">
- <button class="movie m1" data-name="Horizonte">
-  <span>🌅 Horizonte</span>
- </button>
- <button class="movie m2" data-name="Oceano Azul">
-  <span>🌊 Oceano Azul</span>
- </button>
- <button class="movie m3" data-name="Noite Neon">
-  <span>🌃 Noite Neon</span>
- </button>
- <button class="movie m4" data-name="Outro Mundo">
-  <span>🚀 Outro Mundo</span>
- </button>
- <button class="movie m5" data-name="Vida Selvagem">
-  <span>🦁 Vida Selvagem</span>
- </button>
-</section>
-
-<footer>
- <span>ORBIT MEDIA • PROTÓTIPO</span>
- <span>← ↑ ↓ → NAVEGAR | OK SELECIONAR</span>
-</footer>
-
+<div class="search-panel" id="searchPanel">
+  <div class="search-title">🔍 O que vamos assistir?</div>
+  <form class="search-line" id="searchForm">
+    <input id="searchInput" type="text" placeholder="Digite o nome do anime..." autocomplete="off">
+    <button type="submit" class="focusable">BUSCAR</button>
+  </form>
+  <p class="search-hint">Digite usando o controle remoto e pressione OK em BUSCAR.</p>
+  <button class="action secondary focusable" id="closeSearch">← VOLTAR</button>
 </div>
 
-<div class="toast" id="toast"></div>
-
 <script>
-function atualizarRelogio(){
- document.getElementById("clock").textContent=
- new Date().toLocaleTimeString("pt-BR",{
-  hour:"2-digit",minute:"2-digit"
- });
+const site = "https://meusanimes.blog/";
+const panel = document.getElementById("searchPanel");
+const input = document.getElementById("searchInput");
+
+function openSearch(){
+  panel.classList.add("open");
+  setTimeout(()=>input.focus(),150);
 }
-atualizarRelogio();
-setInterval(atualizarRelogio,15000);
-
-let timer;
-
-function aviso(nome){
- const toast=document.getElementById("toast");
- toast.textContent=nome+" • Demonstração";
- toast.classList.add("show");
- clearTimeout(timer);
- timer=setTimeout(()=>{
-  toast.classList.remove("show");
- },2000);
+function closeSearch(){
+  panel.classList.remove("open");
+  document.getElementById("openSearch").focus();
 }
+document.getElementById("openSearch").onclick=openSearch;
+document.getElementById("heroSearch").onclick=openSearch;
+document.getElementById("closeSearch").onclick=closeSearch;
 
-document.querySelectorAll("[data-name]").forEach(botao=>{
- botao.addEventListener("click",()=>{
-  aviso(botao.dataset.name);
- });
+document.getElementById("searchForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const term=input.value.trim();
+  if(!term)return;
+  // Pesquisa pelo mecanismo público do próprio site
+  window.location.href=site+"?s="+encodeURIComponent(term);
 });
 
-function botoes(){
- return [...document.querySelectorAll("button")]
- .filter(b=>b.offsetParent!==null);
+function updateClock(){
+  document.getElementById("clock").textContent=
+    new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+}
+updateClock();
+setInterval(updateClock,10000);
+
+// Navegação com controle remoto
+function getItems(){
+  return [...document.querySelectorAll(
+    'a[href],button:not(:disabled),input'
+  )].filter(el=>{
+    const r=el.getBoundingClientRect();
+    return r.width>0 && r.height>0 &&
+      (panel.classList.contains("open")
+        ? panel.contains(el)
+        : !panel.contains(el));
+  });
 }
 
-function navegar(tecla){
- const lista=botoes();
- if(!lista.length)return;
-
- const atual=document.activeElement;
- const index=lista.indexOf(atual);
-
- if(index<0){
-  lista[0].focus();
-  return;
- }
-
- const a=atual.getBoundingClientRect();
- const cx=a.left+a.width/2;
- const cy=a.top+a.height/2;
-
- const direcoes={
-  ArrowLeft:[-1,0],
-  ArrowRight:[1,0],
-  ArrowUp:[0,-1],
-  ArrowDown:[0,1]
- };
-
- const [dx,dy]=direcoes[tecla];
- let melhor=null;
- let menor=Infinity;
-
- lista.forEach(el=>{
-  if(el===atual)return;
-
-  const r=el.getBoundingClientRect();
-  const x=r.left+r.width/2;
-  const y=r.top+r.height/2;
-
-  const vx=x-cx;
-  const vy=y-cy;
-  const frente=vx*dx+vy*dy;
-  const lateral=Math.abs(vx*dy-vy*dx);
-
-  if(frente>8){
-   const score=frente+lateral*2.2;
-   if(score<menor){
-    menor=score;
-    melhor=el;
-   }
-  }
- });
-
- if(melhor)melhor.focus();
+function focusFirst(){
+  const items=getItems();
+  if(items.length)items[0].focus();
 }
-
 document.addEventListener("keydown",e=>{
- if([
-  "ArrowLeft","ArrowRight",
-  "ArrowUp","ArrowDown"
- ].includes(e.key)){
-  e.preventDefault();
-  navegar(e.key);
- }
-
- if(e.key==="Enter"){
-  if(document.activeElement.tagName==="BUTTON"){
-   document.activeElement.click();
+  if(e.key==="Escape" || e.key==="Backspace"){
+    if(panel.classList.contains("open")){
+      e.preventDefault();
+      closeSearch();
+    }
+    return;
   }
- }
 
- if(e.key==="Escape"||e.key==="Backspace"){
-  e.preventDefault();
-  window.scrollTo({top:0,behavior:"smooth"});
- }
+  if(panel.classList.contains("open")){
+    if(e.key==="Enter" && document.activeElement===input){
+      e.preventDefault();
+      document.getElementById("searchForm").requestSubmit();
+    }
+    return;
+  }
+
+  const keys=["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
+  if(!keys.includes(e.key))return;
+  const items=getItems();
+  const current=document.activeElement;
+  const index=items.indexOf(current);
+  if(index<0){focusFirst();return}
+
+  const a=current.getBoundingClientRect();
+  const acx=a.left+a.width/2;
+  const acy=a.top+a.height/2;
+  let candidates=items.filter((el,i)=>i!==index);
+  let scored=candidates.map(el=>{
+    const r=el.getBoundingClientRect();
+    const x=r.left+r.width/2;
+    const y=r.top+r.height/2;
+    const dx=x-acx,dy=y-acy;
+    let valid=false,primary=0,secondary=0;
+    if(e.key==="ArrowRight"&&dx>5){valid=true;primary=dx;secondary=Math.abs(dy)}
+    if(e.key==="ArrowLeft"&&dx< -5){valid=true;primary=-dx;secondary=Math.abs(dy)}
+    if(e.key==="ArrowDown"&&dy>5){valid=true;primary=dy;secondary=Math.abs(dx)}
+    if(e.key==="ArrowUp"&&dy< -5){valid=true;primary=-dy;secondary=Math.abs(dx)}
+    return {el,valid,score:primary+secondary*2};
+  }).filter(x=>x.valid).sort((a,b)=>a.score-b.score);
+
+  if(scored.length){
+    e.preventDefault();
+    scored[0].el.focus();
+  }
 });
 
-window.onload=()=>{
- const primeiro=document.querySelector(".action");
- if(primeiro)primeiro.focus();
-};
+// Primeiro foco na pesquisa para facilitar o uso da TV
+window.addEventListener("load",()=>{
+  const search=document.getElementById("openSearch");
+  if(search)search.focus();
+});
 </script>
 </body>
 </html>
