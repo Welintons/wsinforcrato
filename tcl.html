@@ -1,396 +1,500 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TCL M3U Player</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
-  <style>
-    :root {
-      color-scheme: dark;
-    }
-    body {
-      background: radial-gradient(circle at top, #0b192c 0%, #050811 65%);
-      color: #e6f1ff;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-    }
-    .glass {
-      background: rgba(13, 23, 42, 0.72);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(56, 189, 248, 0.18);
-    }
-    .tv-focusable:focus {
-      outline: 3px solid #38bdf8;
-      outline-offset: 2px;
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
-      transform: translateY(-2px);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>WS CENTRAL TV</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --bg:#080d17;--card:#111b2b;--line:#24344b;
+ --text:#edf4ff;--muted:#8293aa;--blue:#45a5ff;
+ --green:#36d6a0;--orange:#ffbb69;
+}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif;overflow:hidden;
+}
+button,input{font:inherit}
+#app{
+ width:100vw;height:100dvh;padding:1.1vh 1.1vw;
+ display:flex;flex-direction:column;gap:1vh;
+}
+header{
+ height:7vh;min-height:42px;display:flex;
+ align-items:center;justify-content:space-between;
+ border-bottom:1px solid var(--line);padding:0 .5vw;
+}
+.brand{font-size:clamp(15px,1.5vw,27px);font-weight:bold;letter-spacing:2px}
+.brand span{color:var(--blue)}
+.header-right{display:flex;gap:20px;align-items:center;color:var(--muted);font-size:clamp(9px,.8vw,14px)}
+#status{color:var(--green)}
+.dashboard{
+ flex:1;min-height:0;display:grid;
+ grid-template-columns:1.15fr 1fr 1fr 1.15fr;
+ grid-template-rows:1.1fr 1fr 1fr .9fr;
+ gap:.8vh .6vw;
+}
+.card{
+ background:var(--card);border:1px solid var(--line);
+ border-radius:10px;padding:1vh .8vw;min-width:0;
+ min-height:0;overflow:hidden;position:relative;
+}
+.card h3{
+ margin:0 0 .8vh;font-size:clamp(9px,.83vw,15px);
+ color:#9bb0ca;font-weight:600;
+ text-transform:uppercase;letter-spacing:1px;
+}
+.clock{grid-column:1;grid-row:1}
+.weather{grid-column:2;grid-row:1}
+.radio{grid-column:3;grid-row:1 / span 2}
+.news{grid-column:4;grid-row:1 / span 2}
+.traffic{grid-column:1;grid-row:2}
+.alerts{grid-column:2;grid-row:2}
+.visual{grid-column:1 / span 2;grid-row:3}
+.network{grid-column:3;grid-row:3}
+.devices{grid-column:4;grid-row:3}
+.cameras{grid-column:1;grid-row:4}
+.agenda{grid-column:2;grid-row:4}
+.currency{grid-column:3;grid-row:4}
+.extras{grid-column:4;grid-row:4}
+.bigtime{font-size:clamp(30px,4vw,68px);font-weight:300;letter-spacing:-2px}
+.date{font-size:clamp(10px,1vw,17px);color:var(--muted);margin-top:5px}
+.weather-main{display:flex;align-items:center;gap:12px}
+.temp{font-size:clamp(27px,3vw,48px)}
+.weather-icon{font-size:clamp(30px,3vw,48px)}
+.small{font-size:clamp(9px,.85vw,14px);color:var(--muted);line-height:1.6}
+.radio-name{font-size:clamp(13px,1.3vw,23px);font-weight:bold;margin:2vh 0 .5vh}
+.radio input{
+ width:100%;background:#091321;color:white;
+ border:1px solid var(--line);padding:7px;border-radius:5px;
+ font-size:clamp(9px,.75vw,13px)
+}
+.controls{display:flex;gap:8px;align-items:center;margin-top:10px}
+.btn{
+ background:#1c3958;color:white;border:1px solid #34577d;
+ border-radius:6px;padding:7px 12px;cursor:pointer;
+}
+.btn:focus,input:focus{outline:2px solid var(--blue)}
+.btn:hover{background:#28517b}
+#volume{width:70px}
+.visual canvas{width:100%;height:75%;display:block}
+.news-item{padding:8px 0;border-bottom:1px solid var(--line);font-size:clamp(10px,.9vw,15px);line-height:1.4}
+.news-item small{display:block;color:var(--muted);margin-top:4px}
+ul{margin:0;padding-left:17px}
+li{margin:5px 0;font-size:clamp(9px,.8vw,13px)}
+.value{font-size:clamp(17px,1.8vw,30px);font-weight:bold}
+.green{color:var(--green)}
+.blue{color:var(--blue)}
+.orange{color:var(--orange)}
+#agendaList{font-size:clamp(9px,.8vw,13px);line-height:1.6}
+.footer{
+ height:3vh;min-height:16px;display:flex;justify-content:space-between;
+ align-items:center;color:var(--muted);font-size:clamp(8px,.7vw,12px);
+}
+#toast{
+ position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);
+ background:#24476b;padding:12px 20px;border-radius:8px;
+ display:none;z-index:5
+}
+@media(max-width:700px){
+ .dashboard{grid-template-columns:repeat(4,1fr)}
+ .card{padding:5px}
+}
+</style>
 </head>
-<body class="min-h-screen p-4 md:p-6">
-  <div class="max-w-7xl mx-auto space-y-5">
-    <!-- Cabeçalho -->
-    <header class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
-      <div>
-        <h1 class="text-xl md:text-2xl font-bold tracking-wide text-sky-400">
-          TCL M3U PLAYER
-        </h1>
-        <p class="text-xs text-slate-400" id="statusInfo">Pronto para carregar lista</p>
-      </div>
+<body>
+<div id="app">
 
-      <div class="flex flex-wrap items-center gap-2">
-        <button id="btnToggleConfig" class="tv-focusable px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-sm font-medium transition">
-          Lista / Config
-        </button>
-        <button id="btnFavFilter" class="tv-focusable px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
-          Favoritos (0)
-        </button>
-      </div>
-    </header>
+<header>
+ <div class="brand"><span>WS</span> CENTRAL TV</div>
+ <div class="header-right">
+  <span id="status">● SISTEMA ONLINE</span>
+  <span>CRATO · CEARÁ</span>
+  <span id="headerTime">--:--</span>
+ </div>
+</header>
 
-    <!-- Painel de Configuração / URL M3U -->
-    <section id="configPanel" class="glass rounded-2xl p-4 space-y-3">
-      <label for="m3uUrl" class="block text-sm font-medium text-sky-300">
-        URL da lista M3U / M3U Plus
-      </label>
-      <div class="flex flex-col md:flex-row gap-2">
-        <input
-          id="m3uUrl"
-          type="text"
-          value="https://appgg.top/get.php?username=18541546&password=42481045&type=m3u_plus&output=ts"
-          class="tv-focusable flex-1 rounded-xl bg-slate-950/80 border border-slate-700 px-3 py-2.5 text-sm text-slate-100"
-        />
-        <button id="btnLoadUrl" class="tv-focusable px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
-          Carregar Lista
-        </button>
-        <button id="btnTryHls" class="tv-focusable px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 font-medium text-sm transition">
-          Testar output=m3u8
-        </button>
-      </div>
-      <div class="flex flex-wrap items-center gap-3 pt-1">
-        <label class="tv-focusable cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300">
-          Importar arquivo .m3u / .m3u8
-          <input id="m3uFile" type="file" accept=".m3u,.m3u8,text/plain" class="hidden" />
-        </label>
-        <button id="btnClearCache" class="tv-focusable px-3 py-1.5 rounded-lg bg-rose-950/60 border border-rose-500/30 text-rose-300 text-xs">
-          Limpar cache local
-        </button>
-      </div>
-    </section>
+<main class="dashboard">
 
-    <!-- Player -->
-    <section class="glass rounded-2xl p-4 space-y-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <span class="text-xs uppercase tracking-wider text-sky-400" id="nowGroup">Nenhum item selecionado</span>
-          <h2 class="text-lg font-semibold text-white" id="nowTitle">Escolha um canal ou mídia na lista</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <button id="btnFavCurrent" class="tv-focusable px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-amber-300">
-            ★ Favoritar
-          </button>
-          <button id="btnFullscreen" class="tv-focusable px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-sky-300">
-            Tela Cheia
-          </button>
-        </div>
-      </div>
+<!-- 1 RELÓGIO -->
+<section class="card clock">
+ <h3>01 · Data e horário</h3>
+ <div class="bigtime" id="clock">00:00</div>
+ <div class="date" id="date">Carregando...</div>
+ <div class="small" id="dayYear"></div>
+</section>
 
-      <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-slate-800">
-        <video id="videoPlayer" controls playsinline autoplay class="w-full h-full object-contain"></video>
-      </div>
-      <p id="playerError" class="text-xs text-amber-300 hidden"></p>
-    </section>
-
-    <!-- Filtros e Busca -->
-    <section class="glass rounded-2xl p-4 flex flex-col md:flex-row gap-3">
-      <select id="categorySelect" class="tv-focusable rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 md:w-64">
-        <option value="ALL">Todas as categorias</option>
-      </select>
-      <input
-        id="searchInput"
-        type="search"
-        placeholder="Buscar canal, filme, série ou anime..."
-        class="tv-focusable flex-1 rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2.5 text-sm text-slate-100"
-      />
-    </section>
-
-    <!-- Grade de Itens -->
-    <section>
-      <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
-    </section>
+<!-- 2 CLIMA -->
+<section class="card weather">
+ <h3>02 · Clima do Crato</h3>
+ <div class="weather-main">
+  <div class="weather-icon" id="weatherIcon">🌤️</div>
+  <div>
+   <div class="temp" id="temperature">--°</div>
+   <div class="small" id="weatherDescription">Consultando...</div>
   </div>
+ </div>
+ <div class="small" id="weatherDetails">Umidade: -- | Vento: --</div>
+ <div class="small" id="weatherForecast"></div>
+</section>
 
-  <script>
-    const STORAGE_KEY = "tcl_m3u_items_v1";
-    const FAV_KEY = "tcl_m3u_favs_v1";
-    const URL_KEY = "tcl_m3u_url_v1";
+<!-- 3 RADIO -->
+<section class="card radio">
+ <h3>03 · Rádio online</h3>
+ <div style="font-size:35px;margin-top:10px">📻</div>
+ <div class="radio-name" id="stationName">WS RADIO</div>
+ <div class="small" id="radioStatus">Configure o endereço de transmissão</div>
+ <input id="streamURL" placeholder="URL do stream de áudio">
+ <div class="controls">
+  <button class="btn" id="playBtn">▶ Tocar</button>
+  <button class="btn" id="stopBtn">■ Parar</button>
+ </div>
+ <div class="controls small">
+  Volume <input type="range" id="volume" min="0" max="1" step=".05" value=".7">
+  <span id="volumeText">70%</span>
+ </div>
+ <audio id="radioAudio" crossorigin="anonymous"></audio>
+ <div class="small" style="margin-top:10px">A rádio continua enquanto esta página permanecer aberta.</div>
+</section>
 
-    let allItems = [];
-    let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
-    let onlyFavorites = false;
-    let currentItem = null;
-    let hlsInstance = null;
+<!-- 4 NOTÍCIAS -->
+<section class="card news">
+ <h3>04 · Notícias regionais</h3>
+ <div id="newsList">
+  <div class="news-item">📰 Notícias do Cariri<small>Configure um feed RSS na próxima versão.</small></div>
+  <div class="news-item">📡 Atualização de notícias<small>Área reservada para manchetes regionais.</small></div>
+  <div class="news-item">🌎 Informações locais<small>Crato · Juazeiro · Barbalha</small></div>
+ </div>
+ <button class="btn" onclick="loadNews()" style="margin-top:8px">Atualizar notícias</button>
+</section>
 
-    const els = {
-      statusInfo: document.getElementById("statusInfo"),
-      configPanel: document.getElementById("configPanel"),
-      btnToggleConfig: document.getElementById("btnToggleConfig"),
-      btnFavFilter: document.getElementById("btnFavFilter"),
-      m3uUrl: document.getElementById("m3uUrl"),
-      btnLoadUrl: document.getElementById("btnLoadUrl"),
-      btnTryHls: document.getElementById("btnTryHls"),
-      m3uFile: document.getElementById("m3uFile"),
-      btnClearCache: document.getElementById("btnClearCache"),
-      nowGroup: document.getElementById("nowGroup"),
-      nowTitle: document.getElementById("nowTitle"),
-      btnFavCurrent: document.getElementById("btnFavCurrent"),
-      btnFullscreen: document.getElementById("btnFullscreen"),
-      videoPlayer: document.getElementById("videoPlayer"),
-      playerError: document.getElementById("playerError"),
-      categorySelect: document.getElementById("categorySelect"),
-      searchInput: document.getElementById("searchInput"),
-      itemsGrid: document.getElementById("itemsGrid")
-    };
+<!-- 5 TRÂNSITO -->
+<section class="card traffic">
+ <h3>05 · Trânsito e estradas</h3>
+ <div style="font-size:30px">🚗</div>
+ <div class="value">Cariri</div>
+ <div class="small">Acompanhamento de deslocamentos</div>
+ <div class="small" id="trafficStatus">Dados de trânsito não conectados.</div>
+</section>
 
-    function parseM3U(text) {
-      const lines = text.split(/\r?\n/);
-      const items = [];
-      let pending = null;
+<!-- 6 ALERTAS -->
+<section class="card alerts">
+ <h3>06 · Alertas meteorológicos</h3>
+ <div class="value orange" id="alertStatus">Monitorando</div>
+ <div class="small" id="alertText">Consultando condições meteorológicas.</div>
+</section>
 
-      for (const rawLine of lines) {
-        const line = rawLine.trim();
-        if (!line) continue;
+<!-- 7 VISUALIZADOR -->
+<section class="card visual">
+ <h3>07 · Visualizador de áudio</h3>
+ <canvas id="visualizer"></canvas>
+ <div class="small" id="visualStatus">Aguardando reprodução de áudio.</div>
+</section>
 
-        if (line.startsWith("#EXTINF:")) {
-          const groupMatch = line.match(/group-title="([^"]*)"/i);
-          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
-          const commaIdx = line.indexOf(",");
-          const title = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : "Sem título";
+<!-- 8 REDE -->
+<section class="card network">
+ <h3>08 · Monitor de rede</h3>
+ <div class="value green" id="internetStatus">ONLINE</div>
+ <div class="small">Conexão: <span id="connectionType">Verificando</span></div>
+ <div class="small">Navegador: <span id="browserInfo">--</span></div>
+ <div class="small">Latência: <span id="latency">--</span></div>
+ <button class="btn" onclick="testNetwork()">Testar conexão</button>
+</section>
 
-          pending = {
-            title,
-            group: (groupMatch && groupMatch[1].trim()) || "Sem categoria",
-            logo: (logoMatch && logoMatch[1].trim()) || ""
-          };
-        } else if (!line.startsWith("#") && pending) {
-          items.push({
-            id: `${pending.title}__${line}`,
-            title: pending.title,
-            group: pending.group,
-            logo: pending.logo,
-            url: line
-          });
-          pending = null;
-        }
-      }
-      return items;
-    }
+<!-- 9 DISPOSITIVOS -->
+<section class="card devices">
+ <h3>09 · Dispositivos conectados</h3>
+ <div class="value" id="deviceCount">--</div>
+ <div class="small">Dispositivos identificados pelo navegador</div>
+ <div class="small">O navegador não permite varrer toda a rede local.</div>
+</section>
 
-    function saveItems(items) {
-      allItems = items;
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
-      } catch (e) {
-        els.statusInfo.textContent = `Carregados ${items.length} itens (lista grande demais para cache local)`;
-      }
-      populateCategories();
-      renderItems();
-      updateFavButtonCount();
-    }
+<!-- 10 CÂMERAS -->
+<section class="card cameras">
+ <h3>10 · Segurança e câmeras</h3>
+ <div class="value">📹 CFTV</div>
+ <div class="small">Central de monitoramento</div>
+ <div class="small">Nenhuma câmera integrada ainda.</div>
+</section>
 
-    function populateCategories() {
-      const groups = [...new Set(allItems.map(i => i.group))].sort((a, b) => a.localeCompare(b));
-      els.categorySelect.innerHTML = `<option value="ALL">Todas as categorias (${allItems.length})</option>` +
-        groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
-    }
+<!-- 11 AGENDA -->
+<section class="card agenda">
+ <h3>11 · Agenda familiar</h3>
+ <div id="agendaList">Nenhum compromisso cadastrado.</div>
+ <button class="btn" onclick="addAgenda()">+ Adicionar</button>
+</section>
 
-    function updateFavButtonCount() {
-      els.btnFavFilter.textContent = `Favoritos (${favorites.size})`;
-    }
+<!-- 12 MOEDAS -->
+<section class="card currency">
+ <h3>12 · Cotações</h3>
+ <div class="small">Dólar americano</div>
+ <div class="value" id="dollar">R$ --</div>
+ <div class="small">Euro</div>
+ <div class="value" id="euro">R$ --</div>
+ <div class="small" id="currencyDate">Consultando cotações...</div>
+</section>
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+<!-- 13 CURIOSIDADES -->
+<section class="card extras">
+ <h3>13 · Curiosidade do dia</h3>
+ <div style="font-size:27px">💡</div>
+ <div id="fact" style="font-size:clamp(10px,.9vw,15px);line-height:1.5">
+ A tecnologia transforma a maneira como vivemos.
+ </div>
+ <button class="btn" onclick="newFact()">Outra curiosidade</button>
+</section>
 
-    function playStream(item) {
-      currentItem = item;
-      els.nowTitle.textContent = item.title;
-      els.nowGroup.textContent = item.group;
-      els.playerError.classList.add("hidden");
-      els.playerError.textContent = "";
+</main>
 
-      if (hlsInstance) {
-        hlsInstance.destroy();
-        hlsInstance = null;
-      }
+<div class="footer">
+ <span>WS CENTRAL TV · VERSÃO 1.0</span>
+ <span id="lastUpdate">Inicializando módulos...</span>
+ <span>PAINEL LOCAL</span>
+</div>
+</div>
 
-      const url = item.url;
-      const isHls = /\.m3u8(\?|$)/i.test(url) || url.includes("output=m3u8");
+<div id="toast"></div>
 
-      if (isHls && window.Hls && window.Hls.isSupported()) {
-        hlsInstance = new window.Hls();
-        hlsInstance.loadSource(url);
-        hlsInstance.attachMedia(els.videoPlayer);
-        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
-          els.videoPlayer.play().catch(() => {});
-        });
-        hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
-          if (data.fatal) {
-            showPlayerNote("Falha ao reproduzir stream HLS no navegador da TV. Verifique o link ou formato.");
-          }
-        });
-      } else {
-        els.videoPlayer.src = url;
-        els.videoPlayer.play().catch(() => {
-          showPlayerNote("Não foi possível iniciar o stream direto (verifique formato/codec, CORS ou teste output=m3u8).");
-        });
-      }
-    }
+<script>
+const $=id=>document.getElementById(id);
+const facts=[
+ "A luz do Sol leva aproximadamente 8 minutos e 20 segundos para chegar à Terra.",
+ "O coração humano bate cerca de 100 mil vezes por dia.",
+ "O Brasil possui seis biomas terrestres.",
+ "A internet é uma rede mundial de redes de computadores.",
+ "O primeiro satélite artificial foi lançado em 1957.",
+ "A água cobre aproximadamente 71% da superfície terrestre.",
+ "O som não se propaga no vácuo."
+];
 
-    function showPlayerNote(msg) {
-      els.playerError.textContent = msg;
-      els.playerError.classList.remove("hidden");
-    }
+function notify(msg){
+ const t=$("toast");t.textContent=msg;t.style.display="block";
+ setTimeout(()=>t.style.display="none",2500);
+}
 
-    function renderItems() {
-      const cat = els.categorySelect.value;
-      const q = els.searchInput.value.trim().toLowerCase();
+// 1 - RELÓGIO
+function updateClock(){
+ const d=new Date();
+ $("clock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ $("headerTime").textContent=d.toLocaleTimeString("pt-BR");
+ $("date").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
+ $("dayYear").textContent="Ano "+d.getFullYear();
+}
+setInterval(updateClock,1000);updateClock();
 
-      const filtered = allItems.filter(item => {
-        if (onlyFavorites && !favorites.has(item.id)) return false;
-        if (cat !== "ALL" && item.group !== cat) return false;
-        if (q && !item.title.toLowerCase().includes(q) && !item.group.toLowerCase().includes(q)) return false;
-        return true;
-      });
+// 2 - CLIMA REAL: OPEN-METEO
+async function loadWeather(){
+ try{
+  const url="https://api.open-meteo.com/v1/forecast?latitude=-7.2342&longitude=-39.4094&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FFortaleza";
+  const r=await fetch(url);
+  if(!r.ok)throw Error("Erro na consulta");
+  const data=await r.json(),c=data.current,d=data.daily;
+  $("temperature").textContent=Math.round(c.temperature_2m)+"°";
+  $("weatherDetails").textContent="Sensação "+Math.round(c.apparent_temperature)+"° · Umidade "+c.relative_humidity_2m+"% · Vento "+c.wind_speed_10m+" km/h";
+  $("weatherDescription").textContent=weatherName(c.weather_code);
+  $("weatherIcon").textContent=weatherIcon(c.weather_code,c.is_day);
+  $("weatherForecast").textContent="Máx "+Math.round(d.temperature_2m_max[0])+"° · Mín "+Math.round(d.temperature_2m_min[0])+"° · Chuva "+d.precipitation_probability_max[0]+"%";
+  $("alertText").textContent=c.precipitation>0?"Precipitação registrada agora.":"Sem precipitação registrada neste momento.";
+  $("alertStatus").textContent=c.precipitation>0?"Chuva agora":"Monitorando";
+ }catch(e){
+  $("weatherDescription").textContent="Sem conexão com o serviço";
+  $("alertText").textContent="Não foi possível atualizar os alertas.";
+ }
+}
+function weatherName(c){
+ if(c===0)return "Céu limpo";
+ if([1,2,3].includes(c))return "Parcialmente nublado";
+ if([45,48].includes(c))return "Neblina";
+ if([51,53,55,56,57].includes(c))return "Garoa";
+ if([61,63,65,66,67,80,81,82].includes(c))return "Chuva";
+ if([71,73,75,77,85,86].includes(c))return "Neve";
+ if([95,96,99].includes(c))return "Tempestade";
+ return "Condição variável";
+}
+function weatherIcon(c,day){
+ if(c===0)return day?"☀️":"🌙";
+ if([1,2,3].includes(c))return "⛅";
+ if([45,48].includes(c))return "🌫️";
+ if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(c))return "🌧️";
+ if([95,96,99].includes(c))return "⛈️";
+ return "🌤️";
+}
+loadWeather();setInterval(loadWeather,15*60*1000);
 
-      els.statusInfo.textContent = `${filtered.length} itens exibidos de ${allItems.length} carregados`;
+// 3 - RÁDIO
+const audio=$("radioAudio");
+let audioContext,analyser,source;
+$("playBtn").onclick=async()=>{
+ const url=$("streamURL").value.trim();
+ if(url){
+  if(audio.src!==url)audio.src=url;
+ }
+ if(!audio.src){notify("Informe uma URL de rádio.");return}
+ try{
+  await audio.play();
+  $("radioStatus").textContent="● Reproduzindo";
+  $("stationName").textContent="RÁDIO ONLINE";
+  startVisualizer();
+ }catch(e){notify("Não foi possível reproduzir. Verifique o endereço do stream.")}
+};
+$("stopBtn").onclick=()=>{audio.pause();audio.currentTime=0;$("radioStatus").textContent="Parada";};
+$("volume").oninput=e=>{
+ audio.volume=Number(e.target.value);
+ $("volumeText").textContent=Math.round(audio.volume*100)+"%";
+};
+audio.volume=.7;
+audio.onwaiting=()=>$("radioStatus").textContent="Carregando transmissão...";
+audio.onerror=()=>$("radioStatus").textContent="Erro no stream ou formato incompatível.";
 
-      const slice = filtered.slice(0, 120);
-      els.itemsGrid.innerHTML = slice.map(item => {
-        const isFav = favorites.has(item.id);
-        return `
-          <button
-            type="button"
-            data-id="${escapeHtml(item.id)}"
-            class="item-card tv-focusable glass rounded-xl p-3 text-left flex items-center gap-3 hover:border-sky-400/60 transition"
-          >
-            ${item.logo
-              ? `<img src="${escapeHtml(item.logo)}" alt="" loading="lazy" onerror="this.style.display='none'" class="w-12 h-12 rounded-lg object-cover bg-slate-900 shrink-0" />`
-              : `<div class="w-12 h-12 rounded-lg bg-sky-500/15 border border-sky-400/20 flex items-center justify-center text-sky-400 font-bold shrink-0">TV</div>`
-            }
-            <div class="min-w-0 flex-1">
-              <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.title)}</div>
-              <div class="text-xs text-slate-400 truncate">${escapeHtml(item.group)}</div>
-            </div>
-            <span class="text-sm ${isFav ? "text-amber-400" : "text-slate-600"}">★</span>
-          </button>
-        `;
-      }).join("") || `<div class="col-span-full glass rounded-xl p-6 text-center text-slate-400 text-sm">Nenhum item encontrado.</div>`;
+// VISUALIZADOR DE ÁUDIO
+function startVisualizer(){
+ if(!audioContext){
+  try{
+   audioContext=new(window.AudioContext||window.webkitAudioContext)();
+   analyser=audioContext.createAnalyser();
+   analyser.fftSize=128;
+   source=audioContext.createMediaElementSource(audio);
+   source.connect(analyser);analyser.connect(audioContext.destination);
+  }catch(e){$("visualStatus").textContent="Visualizador indisponível neste navegador.";return}
+ }
+ audioContext.resume();
+ $("visualStatus").textContent="Visualizando áudio em tempo real.";
+}
+const canvas=$("visualizer"),ctx=canvas.getContext("2d");
+function draw(){
+ const w=canvas.width=canvas.clientWidth*devicePixelRatio;
+ const h=canvas.height=canvas.clientHeight*devicePixelRatio;
+ ctx.clearRect(0,0,w,h);
+ let data=new Uint8Array(analyser?analyser.frequencyBinCount:32);
+ if(analyser)analyser.getByteFrequencyData(data);
+ else data=Array.from({length:32},(_,i)=>15+Math.sin(Date.now()/300+i)*8);
+ const gap=3*devicePixelRatio,bw=(w-gap*data.length)/data.length;
+ data.forEach((v,i)=>{
+  const bh=(v/255)*h*.9;
+  const grad=ctx.createLinearGradient(0,h-bh,0,h);
+  grad.addColorStop(0,"#48c4ff");grad.addColorStop(1,"#2562b8");
+  ctx.fillStyle=grad;
+  ctx.fillRect(i*(bw+gap),h-bh,bw,bh);
+ });
+ requestAnimationFrame(draw);
+}
+draw();
 
-      document.querySelectorAll(".item-card").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const found = allItems.find(i => i.id === btn.dataset.id);
-          if (found) playStream(found);
-        });
-      });
-    }
+// 4 - NOTÍCIAS
+async function loadNews(){
+ $("newsList").innerHTML='<div class="news-item">Consultando notícias...</div>';
+ try{
+  const feed="https://news.google.com/rss/search?q=Crato+Cear%C3%A1+OR+Cariri&hl=pt-BR&gl=BR&ceid=BR:pt-419";
+  const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed);
+  const r=await fetch(url);
+  const data=await r.json();
+  if(!data.items?.length)throw Error();
+  $("newsList").innerHTML=data.items.slice(0,5).map(item=>
+   '<div class="news-item">'+escapeHTML(item.title)+'<small>'+escapeHTML(item.pubDate||"Notícia")+'</small></div>'
+  ).join("");
+ }catch(e){
+  $("newsList").innerHTML='<div class="news-item">Não foi possível carregar as manchetes.<small>O serviço RSS pode estar indisponível.</small></div>';
+ }
+}
+function escapeHTML(s){
+ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
 
-    async function fetchAndLoad(url) {
-      localStorage.setItem(URL_KEY, url);
-      els.statusInfo.textContent = "Baixando lista M3U...";
-      try {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        const parsed = parseM3U(text);
-        if (!parsed.length) {
-          els.statusInfo.textContent = "Lista vazia ou formato M3U não reconhecido.";
-          return;
-        }
-        saveItems(parsed);
-      } catch (err) {
-        els.statusInfo.textContent = `Erro ao baixar lista (${err.message}). Se houver bloqueio CORS, importe o arquivo .m3u direto.`;
-      }
-    }
+// 5 - TRÂNSITO: ÁREA RESERVADA
+$("trafficStatus").textContent="Integração de trânsito pendente.";
 
-    // Eventos
-    els.btnToggleConfig.addEventListener("click", () => {
-      els.configPanel.classList.toggle("hidden");
-    });
+// 8 - REDE
+function updateNetwork(){
+ $("internetStatus").textContent=navigator.onLine?"ONLINE":"OFFLINE";
+ $("internetStatus").className="value "+(navigator.onLine?"green":"orange");
+ $("connectionType").textContent=navigator.connection?.effectiveType||"Não informado";
+ $("browserInfo").textContent=navigator.userAgent.includes("Android")?"Android":"Navegador web";
+}
+window.addEventListener("online",updateNetwork);
+window.addEventListener("offline",updateNetwork);
+updateNetwork();
 
-    els.btnLoadUrl.addEventListener("click", () => {
-      const url = els.m3uUrl.value.trim();
-      if (url) fetchAndLoad(url);
-    });
+async function testNetwork(){
+ const start=performance.now();
+ try{
+  await fetch("https://www.google.com/generate_204",{mode:"no-cors",cache:"no-store"});
+  $("latency").textContent=Math.round(performance.now()-start)+" ms (aproximado)";
+ }catch(e){$("latency").textContent="Indisponível"}
+}
+testNetwork();
 
-    els.btnTryHls.addEventListener("click", () => {
-      const updated = els.m3uUrl.value.trim().replace(/output=ts/i, "output=m3u8");
-      els.m3uUrl.value = updated;
-      if (updated) fetchAndLoad(updated);
-    });
+// 9 - DISPOSITIVOS
+$("deviceCount").textContent="Não disponível";
+if(navigator.deviceMemory){
+ $("deviceCount").textContent="TV conectada";
+}
 
-    els.m3uFile.addEventListener("change", async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      const text = await file.text();
-      saveItems(parseM3U(text));
-    });
+// 10 - CÂMERAS
+// Integração RTSP/servidor local será adicionada depois.
 
-    els.btnClearCache.addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(FAV_KEY);
-      favorites.clear();
-      allItems = [];
-      renderItems();
-      updateFavButtonCount();
-      els.statusInfo.textContent = "Cache limpo.";
-    });
+// 11 - AGENDA
+let agenda=JSON.parse(localStorage.getItem("ws_agenda")||"[]");
+function renderAgenda(){
+ $("agendaList").innerHTML=agenda.length?
+ agenda.map((a,i)=>'<div>• '+escapeHTML(a)+' <button onclick="removeAgenda('+i+')" style="background:none;color:#ff8d8d;border:0">×</button></div>').join("")
+ :"Nenhum compromisso cadastrado.";
+}
+function addAgenda(){
+ const value=prompt("Qual é o compromisso?");
+ if(value?.trim()){
+  agenda.push(value.trim());
+  localStorage.setItem("ws_agenda",JSON.stringify(agenda));
+  renderAgenda();
+ }
+}
+function removeAgenda(i){
+ agenda.splice(i,1);
+ localStorage.setItem("ws_agenda",JSON.stringify(agenda));
+ renderAgenda();
+}
+renderAgenda();
 
-    els.btnFavFilter.addEventListener("click", () => {
-      onlyFavorites = !onlyFavorites;
-      els.btnFavFilter.classList.toggle("border-amber-400/60", onlyFavorites);
-      els.btnFavFilter.classList.toggle("text-amber-300", onlyFavorites);
-      renderItems();
-    });
+// 12 - COTAÇÕES
+async function loadCurrency(){
+ try{
+  const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR");
+  const d=await r.json();
+  $("dollar").textContent="R$ "+d.rates.BRL.toFixed(2);
+  const euro=await fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=BRL");
+  const e=await euro.json();
+  $("euro").textContent="R$ "+e.rates.BRL.toFixed(2);
+  $("currencyDate").textContent="Referência: "+d.date;
+ }catch(e){$("currencyDate").textContent="Cotações indisponíveis"}
+}
+loadCurrency();setInterval(loadCurrency,60*60*1000);
 
-    els.btnFavCurrent.addEventListener("click", () => {
-      if (!currentItem) return;
-      if (favorites.has(currentItem.id)) {
-        favorites.delete(currentItem.id);
-      } else {
-        favorites.add(currentItem.id);
-      }
-      localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
-      updateFavButtonCount();
-      renderItems();
-    });
+// 13 - CURIOSIDADES
+function newFact(){
+ $("fact").textContent=facts[Math.floor(Math.random()*facts.length)];
+}
+newFact();
 
-    els.btnFullscreen.addEventListener("click", () => {
-      if (els.videoPlayer.requestFullscreen) {
-        els.videoPlayer.requestFullscreen().catch(() => {});
-      }
-    });
+// 14 - STATUS
+$("lastUpdate").textContent="Módulos inicializados · "+new Date().toLocaleTimeString("pt-BR");
 
-    els.categorySelect.addEventListener("change", renderItems);
-    els.searchInput.addEventListener("input", renderItems);
+// CONTROLE REMOTO / TECLADO
+document.addEventListener("keydown",e=>{
+ if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
+  const items=[...document.querySelectorAll("button,input")];
+  const i=items.indexOf(document.activeElement);
+  if(i>=0){
+   e.preventDefault();
+   const delta=e.key==="ArrowRight"||e.key==="ArrowDown"?1:-1;
+   items[(i+delta+items.length)%items.length].focus();
+  }
+ }
+ if(e.key==="Enter"&&document.activeElement.tagName==="BUTTON"){
+  document.activeElement.click();
+ }
+});
 
-    // Inicialização
-    const savedUrl = localStorage.getItem(URL_KEY);
-    if (savedUrl) els.m3uUrl.value = savedUrl;
-
-    const cached = localStorage.getItem(STORAGE_KEY);
-    if (cached) {
-      try {
-        saveItems(JSON.parse(cached));
-      } catch (_) {}
-    } else {
-      fetchAndLoad(els.m3uUrl.value.trim());
-    }
-  </script>
+</script>
 </body>
 </html>
