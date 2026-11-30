@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ORBIT MEDIA</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080b14;
+ color:white;
+ font-family:Arial,sans-serif;
+ overflow-x:hidden;
+}
+.app{padding:35px 5%}
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-bottom:30px;
+}
+.logo{
+ font-size:25px;
+ font-weight:bold;
+ letter-spacing:3px;
+}
+.logo span{color:#8465ff}
+.clock{font-size:20px;font-weight:bold}
+.hero{
+ min-height:350px;
+ padding:45px;
+ border-radius:25px;
+ background:
+ linear-gradient(90deg,#080b14 5%,#080b14dd 45%,transparent),
+ radial-gradient(circle at 75% 30%,#a14b72,#292451 55%,#10172d);
+ display:flex;
+ align-items:center;
+ border:1px solid #ffffff20;
+}
+.hero-content{max-width:550px}
+.tag{
+ color:#ad9bff;
+ letter-spacing:3px;
+ font-size:12px;
+ font-weight:bold;
+}
+h1{font-size:48px;margin:15px 0}
+.hero p{color:#c1c6d5;line-height:1.6;font-size:17px}
+button{
+ border:2px solid transparent;
+ cursor:pointer;
+ color:white;
+}
+.action{
+ padding:15px 23px;
+ border-radius:10px;
+ background:white;
+ color:#111;
+ font-weight:bold;
+ margin:10px 8px 0 0;
+}
+.secondary{
+ background:#ffffff20;
+ color:white;
+ border-color:#ffffff30;
+}
+h2{font-size:22px;margin:35px 0 18px}
+.categories{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:15px;
+}
+.category{
+ background:#151c2e;
+ border:1px solid #ffffff15;
+ border-radius:15px;
+ padding:20px;
+ text-align:left;
+ min-height:105px;
+ display:flex;
+ align-items:center;
+ gap:13px;
+}
+.icon{font-size:30px}
+.category strong{font-size:16px}
+.category small{
+ display:block;
+ color:#9ba6b8;
+ margin-top:7px;
+}
+.movies{
+ display:grid;
+ grid-template-columns:repeat(5,1fr);
+ gap:15px;
+}
+.movie{
+ height:205px;
+ border-radius:15px;
+ position:relative;
+ overflow:hidden;
+ display:flex;
+ align-items:flex-end;
+ padding:15px;
+ text-align:left;
+ font-size:18px;
+ font-weight:bold;
+ background:#35304e;
+}
+.movie:before{
+ content:"";
+ position:absolute;
+ inset:0;
+ background:linear-gradient(0deg,#080b14,transparent);
+}
+.movie span{z-index:1}
+.m1{background:radial-gradient(circle at 50% 30%,#ffca76,#a04d52 50%,#292449)}
+.m2{background:radial-gradient(circle at 50% 30%,#71d9d0,#176a79 50%,#13243a)}
+.m3{background:radial-gradient(circle at 50% 30%,#ffad6a,#a64255 50%,#30213d)}
+.m4{background:radial-gradient(circle at 50% 30%,#b5a0ff,#51468e 50%,#161d37)}
+.m5{background:radial-gradient(circle at 50% 30%,#e4d2a0,#75624a 50%,#202c36)}
+button:focus{
+ outline:3px solid white;
+ outline-offset:4px;
+ transform:scale(1.04);
+ box-shadow:0 0 0 6px #8465ff99;
+}
+footer{
+ margin-top:35px;
+ color:#778397;
+ font-size:12px;
+ display:flex;
+ justify-content:space-between;
+}
+.toast{
+ position:fixed;
+ bottom:30px;
+ left:50%;
+ transform:translateX(-50%);
+ background:white;
+ color:#111;
+ padding:14px 22px;
+ border-radius:10px;
+ opacity:0;
+ transition:.2s;
+ pointer-events:none;
+}
+.toast.show{opacity:1}
+@media(max-width:900px){
+ .app{padding:20px 4%}
+ .categories,.movies{grid-template-columns:repeat(2,1fr)}
+ .hero{padding:25px;min-height:300px}
+ h1{font-size:35px}
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+<header>
+ <div class="logo">ORBIT <span>MEDIA</span></div>
+ <div class="clock" id="clock">--:--</div>
+</header>
+
+<section class="hero">
+ <div class="hero-content">
+  <div class="tag">SUA CENTRAL DE ENTRETENIMENTO</div>
+  <h1>Tudo em um só lugar.</h1>
+  <p>
+   Uma experiência multimídia feita para sua televisão.
+   Navegue usando as setas e o botão OK do controle remoto.
+  </p>
+  <button class="action" data-name="Biblioteca">▶ Explorar biblioteca</button>
+  <button class="action secondary" data-name="Configurações">⚙ Configurações</button>
+ </div>
+</section>
+
+<h2>Explore por categoria</h2>
+
+<section class="categories">
+ <button class="category" data-name="Filmes">
+  <span class="icon">🎬</span>
+  <span><strong>Filmes</strong><small>Sua coleção</small></span>
+ </button>
+
+ <button class="category" data-name="Séries">
+  <span class="icon">📺</span>
+  <span><strong>Séries</strong><small>Temporadas</small></span>
+ </button>
+
+ <button class="category" data-name="Animações">
+  <span class="icon">🪐</span>
+  <span><strong>Animações</strong><small>Para todos</small></span>
+ </button>
+
+ <button class="category" data-name="Música">
+  <span class="icon">🎵</span>
+  <span><strong>Música</strong><small>Playlists</small></span>
+ </button>
+
+ <button class="category" data-name="Arquivos locais">
+  <span class="icon">💾</span>
+  <span><strong>Arquivos locais</strong><small>USB e rede</small></span>
+ </button>
+</section>
+
+<h2>Em destaque</h2>
+
+<section class="movies">
+ <button class="movie m1" data-name="Horizonte">
+  <span>🌅 Horizonte</span>
+ </button>
+ <button class="movie m2" data-name="Oceano Azul">
+  <span>🌊 Oceano Azul</span>
+ </button>
+ <button class="movie m3" data-name="Noite Neon">
+  <span>🌃 Noite Neon</span>
+ </button>
+ <button class="movie m4" data-name="Outro Mundo">
+  <span>🚀 Outro Mundo</span>
+ </button>
+ <button class="movie m5" data-name="Vida Selvagem">
+  <span>🦁 Vida Selvagem</span>
+ </button>
+</section>
+
+<footer>
+ <span>ORBIT MEDIA • PROTÓTIPO</span>
+ <span>← ↑ ↓ → NAVEGAR | OK SELECIONAR</span>
+</footer>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function atualizarRelogio(){
+ document.getElementById("clock").textContent=
+ new Date().toLocaleTimeString("pt-BR",{
+  hour:"2-digit",minute:"2-digit"
+ });
+}
+atualizarRelogio();
+setInterval(atualizarRelogio,15000);
+
+let timer;
+
+function aviso(nome){
+ const toast=document.getElementById("toast");
+ toast.textContent=nome+" • Demonstração";
+ toast.classList.add("show");
+ clearTimeout(timer);
+ timer=setTimeout(()=>{
+  toast.classList.remove("show");
+ },2000);
+}
+
+document.querySelectorAll("[data-name]").forEach(botao=>{
+ botao.addEventListener("click",()=>{
+  aviso(botao.dataset.name);
+ });
+});
+
+function botoes(){
+ return [...document.querySelectorAll("button")]
+ .filter(b=>b.offsetParent!==null);
+}
+
+function navegar(tecla){
+ const lista=botoes();
+ if(!lista.length)return;
+
+ const atual=document.activeElement;
+ const index=lista.indexOf(atual);
+
+ if(index<0){
+  lista[0].focus();
+  return;
+ }
+
+ const a=atual.getBoundingClientRect();
+ const cx=a.left+a.width/2;
+ const cy=a.top+a.height/2;
+
+ const direcoes={
+  ArrowLeft:[-1,0],
+  ArrowRight:[1,0],
+  ArrowUp:[0,-1],
+  ArrowDown:[0,1]
+ };
+
+ const [dx,dy]=direcoes[tecla];
+ let melhor=null;
+ let menor=Infinity;
+
+ lista.forEach(el=>{
+  if(el===atual)return;
+
+  const r=el.getBoundingClientRect();
+  const x=r.left+r.width/2;
+  const y=r.top+r.height/2;
+
+  const vx=x-cx;
+  const vy=y-cy;
+  const frente=vx*dx+vy*dy;
+  const lateral=Math.abs(vx*dy-vy*dx);
+
+  if(frente>8){
+   const score=frente+lateral*2.2;
+   if(score<menor){
+    menor=score;
+    melhor=el;
+   }
+  }
+ });
+
+ if(melhor)melhor.focus();
+}
+
+document.addEventListener("keydown",e=>{
+ if([
+  "ArrowLeft","ArrowRight",
+  "ArrowUp","ArrowDown"
+ ].includes(e.key)){
+  e.preventDefault();
+  navegar(e.key);
+ }
+
+ if(e.key==="Enter"){
+  if(document.activeElement.tagName==="BUTTON"){
+   document.activeElement.click();
+  }
+ }
+
+ if(e.key==="Escape"||e.key==="Backspace"){
+  e.preventDefault();
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
+});
+
+window.onload=()=>{
+ const primeiro=document.querySelector(".action");
+ if(primeiro)primeiro.focus();
+};
+</script>
+</body>
+</html>
