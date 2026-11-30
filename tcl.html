@@ -1,435 +1,396 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WSFlix TV</title>
-<style>
-:root {
-  --bg:#080b12;
-  --panel:#111827;
-  --red:#e50935;
-  --text:#fff;
-  --muted:#a4adbd;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-  overflow-x:hidden;
-}
-button,a,input{font:inherit}
-button,a{
-  color:inherit;
-  text-decoration:none;
-}
-header{
-  height:85px;
-  padding:0 5%;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  background:linear-gradient(180deg,#080b12,transparent);
-  position:relative;
-  z-index:5;
-}
-.logo{
-  font-size:34px;
-  font-weight:900;
-  letter-spacing:-2px;
-}
-.logo span{color:var(--red)}
-.nav{display:flex;align-items:center;gap:18px}
-.nav a,.search-btn{
-  background:#151c29;
-  border:1px solid #263247;
-  padding:14px 22px;
-  border-radius:12px;
-  font-size:17px;
-  cursor:pointer;
-}
-.search-btn{
-  font-size:24px;
-  padding:10px 17px;
-}
-.clock{color:var(--muted);font-size:17px}
-main{padding:10px 5% 60px}
-.hero{
-  min-height:340px;
-  border-radius:25px;
-  padding:45px;
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  background:
-    radial-gradient(circle at 80% 30%,#6e1736 0,transparent 35%),
-    linear-gradient(110deg,#191e31,#310e22 65%,#101827);
-  border:1px solid #333044;
-  margin-bottom:35px;
-}
-.eyebrow{
-  color:#ff5577;
-  font-weight:bold;
-  letter-spacing:3px;
-  font-size:14px;
-}
-.hero h1{
-  font-size:54px;
-  margin:12px 0;
-  letter-spacing:-2px;
-}
-.hero p{
-  color:#c4c9d4;
-  font-size:19px;
-  max-width:600px;
-  line-height:1.5;
-}
-.hero-actions{display:flex;gap:15px;margin-top:18px}
-.action{
-  background:var(--red);
-  padding:16px 26px;
-  border-radius:12px;
-  font-weight:bold;
-  display:inline-block;
-  border:2px solid transparent;
-}
-.action.secondary{background:#263044}
-.section{margin:35px 0}
-.section-head{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  margin-bottom:17px;
-}
-.section h2{font-size:25px;margin:0}
-.section-head small{color:var(--muted)}
-.cards{
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:17px;
-}
-.card{
-  min-width:0;
-  background:#111827;
-  border:2px solid transparent;
-  border-radius:15px;
-  overflow:hidden;
-  transition:.15s;
-  display:block;
-}
-.poster{
-  height:175px;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  text-align:center;
-  padding:15px;
-  font-weight:900;
-  font-size:22px;
-  background:linear-gradient(145deg,#242d45,#60142d);
-}
-.poster.p2{background:linear-gradient(145deg,#162d48,#0b665d)}
-.poster.p3{background:linear-gradient(145deg,#44234c,#a54b35)}
-.poster.p4{background:linear-gradient(145deg,#202e55,#77521b)}
-.poster.p5{background:linear-gradient(145deg,#152e39,#55233b)}
-.card-info{padding:13px}
-.card-info strong{
-  display:block;
-  font-size:16px;
-  line-height:1.35;
-  min-height:43px;
-}
-.card-info small{color:var(--muted);font-size:13px}
-.categories{
-  display:grid;
-  grid-template-columns:repeat(5,1fr);
-  gap:15px;
-}
-.category{
-  padding:25px 15px;
-  text-align:center;
-  border-radius:14px;
-  background:#151d2b;
-  border:2px solid transparent;
-  font-weight:bold;
-  font-size:18px;
-}
-footer{
-  padding:30px 5%;
-  color:#727d90;
-  border-top:1px solid #202838;
-  text-align:center;
-}
-:focus-visible,.focused{
-  outline:4px solid #fff!important;
-  outline-offset:4px;
-  transform:scale(1.045);
-  box-shadow:0 0 25px #e5093570;
-  z-index:2;
-}
-.search-panel{
-  display:none;
-  position:fixed;
-  inset:0;
-  z-index:20;
-  background:#050811f5;
-  padding:8vh 8%;
-}
-.search-panel.open{display:block}
-.search-title{font-size:38px;margin-bottom:25px}
-.search-line{display:flex;gap:15px;max-width:1000px}
-.search-line input{
-  width:100%;
-  padding:22px;
-  border-radius:12px;
-  background:#151e2e;
-  border:2px solid #39445a;
-  color:white;
-  font-size:25px;
-  outline:none;
-}
-.search-line button{
-  border:0;
-  border-radius:12px;
-  background:var(--red);
-  padding:0 30px;
-  font-size:25px;
-  font-weight:bold;
-}
-.search-hint{color:#9aa5b8;margin-top:20px}
-@media(max-width:900px){
-  .cards{grid-template-columns:repeat(3,1fr)}
-  .categories{grid-template-columns:repeat(3,1fr)}
-  .hero h1{font-size:38px}
-  .clock{display:none}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TCL M3U Player</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background: radial-gradient(circle at top, #0b192c 0%, #050811 65%);
+      color: #e6f1ff;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    .glass {
+      background: rgba(13, 23, 42, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.18);
+    }
+    .tv-focusable:focus {
+      outline: 3px solid #38bdf8;
+      outline-offset: 2px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+      transform: translateY(-2px);
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
+    <!-- Cabeçalho -->
+    <header class="glass rounded-2xl p-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold tracking-wide text-sky-400">
+          TCL M3U PLAYER
+        </h1>
+        <p class="text-xs text-slate-400" id="statusInfo">Pronto para carregar lista</p>
+      </div>
 
-<header>
-  <div class="logo">WS<span>FLIX</span></div>
-  <nav class="nav">
-    <a href="https://meusanimes.blog/a/">Animes</a>
-    <a href="https://meusanimes.blog/e/">Episódios</a>
-    <button class="search-btn focusable" id="openSearch" aria-label="Pesquisar">🔍</button>
-  </nav>
-  <div class="clock" id="clock">--:--</div>
-</header>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnToggleConfig" class="tv-focusable px-3 py-2 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 text-sm font-medium transition">
+          Lista / Config
+        </button>
+        <button id="btnFavFilter" class="tv-focusable px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-medium transition">
+          Favoritos (0)
+        </button>
+      </div>
+    </header>
 
-<main>
-  <section class="hero">
-    <div class="eyebrow">SEU UNIVERSO DE ANIMES</div>
-    <h1>Bem-vindo ao WSFlix.</h1>
-    <p>Encontre seus animes favoritos, descubra novos episódios e aproveite sua programação na tela grande.</p>
-    <div class="hero-actions">
-      <a class="action focusable" href="https://meusanimes.blog/a/">▶ EXPLORAR ANIMES</a>
-      <button class="action secondary focusable" id="heroSearch">🔍 PESQUISAR</button>
-    </div>
-  </section>
+    <!-- Painel de Configuração / URL M3U -->
+    <section id="configPanel" class="glass rounded-2xl p-4 space-y-3">
+      <label for="m3uUrl" class="block text-sm font-medium text-sky-300">
+        URL da lista M3U / M3U Plus
+      </label>
+      <div class="flex flex-col md:flex-row gap-2">
+        <input
+          id="m3uUrl"
+          type="text"
+          value="https://appgg.top/get.php?username=18541546&password=42481045&type=m3u_plus&output=ts"
+          class="tv-focusable flex-1 rounded-xl bg-slate-950/80 border border-slate-700 px-3 py-2.5 text-sm text-slate-100"
+        />
+        <button id="btnLoadUrl" class="tv-focusable px-4 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm transition">
+          Carregar Lista
+        </button>
+        <button id="btnTryHls" class="tv-focusable px-4 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 font-medium text-sm transition">
+          Testar output=m3u8
+        </button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3 pt-1">
+        <label class="tv-focusable cursor-pointer px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs text-slate-300">
+          Importar arquivo .m3u / .m3u8
+          <input id="m3uFile" type="file" accept=".m3u,.m3u8,text/plain" class="hidden" />
+        </label>
+        <button id="btnClearCache" class="tv-focusable px-3 py-1.5 rounded-lg bg-rose-950/60 border border-rose-500/30 text-rose-300 text-xs">
+          Limpar cache local
+        </button>
+      </div>
+    </section>
 
-  <section class="section">
-    <div class="section-head">
-      <h2>🔥 Em destaque</h2>
-      <small>Selecione para abrir</small>
-    </div>
-    <div class="cards">
-      <a class="card focusable" href="https://meusanimes.blog/a/one-piece/">
-        <div class="poster">ONE PIECE</div>
-        <div class="card-info"><strong>One Piece</strong><small>Aventura • Anime</small></div>
-      </a>
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster p2">DRAGON BALL</div>
-        <div class="card-info"><strong>Dragon Ball Super: Beerus</strong><small>Em lançamento</small></div>
-      </a>
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster p3">DEMON SLAYER</div>
-        <div class="card-info"><strong>Demon Slayer</strong><small>Dublado</small></div>
-      </a>
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster p4">SOLO LEVELING</div>
-        <div class="card-info"><strong>Solo Leveling</strong><small>Popular</small></div>
-      </a>
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster p5">AO ASHI</div>
-        <div class="card-info"><strong>Ao Ashi</strong><small>Últimos episódios</small></div>
-      </a>
-    </div>
-  </section>
+    <!-- Player -->
+    <section class="glass rounded-2xl p-4 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-sky-400" id="nowGroup">Nenhum item selecionado</span>
+          <h2 class="text-lg font-semibold text-white" id="nowTitle">Escolha um canal ou mídia na lista</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnFavCurrent" class="tv-focusable px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-amber-300">
+            ★ Favoritar
+          </button>
+          <button id="btnFullscreen" class="tv-focusable px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-xs text-sky-300">
+            Tela Cheia
+          </button>
+        </div>
+      </div>
 
-  <section class="section">
-    <div class="section-head">
-      <h2>📺 Últimos episódios</h2>
-      <small>Atualizados na fonte</small>
-    </div>
-    <div class="cards">
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster p3">DARK SUMMONER</div>
-        <div class="card-info"><strong>Dark Summoner to Dekiteiru</strong><small>Episódio 9 • Legendado</small></div>
-      </a>
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster p4">HOTEL INHUMANS</div>
-        <div class="card-info"><strong>Hotel Inhumans 2</strong><small>Episódio 9 • Legendado</small></div>
-      </a>
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster p2">TENSEI KIZOKU</div>
-        <div class="card-info"><strong>Tensei Kizoku</strong><small>Temporada 3 • Episódio 10</small></div>
-      </a>
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster">OVERGEARED</div>
-        <div class="card-info"><strong>Overgeared</strong><small>Episódio 10</small></div>
-      </a>
-      <a class="card focusable" href="https://meusanimes.blog/">
-        <div class="poster p5">TANK CHAIR</div>
-        <div class="card-info"><strong>Tank Chair</strong><small>Episódio 9</small></div>
-      </a>
-    </div>
-  </section>
+      <div class="relative rounded-xl overflow-hidden bg-black aspect-video border border-slate-800">
+        <video id="videoPlayer" controls playsinline autoplay class="w-full h-full object-contain"></video>
+      </div>
+      <p id="playerError" class="text-xs text-amber-300 hidden"></p>
+    </section>
 
-  <section class="section">
-    <div class="section-head"><h2>🎭 Categorias</h2></div>
-    <div class="categories">
-      <a class="category focusable" href="https://meusanimes.blog/g/acao/">⚔️ Ação</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/aventura/">🌎 Aventura</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/fantasia/">🪄 Fantasia</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/comedia/">😂 Comédia</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/romance/">❤️ Romance</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/terror/">👻 Terror</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/drama/">🎭 Drama</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/sobrenatural/">🌙 Sobrenatural</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/esporte/">🏆 Esporte</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/">📚 Todos</a>
-    </div>
-  </section>
+    <!-- Filtros e Busca -->
+    <section class="glass rounded-2xl p-4 flex flex-col md:flex-row gap-3">
+      <select id="categorySelect" class="tv-focusable rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2.5 text-sm text-slate-100 md:w-64">
+        <option value="ALL">Todas as categorias</option>
+      </select>
+      <input
+        id="searchInput"
+        type="search"
+        placeholder="Buscar canal, filme, série ou anime..."
+        class="tv-focusable flex-1 rounded-xl bg-slate-950/90 border border-slate-700 px-3 py-2.5 text-sm text-slate-100"
+      />
+    </section>
 
-  <section class="section">
-    <div class="section-head"><h2>📚 Acesse o catálogo</h2></div>
-    <div class="categories">
-      <a class="category focusable" href="https://meusanimes.blog/a/">Todos os animes</a>
-      <a class="category focusable" href="https://meusanimes.blog/a/">Legendados</a>
-      <a class="category focusable" href="https://meusanimes.blog/a/">Dublados</a>
-      <a class="category focusable" href="https://meusanimes.blog/g/em-lancamento/">Em lançamento</a>
-      <a class="category focusable" href="https://meusanimes.blog/">Página inicial</a>
-    </div>
-  </section>
-</main>
+    <!-- Grade de Itens -->
+    <section>
+      <div id="itemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+    </section>
+  </div>
 
-<footer>WSFlix • Central de entretenimento para TV</footer>
+  <script>
+    const STORAGE_KEY = "tcl_m3u_items_v1";
+    const FAV_KEY = "tcl_m3u_favs_v1";
+    const URL_KEY = "tcl_m3u_url_v1";
 
-<div class="search-panel" id="searchPanel">
-  <div class="search-title">🔍 O que vamos assistir?</div>
-  <form class="search-line" id="searchForm">
-    <input id="searchInput" type="text" placeholder="Digite o nome do anime..." autocomplete="off">
-    <button type="submit" class="focusable">BUSCAR</button>
-  </form>
-  <p class="search-hint">Digite usando o controle remoto e pressione OK em BUSCAR.</p>
-  <button class="action secondary focusable" id="closeSearch">← VOLTAR</button>
-</div>
+    let allItems = [];
+    let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+    let onlyFavorites = false;
+    let currentItem = null;
+    let hlsInstance = null;
 
-<script>
-const site = "https://meusanimes.blog/";
-const panel = document.getElementById("searchPanel");
-const input = document.getElementById("searchInput");
+    const els = {
+      statusInfo: document.getElementById("statusInfo"),
+      configPanel: document.getElementById("configPanel"),
+      btnToggleConfig: document.getElementById("btnToggleConfig"),
+      btnFavFilter: document.getElementById("btnFavFilter"),
+      m3uUrl: document.getElementById("m3uUrl"),
+      btnLoadUrl: document.getElementById("btnLoadUrl"),
+      btnTryHls: document.getElementById("btnTryHls"),
+      m3uFile: document.getElementById("m3uFile"),
+      btnClearCache: document.getElementById("btnClearCache"),
+      nowGroup: document.getElementById("nowGroup"),
+      nowTitle: document.getElementById("nowTitle"),
+      btnFavCurrent: document.getElementById("btnFavCurrent"),
+      btnFullscreen: document.getElementById("btnFullscreen"),
+      videoPlayer: document.getElementById("videoPlayer"),
+      playerError: document.getElementById("playerError"),
+      categorySelect: document.getElementById("categorySelect"),
+      searchInput: document.getElementById("searchInput"),
+      itemsGrid: document.getElementById("itemsGrid")
+    };
 
-function openSearch(){
-  panel.classList.add("open");
-  setTimeout(()=>input.focus(),150);
-}
-function closeSearch(){
-  panel.classList.remove("open");
-  document.getElementById("openSearch").focus();
-}
-document.getElementById("openSearch").onclick=openSearch;
-document.getElementById("heroSearch").onclick=openSearch;
-document.getElementById("closeSearch").onclick=closeSearch;
+    function parseM3U(text) {
+      const lines = text.split(/\r?\n/);
+      const items = [];
+      let pending = null;
 
-document.getElementById("searchForm").addEventListener("submit",e=>{
-  e.preventDefault();
-  const term=input.value.trim();
-  if(!term)return;
-  // Pesquisa pelo mecanismo público do próprio site
-  window.location.href=site+"?s="+encodeURIComponent(term);
-});
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line) continue;
 
-function updateClock(){
-  document.getElementById("clock").textContent=
-    new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
-}
-updateClock();
-setInterval(updateClock,10000);
+        if (line.startsWith("#EXTINF:")) {
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          const logoMatch = line.match(/tvg-logo="([^"]*)"/i);
+          const commaIdx = line.indexOf(",");
+          const title = commaIdx >= 0 ? line.slice(commaIdx + 1).trim() : "Sem título";
 
-// Navegação com controle remoto
-function getItems(){
-  return [...document.querySelectorAll(
-    'a[href],button:not(:disabled),input'
-  )].filter(el=>{
-    const r=el.getBoundingClientRect();
-    return r.width>0 && r.height>0 &&
-      (panel.classList.contains("open")
-        ? panel.contains(el)
-        : !panel.contains(el));
-  });
-}
-
-function focusFirst(){
-  const items=getItems();
-  if(items.length)items[0].focus();
-}
-document.addEventListener("keydown",e=>{
-  if(e.key==="Escape" || e.key==="Backspace"){
-    if(panel.classList.contains("open")){
-      e.preventDefault();
-      closeSearch();
+          pending = {
+            title,
+            group: (groupMatch && groupMatch[1].trim()) || "Sem categoria",
+            logo: (logoMatch && logoMatch[1].trim()) || ""
+          };
+        } else if (!line.startsWith("#") && pending) {
+          items.push({
+            id: `${pending.title}__${line}`,
+            title: pending.title,
+            group: pending.group,
+            logo: pending.logo,
+            url: line
+          });
+          pending = null;
+        }
+      }
+      return items;
     }
-    return;
-  }
 
-  if(panel.classList.contains("open")){
-    if(e.key==="Enter" && document.activeElement===input){
-      e.preventDefault();
-      document.getElementById("searchForm").requestSubmit();
+    function saveItems(items) {
+      allItems = items;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      } catch (e) {
+        els.statusInfo.textContent = `Carregados ${items.length} itens (lista grande demais para cache local)`;
+      }
+      populateCategories();
+      renderItems();
+      updateFavButtonCount();
     }
-    return;
-  }
 
-  const keys=["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"];
-  if(!keys.includes(e.key))return;
-  const items=getItems();
-  const current=document.activeElement;
-  const index=items.indexOf(current);
-  if(index<0){focusFirst();return}
+    function populateCategories() {
+      const groups = [...new Set(allItems.map(i => i.group))].sort((a, b) => a.localeCompare(b));
+      els.categorySelect.innerHTML = `<option value="ALL">Todas as categorias (${allItems.length})</option>` +
+        groups.map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join("");
+    }
 
-  const a=current.getBoundingClientRect();
-  const acx=a.left+a.width/2;
-  const acy=a.top+a.height/2;
-  let candidates=items.filter((el,i)=>i!==index);
-  let scored=candidates.map(el=>{
-    const r=el.getBoundingClientRect();
-    const x=r.left+r.width/2;
-    const y=r.top+r.height/2;
-    const dx=x-acx,dy=y-acy;
-    let valid=false,primary=0,secondary=0;
-    if(e.key==="ArrowRight"&&dx>5){valid=true;primary=dx;secondary=Math.abs(dy)}
-    if(e.key==="ArrowLeft"&&dx< -5){valid=true;primary=-dx;secondary=Math.abs(dy)}
-    if(e.key==="ArrowDown"&&dy>5){valid=true;primary=dy;secondary=Math.abs(dx)}
-    if(e.key==="ArrowUp"&&dy< -5){valid=true;primary=-dy;secondary=Math.abs(dx)}
-    return {el,valid,score:primary+secondary*2};
-  }).filter(x=>x.valid).sort((a,b)=>a.score-b.score);
+    function updateFavButtonCount() {
+      els.btnFavFilter.textContent = `Favoritos (${favorites.size})`;
+    }
 
-  if(scored.length){
-    e.preventDefault();
-    scored[0].el.focus();
-  }
-});
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-// Primeiro foco na pesquisa para facilitar o uso da TV
-window.addEventListener("load",()=>{
-  const search=document.getElementById("openSearch");
-  if(search)search.focus();
-});
-</script>
+    function playStream(item) {
+      currentItem = item;
+      els.nowTitle.textContent = item.title;
+      els.nowGroup.textContent = item.group;
+      els.playerError.classList.add("hidden");
+      els.playerError.textContent = "";
+
+      if (hlsInstance) {
+        hlsInstance.destroy();
+        hlsInstance = null;
+      }
+
+      const url = item.url;
+      const isHls = /\.m3u8(\?|$)/i.test(url) || url.includes("output=m3u8");
+
+      if (isHls && window.Hls && window.Hls.isSupported()) {
+        hlsInstance = new window.Hls();
+        hlsInstance.loadSource(url);
+        hlsInstance.attachMedia(els.videoPlayer);
+        hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+          els.videoPlayer.play().catch(() => {});
+        });
+        hlsInstance.on(window.Hls.Events.ERROR, (_, data) => {
+          if (data.fatal) {
+            showPlayerNote("Falha ao reproduzir stream HLS no navegador da TV. Verifique o link ou formato.");
+          }
+        });
+      } else {
+        els.videoPlayer.src = url;
+        els.videoPlayer.play().catch(() => {
+          showPlayerNote("Não foi possível iniciar o stream direto (verifique formato/codec, CORS ou teste output=m3u8).");
+        });
+      }
+    }
+
+    function showPlayerNote(msg) {
+      els.playerError.textContent = msg;
+      els.playerError.classList.remove("hidden");
+    }
+
+    function renderItems() {
+      const cat = els.categorySelect.value;
+      const q = els.searchInput.value.trim().toLowerCase();
+
+      const filtered = allItems.filter(item => {
+        if (onlyFavorites && !favorites.has(item.id)) return false;
+        if (cat !== "ALL" && item.group !== cat) return false;
+        if (q && !item.title.toLowerCase().includes(q) && !item.group.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      els.statusInfo.textContent = `${filtered.length} itens exibidos de ${allItems.length} carregados`;
+
+      const slice = filtered.slice(0, 120);
+      els.itemsGrid.innerHTML = slice.map(item => {
+        const isFav = favorites.has(item.id);
+        return `
+          <button
+            type="button"
+            data-id="${escapeHtml(item.id)}"
+            class="item-card tv-focusable glass rounded-xl p-3 text-left flex items-center gap-3 hover:border-sky-400/60 transition"
+          >
+            ${item.logo
+              ? `<img src="${escapeHtml(item.logo)}" alt="" loading="lazy" onerror="this.style.display='none'" class="w-12 h-12 rounded-lg object-cover bg-slate-900 shrink-0" />`
+              : `<div class="w-12 h-12 rounded-lg bg-sky-500/15 border border-sky-400/20 flex items-center justify-center text-sky-400 font-bold shrink-0">TV</div>`
+            }
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-semibold text-white truncate">${escapeHtml(item.title)}</div>
+              <div class="text-xs text-slate-400 truncate">${escapeHtml(item.group)}</div>
+            </div>
+            <span class="text-sm ${isFav ? "text-amber-400" : "text-slate-600"}">★</span>
+          </button>
+        `;
+      }).join("") || `<div class="col-span-full glass rounded-xl p-6 text-center text-slate-400 text-sm">Nenhum item encontrado.</div>`;
+
+      document.querySelectorAll(".item-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const found = allItems.find(i => i.id === btn.dataset.id);
+          if (found) playStream(found);
+        });
+      });
+    }
+
+    async function fetchAndLoad(url) {
+      localStorage.setItem(URL_KEY, url);
+      els.statusInfo.textContent = "Baixando lista M3U...";
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const text = await res.text();
+        const parsed = parseM3U(text);
+        if (!parsed.length) {
+          els.statusInfo.textContent = "Lista vazia ou formato M3U não reconhecido.";
+          return;
+        }
+        saveItems(parsed);
+      } catch (err) {
+        els.statusInfo.textContent = `Erro ao baixar lista (${err.message}). Se houver bloqueio CORS, importe o arquivo .m3u direto.`;
+      }
+    }
+
+    // Eventos
+    els.btnToggleConfig.addEventListener("click", () => {
+      els.configPanel.classList.toggle("hidden");
+    });
+
+    els.btnLoadUrl.addEventListener("click", () => {
+      const url = els.m3uUrl.value.trim();
+      if (url) fetchAndLoad(url);
+    });
+
+    els.btnTryHls.addEventListener("click", () => {
+      const updated = els.m3uUrl.value.trim().replace(/output=ts/i, "output=m3u8");
+      els.m3uUrl.value = updated;
+      if (updated) fetchAndLoad(updated);
+    });
+
+    els.m3uFile.addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      saveItems(parseM3U(text));
+    });
+
+    els.btnClearCache.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(FAV_KEY);
+      favorites.clear();
+      allItems = [];
+      renderItems();
+      updateFavButtonCount();
+      els.statusInfo.textContent = "Cache limpo.";
+    });
+
+    els.btnFavFilter.addEventListener("click", () => {
+      onlyFavorites = !onlyFavorites;
+      els.btnFavFilter.classList.toggle("border-amber-400/60", onlyFavorites);
+      els.btnFavFilter.classList.toggle("text-amber-300", onlyFavorites);
+      renderItems();
+    });
+
+    els.btnFavCurrent.addEventListener("click", () => {
+      if (!currentItem) return;
+      if (favorites.has(currentItem.id)) {
+        favorites.delete(currentItem.id);
+      } else {
+        favorites.add(currentItem.id);
+      }
+      localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+      updateFavButtonCount();
+      renderItems();
+    });
+
+    els.btnFullscreen.addEventListener("click", () => {
+      if (els.videoPlayer.requestFullscreen) {
+        els.videoPlayer.requestFullscreen().catch(() => {});
+      }
+    });
+
+    els.categorySelect.addEventListener("change", renderItems);
+    els.searchInput.addEventListener("input", renderItems);
+
+    // Inicialização
+    const savedUrl = localStorage.getItem(URL_KEY);
+    if (savedUrl) els.m3uUrl.value = savedUrl;
+
+    const cached = localStorage.getItem(STORAGE_KEY);
+    if (cached) {
+      try {
+        saveItems(JSON.parse(cached));
+      } catch (_) {}
+    } else {
+      fetchAndLoad(els.m3uUrl.value.trim());
+    }
+  </script>
 </body>
 </html>
