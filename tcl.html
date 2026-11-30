@@ -1,500 +1,658 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>WS CENTRAL TV</title>
-<style>
-*{box-sizing:border-box}
-:root{
- --bg:#080d17;--card:#111b2b;--line:#24344b;
- --text:#edf4ff;--muted:#8293aa;--blue:#45a5ff;
- --green:#36d6a0;--orange:#ffbb69;
-}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:Arial,sans-serif;overflow:hidden;
-}
-button,input{font:inherit}
-#app{
- width:100vw;height:100dvh;padding:1.1vh 1.1vw;
- display:flex;flex-direction:column;gap:1vh;
-}
-header{
- height:7vh;min-height:42px;display:flex;
- align-items:center;justify-content:space-between;
- border-bottom:1px solid var(--line);padding:0 .5vw;
-}
-.brand{font-size:clamp(15px,1.5vw,27px);font-weight:bold;letter-spacing:2px}
-.brand span{color:var(--blue)}
-.header-right{display:flex;gap:20px;align-items:center;color:var(--muted);font-size:clamp(9px,.8vw,14px)}
-#status{color:var(--green)}
-.dashboard{
- flex:1;min-height:0;display:grid;
- grid-template-columns:1.15fr 1fr 1fr 1.15fr;
- grid-template-rows:1.1fr 1fr 1fr .9fr;
- gap:.8vh .6vw;
-}
-.card{
- background:var(--card);border:1px solid var(--line);
- border-radius:10px;padding:1vh .8vw;min-width:0;
- min-height:0;overflow:hidden;position:relative;
-}
-.card h3{
- margin:0 0 .8vh;font-size:clamp(9px,.83vw,15px);
- color:#9bb0ca;font-weight:600;
- text-transform:uppercase;letter-spacing:1px;
-}
-.clock{grid-column:1;grid-row:1}
-.weather{grid-column:2;grid-row:1}
-.radio{grid-column:3;grid-row:1 / span 2}
-.news{grid-column:4;grid-row:1 / span 2}
-.traffic{grid-column:1;grid-row:2}
-.alerts{grid-column:2;grid-row:2}
-.visual{grid-column:1 / span 2;grid-row:3}
-.network{grid-column:3;grid-row:3}
-.devices{grid-column:4;grid-row:3}
-.cameras{grid-column:1;grid-row:4}
-.agenda{grid-column:2;grid-row:4}
-.currency{grid-column:3;grid-row:4}
-.extras{grid-column:4;grid-row:4}
-.bigtime{font-size:clamp(30px,4vw,68px);font-weight:300;letter-spacing:-2px}
-.date{font-size:clamp(10px,1vw,17px);color:var(--muted);margin-top:5px}
-.weather-main{display:flex;align-items:center;gap:12px}
-.temp{font-size:clamp(27px,3vw,48px)}
-.weather-icon{font-size:clamp(30px,3vw,48px)}
-.small{font-size:clamp(9px,.85vw,14px);color:var(--muted);line-height:1.6}
-.radio-name{font-size:clamp(13px,1.3vw,23px);font-weight:bold;margin:2vh 0 .5vh}
-.radio input{
- width:100%;background:#091321;color:white;
- border:1px solid var(--line);padding:7px;border-radius:5px;
- font-size:clamp(9px,.75vw,13px)
-}
-.controls{display:flex;gap:8px;align-items:center;margin-top:10px}
-.btn{
- background:#1c3958;color:white;border:1px solid #34577d;
- border-radius:6px;padding:7px 12px;cursor:pointer;
-}
-.btn:focus,input:focus{outline:2px solid var(--blue)}
-.btn:hover{background:#28517b}
-#volume{width:70px}
-.visual canvas{width:100%;height:75%;display:block}
-.news-item{padding:8px 0;border-bottom:1px solid var(--line);font-size:clamp(10px,.9vw,15px);line-height:1.4}
-.news-item small{display:block;color:var(--muted);margin-top:4px}
-ul{margin:0;padding-left:17px}
-li{margin:5px 0;font-size:clamp(9px,.8vw,13px)}
-.value{font-size:clamp(17px,1.8vw,30px);font-weight:bold}
-.green{color:var(--green)}
-.blue{color:var(--blue)}
-.orange{color:var(--orange)}
-#agendaList{font-size:clamp(9px,.8vw,13px);line-height:1.6}
-.footer{
- height:3vh;min-height:16px;display:flex;justify-content:space-between;
- align-items:center;color:var(--muted);font-size:clamp(8px,.7vw,12px);
-}
-#toast{
- position:absolute;bottom:5vh;left:50%;transform:translateX(-50%);
- background:#24476b;padding:12px 20px;border-radius:8px;
- display:none;z-index:5
-}
-@media(max-width:700px){
- .dashboard{grid-template-columns:repeat(4,1fr)}
- .card{padding:5px}
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WS CENTRAL TV · Crato - CE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cyan-glow: #00f0ff;
+      --blue-deep: #040812;
+      --glass-bg: rgba(12, 22, 42, 0.58);
+      --glass-border: rgba(0, 240, 255, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--blue-deep);
+      color: #f1f5f9;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* Fundo Vivo com Luzes Ambientais */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(0, 240, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(14, 116, 244, 0.18), transparent 50%),
+        linear-gradient(135deg, #030712 0%, #071124 50%, #030712 100%);
+      overflow: hidden;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    /* Foco de Controle Remoto (D-Pad) */
+    .tv-focusable:focus,
+    .tv-focusable.focused {
+      outline: none;
+      transform: scale(1.02);
+      border-color: var(--cyan-glow);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.32), inset 0 1px 0 rgba(0, 240, 255, 0.4);
+      background: rgba(16, 32, 60, 0.78);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .neon-text {
+      text-shadow: 0 0 18px rgba(0, 240, 255, 0.45);
+    }
+
+    /* Barras de Áudio Animadas */
+    .eq-bar {
+      width: 5px;
+      height: 8px;
+      background: linear-gradient(to top, #0284c7, #00f0ff);
+      border-radius: 99px;
+      transition: height 0.15s ease;
+    }
+
+    .eq-playing .eq-bar {
+      animation: eqPulse 0.7s infinite ease-in-out alternate;
+    }
+
+    @keyframes eqPulse {
+      0% { height: 6px; opacity: 0.5; }
+      100% { height: 34px; opacity: 1; }
+    }
+
+    /* Letreiro Deslizante (News Ticker) */
+    .ticker-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .ticker-move {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerScroll 42s linear infinite;
+    }
+
+    .ticker-wrap:hover .ticker-move {
+      animation-play-state: paused;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
+
+    /* Pulso Status Online */
+    @keyframes pulseRing {
+      0% { transform: scale(0.9); opacity: 1; }
+      70% { transform: scale(1.8); opacity: 0; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    .status-dot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulseRing 2s infinite;
+    }
+
+    /* Protetor de Tela (Modo Ambiente) */
+    #ambientScreensaver {
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.8s ease;
+    }
+    #ambientScreensaver.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  </style>
 </head>
-<body>
-<div id="app">
+<body class="flex flex-col justify-between min-h-screen p-4 md:p-6 pb-16">
 
-<header>
- <div class="brand"><span>WS</span> CENTRAL TV</div>
- <div class="header-right">
-  <span id="status">● SISTEMA ONLINE</span>
-  <span>CRATO · CEARÁ</span>
-  <span id="headerTime">--:--</span>
- </div>
-</header>
-
-<main class="dashboard">
-
-<!-- 1 RELÓGIO -->
-<section class="card clock">
- <h3>01 · Data e horário</h3>
- <div class="bigtime" id="clock">00:00</div>
- <div class="date" id="date">Carregando...</div>
- <div class="small" id="dayYear"></div>
-</section>
-
-<!-- 2 CLIMA -->
-<section class="card weather">
- <h3>02 · Clima do Crato</h3>
- <div class="weather-main">
-  <div class="weather-icon" id="weatherIcon">🌤️</div>
-  <div>
-   <div class="temp" id="temperature">--°</div>
-   <div class="small" id="weatherDescription">Consultando...</div>
+  <!-- Fundo Ambiental -->
+  <div class="ambient-bg">
+    <div class="ambient-grid"></div>
   </div>
- </div>
- <div class="small" id="weatherDetails">Umidade: -- | Vento: --</div>
- <div class="small" id="weatherForecast"></div>
-</section>
 
-<!-- 3 RADIO -->
-<section class="card radio">
- <h3>03 · Rádio online</h3>
- <div style="font-size:35px;margin-top:10px">📻</div>
- <div class="radio-name" id="stationName">WS RADIO</div>
- <div class="small" id="radioStatus">Configure o endereço de transmissão</div>
- <input id="streamURL" placeholder="URL do stream de áudio">
- <div class="controls">
-  <button class="btn" id="playBtn">▶ Tocar</button>
-  <button class="btn" id="stopBtn">■ Parar</button>
- </div>
- <div class="controls small">
-  Volume <input type="range" id="volume" min="0" max="1" step=".05" value=".7">
-  <span id="volumeText">70%</span>
- </div>
- <audio id="radioAudio" crossorigin="anonymous"></audio>
- <div class="small" style="margin-top:10px">A rádio continua enquanto esta página permanecer aberta.</div>
-</section>
+  <!-- Cabeçalho Superior -->
+  <header class="flex flex-wrap items-center justify-between gap-4 mb-4">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-400/40 flex items-center justify-center shadow-[0_0_20px_rgba(0,240,255,0.25)]">
+        <span class="text-cyan-300 font-extrabold text-lg tracking-wider">WS</span>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <h1 class="text-lg md:text-xl font-extrabold tracking-wider text-white">WS CENTRAL TV</h1>
+          <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">v2.0</span>
+        </div>
+        <p id="greetingText" class="text-xs text-slate-400">Carregando saudação · Crato, Ceará</p>
+      </div>
+    </div>
 
-<!-- 4 NOTÍCIAS -->
-<section class="card news">
- <h3>04 · Notícias regionais</h3>
- <div id="newsList">
-  <div class="news-item">📰 Notícias do Cariri<small>Configure um feed RSS na próxima versão.</small></div>
-  <div class="news-item">📡 Atualização de notícias<small>Área reservada para manchetes regionais.</small></div>
-  <div class="news-item">🌎 Informações locais<small>Crato · Juazeiro · Barbalha</small></div>
- </div>
- <button class="btn" onclick="loadNews()" style="margin-top:8px">Atualizar notícias</button>
-</section>
+    <div class="flex items-center gap-3">
+      <!-- Status de Rede -->
+      <div class="glass-card px-3.5 py-2 flex items-center gap-2.5 text-xs">
+        <span class="relative w-2.5 h-2.5 rounded-full bg-emerald-400 status-dot"></span>
+        <span id="netStatusText" class="font-semibold text-emerald-300">ONLINE</span>
+        <span class="text-slate-500">|</span>
+        <span id="latencyText" class="mono text-cyan-300">-- ms</span>
+      </div>
 
-<!-- 5 TRÂNSITO -->
-<section class="card traffic">
- <h3>05 · Trânsito e estradas</h3>
- <div style="font-size:30px">🚗</div>
- <div class="value">Cariri</div>
- <div class="small">Acompanhamento de deslocamentos</div>
- <div class="small" id="trafficStatus">Dados de trânsito não conectados.</div>
-</section>
+      <!-- Botão Modo Ambiente -->
+      <button tabindex="0" onclick="toggleScreensaver(true)" class="tv-focusable glass-card px-3.5 py-2 text-xs font-semibold text-cyan-300 hover:text-white flex items-center gap-1.5 cursor-pointer">
+        <span>🌙</span> Modo Ambiente
+      </button>
+    </div>
+  </header>
 
-<!-- 6 ALERTAS -->
-<section class="card alerts">
- <h3>06 · Alertas meteorológicos</h3>
- <div class="value orange" id="alertStatus">Monitorando</div>
- <div class="small" id="alertText">Consultando condições meteorológicas.</div>
-</section>
+  <!-- Grade Principal Widescreen -->
+  <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
 
-<!-- 7 VISUALIZADOR -->
-<section class="card visual">
- <h3>07 · Visualizador de áudio</h3>
- <canvas id="visualizer"></canvas>
- <div class="small" id="visualStatus">Aguardando reprodução de áudio.</div>
-</section>
+    <!-- COLUNA ESQUERDA: HERO (Relógio + Clima + Rádio) -->
+    <section class="lg:col-span-5 flex flex-col gap-4">
 
-<!-- 8 REDE -->
-<section class="card network">
- <h3>08 · Monitor de rede</h3>
- <div class="value green" id="internetStatus">ONLINE</div>
- <div class="small">Conexão: <span id="connectionType">Verificando</span></div>
- <div class="small">Navegador: <span id="browserInfo">--</span></div>
- <div class="small">Latência: <span id="latency">--</span></div>
- <button class="btn" onclick="testNetwork()">Testar conexão</button>
-</section>
+      <!-- Card 1: Relógio Gigante & Clima do Crato -->
+      <div tabindex="0" class="tv-focusable glass-card p-6 flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-cyan-400 font-semibold">Horário de Brasília (UTC-3)</span>
+            <div id="clockTime" class="mono text-5xl md:text-6xl font-bold text-white tracking-tight mt-1 neon-text">00:00</div>
+            <div id="clockDate" class="text-sm text-slate-300 mt-1 capitalize">Carregando data...</div>
+          </div>
+          <div class="text-right">
+            <div id="weatherIcon" class="text-5xl mb-1">🌤️</div>
+            <div id="weatherTemp" class="mono text-3xl font-bold text-cyan-300">--°C</div>
+            <div id="weatherDesc" class="text-xs text-slate-400">Crato · CE</div>
+          </div>
+        </div>
 
-<!-- 9 DISPOSITIVOS -->
-<section class="card devices">
- <h3>09 · Dispositivos conectados</h3>
- <div class="value" id="deviceCount">--</div>
- <div class="small">Dispositivos identificados pelo navegador</div>
- <div class="small">O navegador não permite varrer toda a rede local.</div>
-</section>
+        <div class="grid grid-cols-3 gap-2 mt-6 pt-4 border-t border-white/10 text-xs">
+          <div class="bg-white/5 rounded-xl p-2.5">
+            <span class="text-slate-400 block">Sensação</span>
+            <strong id="weatherFeels" class="mono text-sm text-white">--°C</strong>
+          </div>
+          <div class="bg-white/5 rounded-xl p-2.5">
+            <span class="text-slate-400 block">Umidade</span>
+            <strong id="weatherHumidity" class="mono text-sm text-cyan-300">--%</strong>
+          </div>
+          <div class="bg-white/5 rounded-xl p-2.5">
+            <span class="text-slate-400 block">Vento</span>
+            <strong id="weatherWind" class="mono text-sm text-white">-- km/h</strong>
+          </div>
+        </div>
+      </div>
 
-<!-- 10 CÂMERAS -->
-<section class="card cameras">
- <h3>10 · Segurança e câmeras</h3>
- <div class="value">📹 CFTV</div>
- <div class="small">Central de monitoramento</div>
- <div class="small">Nenhuma câmera integrada ainda.</div>
-</section>
+      <!-- Card 2: WS Rádio & Visualizador -->
+      <div tabindex="0" class="tv-focusable glass-card p-5 flex flex-col justify-between flex-1">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">📻</span>
+            <div>
+              <h2 class="font-bold text-sm text-white">WS RÁDIO & SOM AMBIENTE</h2>
+              <p id="radioStationName" class="text-xs text-cyan-300">Selecione uma estação ou stream</p>
+            </div>
+          </div>
 
-<!-- 11 AGENDA -->
-<section class="card agenda">
- <h3>11 · Agenda familiar</h3>
- <div id="agendaList">Nenhum compromisso cadastrado.</div>
- <button class="btn" onclick="addAgenda()">+ Adicionar</button>
-</section>
+          <!-- Equalizador Visual -->
+          <div id="equalizer" class="flex items-end gap-1 h-9 px-2">
+            <div class="eq-bar" style="animation-delay: 0.0s"></div>
+            <div class="eq-bar" style="animation-delay: 0.2s"></div>
+            <div class="eq-bar" style="animation-delay: 0.4s"></div>
+            <div class="eq-bar" style="animation-delay: 0.1s"></div>
+            <div class="eq-bar" style="animation-delay: 0.3s"></div>
+            <div class="eq-bar" style="animation-delay: 0.5s"></div>
+          </div>
+        </div>
 
-<!-- 12 MOEDAS -->
-<section class="card currency">
- <h3>12 · Cotações</h3>
- <div class="small">Dólar americano</div>
- <div class="value" id="dollar">R$ --</div>
- <div class="small">Euro</div>
- <div class="value" id="euro">R$ --</div>
- <div class="small" id="currencyDate">Consultando cotações...</div>
-</section>
+        <!-- Estações Rápidas -->
+        <div class="grid grid-cols-2 gap-2 my-2">
+          <button tabindex="0" onclick="playPreset('Lo-Fi Chill 24h', 'https://streams.ilovemusic.de/iloveradio17.mp3')" class="tv-focusable bg-white/5 hover:bg-cyan-500/20 border border-white/10 rounded-xl px-3 py-2 text-left text-xs transition cursor-pointer">
+            <span class="block font-semibold text-white">🎧 Lo-Fi Focus</span>
+            <span class="text-[11px] text-slate-400">Música ambiente</span>
+          </button>
+          <button tabindex="0" onclick="playPreset('Hits Brasil & Pop', 'https://streams.ilovemusic.de/iloveradio1.mp3')" class="tv-focusable bg-white/5 hover:bg-cyan-500/20 border border-white/10 rounded-xl px-3 py-2 text-left text-xs transition cursor-pointer">
+            <span class="block font-semibold text-white">🔥 Top Hits</span>
+            <span class="text-[11px] text-slate-400">Rádio online</span>
+          </button>
+        </div>
 
-<!-- 13 CURIOSIDADES -->
-<section class="card extras">
- <h3>13 · Curiosidade do dia</h3>
- <div style="font-size:27px">💡</div>
- <div id="fact" style="font-size:clamp(10px,.9vw,15px);line-height:1.5">
- A tecnologia transforma a maneira como vivemos.
- </div>
- <button class="btn" onclick="newFact()">Outra curiosidade</button>
-</section>
+        <!-- URL Personalizada + Controles -->
+        <div class="flex items-center gap-2 mt-2">
+          <input id="customStreamUrl" type="text" placeholder="Cole URL MP3/AAC da rádio..." class="flex-1 bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400" />
+          <button tabindex="0" onclick="playCustomStream()" class="tv-focusable bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold px-3.5 py-2 rounded-xl text-xs cursor-pointer">▶ Tocar</button>
+          <button tabindex="0" onclick="stopRadio()" class="tv-focusable bg-white/10 hover:bg-rose-500/30 text-white font-semibold px-3 py-2 rounded-xl text-xs cursor-pointer">■</button>
+        </div>
 
-</main>
+        <div class="flex items-center gap-3 mt-3">
+          <span class="text-xs text-slate-400">Vol</span>
+          <input id="volumeSlider" type="range" min="0" max="1" step="0.05" value="0.7" oninput="changeVolume(this.value)" class="flex-1 accent-cyan-400 cursor-pointer" />
+          <span id="volumeLabel" class="mono text-xs text-cyan-300 w-9 text-right">70%</span>
+        </div>
 
-<div class="footer">
- <span>WS CENTRAL TV · VERSÃO 1.0</span>
- <span id="lastUpdate">Inicializando módulos...</span>
- <span>PAINEL LOCAL</span>
-</div>
-</div>
+        <audio id="radioAudio" crossorigin="anonymous"></audio>
+      </div>
 
-<div id="toast"></div>
+    </section>
 
-<script>
-const $=id=>document.getElementById(id);
-const facts=[
- "A luz do Sol leva aproximadamente 8 minutos e 20 segundos para chegar à Terra.",
- "O coração humano bate cerca de 100 mil vezes por dia.",
- "O Brasil possui seis biomas terrestres.",
- "A internet é uma rede mundial de redes de computadores.",
- "O primeiro satélite artificial foi lançado em 1957.",
- "A água cobre aproximadamente 71% da superfície terrestre.",
- "O som não se propaga no vácuo."
-];
+    <!-- COLUNA DIREITA: MÓDULOS OPERACIONAIS -->
+    <section class="lg:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-4">
 
-function notify(msg){
- const t=$("toast");t.textContent=msg;t.style.display="block";
- setTimeout(()=>t.style.display="none",2500);
-}
+      <!-- Card 3: Notícias do Cariri -->
+      <div tabindex="0" class="tv-focusable glass-card p-5 flex flex-col justify-between md:col-span-2">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-lg">📰</span>
+            <h2 class="font-bold text-sm text-white">NOTÍCIAS DO CARIRI</h2>
+            <span class="text-[11px] text-slate-400">· Crato · Juazeiro · Barbalha</span>
+          </div>
+          <button tabindex="0" onclick="loadCaririNews()" class="tv-focusable text-xs text-cyan-300 hover:text-white bg-cyan-500/10 border border-cyan-400/30 px-2.5 py-1 rounded-lg cursor-pointer">↻ Atualizar</button>
+        </div>
+        <div id="newsList" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+          <div class="bg-white/5 rounded-xl p-3 animate-pulse text-slate-400">Buscando manchetes regionais...</div>
+          <div class="bg-white/5 rounded-xl p-3 animate-pulse text-slate-400">Conectando aos portais do Cariri...</div>
+        </div>
+      </div>
 
-// 1 - RELÓGIO
-function updateClock(){
- const d=new Date();
- $("clock").textContent=d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
- $("headerTime").textContent=d.toLocaleTimeString("pt-BR");
- $("date").textContent=d.toLocaleDateString("pt-BR",{weekday:"long",day:"2-digit",month:"long"});
- $("dayYear").textContent="Ano "+d.getFullYear();
-}
-setInterval(updateClock,1000);updateClock();
+      <!-- Card 4: Quadro de Recados & Agenda Familiar -->
+      <div tabindex="0" class="tv-focusable glass-card p-5 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">📌</span>
+              <h2 class="font-bold text-sm text-white">RECADOS & AGENDA</h2>
+            </div>
+            <span id="taskCount" class="mono text-xs text-cyan-300">0 itens</span>
+          </div>
 
-// 2 - CLIMA REAL: OPEN-METEO
-async function loadWeather(){
- try{
-  const url="https://api.open-meteo.com/v1/forecast?latitude=-7.2342&longitude=-39.4094&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=America%2FFortaleza";
-  const r=await fetch(url);
-  if(!r.ok)throw Error("Erro na consulta");
-  const data=await r.json(),c=data.current,d=data.daily;
-  $("temperature").textContent=Math.round(c.temperature_2m)+"°";
-  $("weatherDetails").textContent="Sensação "+Math.round(c.apparent_temperature)+"° · Umidade "+c.relative_humidity_2m+"% · Vento "+c.wind_speed_10m+" km/h";
-  $("weatherDescription").textContent=weatherName(c.weather_code);
-  $("weatherIcon").textContent=weatherIcon(c.weather_code,c.is_day);
-  $("weatherForecast").textContent="Máx "+Math.round(d.temperature_2m_max[0])+"° · Mín "+Math.round(d.temperature_2m_min[0])+"° · Chuva "+d.precipitation_probability_max[0]+"%";
-  $("alertText").textContent=c.precipitation>0?"Precipitação registrada agora.":"Sem precipitação registrada neste momento.";
-  $("alertStatus").textContent=c.precipitation>0?"Chuva agora":"Monitorando";
- }catch(e){
-  $("weatherDescription").textContent="Sem conexão com o serviço";
-  $("alertText").textContent="Não foi possível atualizar os alertas.";
- }
-}
-function weatherName(c){
- if(c===0)return "Céu limpo";
- if([1,2,3].includes(c))return "Parcialmente nublado";
- if([45,48].includes(c))return "Neblina";
- if([51,53,55,56,57].includes(c))return "Garoa";
- if([61,63,65,66,67,80,81,82].includes(c))return "Chuva";
- if([71,73,75,77,85,86].includes(c))return "Neve";
- if([95,96,99].includes(c))return "Tempestade";
- return "Condição variável";
-}
-function weatherIcon(c,day){
- if(c===0)return day?"☀️":"🌙";
- if([1,2,3].includes(c))return "⛅";
- if([45,48].includes(c))return "🌫️";
- if([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(c))return "🌧️";
- if([95,96,99].includes(c))return "⛈️";
- return "🌤️";
-}
-loadWeather();setInterval(loadWeather,15*60*1000);
+          <div class="flex gap-2 mb-3">
+            <input id="noteInput" type="text" placeholder="Ex: Comprar gás, Cliente às 15h..." onkeydown="if(event.key==='Enter') addNote()" class="flex-1 bg-slate-950/70 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-400" />
+            <button tabindex="0" onclick="addNote()" class="tv-focusable bg-cyan-500 text-slate-950 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">+</button>
+          </div>
 
-// 3 - RÁDIO
-const audio=$("radioAudio");
-let audioContext,analyser,source;
-$("playBtn").onclick=async()=>{
- const url=$("streamURL").value.trim();
- if(url){
-  if(audio.src!==url)audio.src=url;
- }
- if(!audio.src){notify("Informe uma URL de rádio.");return}
- try{
-  await audio.play();
-  $("radioStatus").textContent="● Reproduzindo";
-  $("stationName").textContent="RÁDIO ONLINE";
-  startVisualizer();
- }catch(e){notify("Não foi possível reproduzir. Verifique o endereço do stream.")}
-};
-$("stopBtn").onclick=()=>{audio.pause();audio.currentTime=0;$("radioStatus").textContent="Parada";};
-$("volume").oninput=e=>{
- audio.volume=Number(e.target.value);
- $("volumeText").textContent=Math.round(audio.volume*100)+"%";
-};
-audio.volume=.7;
-audio.onwaiting=()=>$("radioStatus").textContent="Carregando transmissão...";
-audio.onerror=()=>$("radioStatus").textContent="Erro no stream ou formato incompatível.";
+          <ul id="notesList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1 text-xs"></ul>
+        </div>
+      </div>
 
-// VISUALIZADOR DE ÁUDIO
-function startVisualizer(){
- if(!audioContext){
-  try{
-   audioContext=new(window.AudioContext||window.webkitAudioContext)();
-   analyser=audioContext.createAnalyser();
-   analyser.fftSize=128;
-   source=audioContext.createMediaElementSource(audio);
-   source.connect(analyser);analyser.connect(audioContext.destination);
-  }catch(e){$("visualStatus").textContent="Visualizador indisponível neste navegador.";return}
- }
- audioContext.resume();
- $("visualStatus").textContent="Visualizando áudio em tempo real.";
-}
-const canvas=$("visualizer"),ctx=canvas.getContext("2d");
-function draw(){
- const w=canvas.width=canvas.clientWidth*devicePixelRatio;
- const h=canvas.height=canvas.clientHeight*devicePixelRatio;
- ctx.clearRect(0,0,w,h);
- let data=new Uint8Array(analyser?analyser.frequencyBinCount:32);
- if(analyser)analyser.getByteFrequencyData(data);
- else data=Array.from({length:32},(_,i)=>15+Math.sin(Date.now()/300+i)*8);
- const gap=3*devicePixelRatio,bw=(w-gap*data.length)/data.length;
- data.forEach((v,i)=>{
-  const bh=(v/255)*h*.9;
-  const grad=ctx.createLinearGradient(0,h-bh,0,h);
-  grad.addColorStop(0,"#48c4ff");grad.addColorStop(1,"#2562b8");
-  ctx.fillStyle=grad;
-  ctx.fillRect(i*(bw+gap),h-bh,bw,bh);
- });
- requestAnimationFrame(draw);
-}
-draw();
+      <!-- Card 5: Cotações & Câmeras -->
+      <div class="flex flex-col gap-4">
+        <!-- Cotações -->
+        <div tabindex="0" class="tv-focusable glass-card p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">💱 COTAÇÕES HOJE</span>
+            <span class="text-[10px] text-slate-400">Tempo real</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <span class="text-[11px] text-slate-400 block">Dólar (USD)</span>
+              <strong id="usdRate" class="mono text-base text-emerald-400">R$ --</strong>
+            </div>
+            <div class="bg-white/5 rounded-xl p-2.5">
+              <span class="text-[11px] text-slate-400 block">Euro (EUR)</span>
+              <strong id="eurRate" class="mono text-base text-cyan-300">R$ --</strong>
+            </div>
+          </div>
+        </div>
 
-// 4 - NOTÍCIAS
-async function loadNews(){
- $("newsList").innerHTML='<div class="news-item">Consultando notícias...</div>';
- try{
-  const feed="https://news.google.com/rss/search?q=Crato+Cear%C3%A1+OR+Cariri&hl=pt-BR&gl=BR&ceid=BR:pt-419";
-  const url="https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feed);
-  const r=await fetch(url);
-  const data=await r.json();
-  if(!data.items?.length)throw Error();
-  $("newsList").innerHTML=data.items.slice(0,5).map(item=>
-   '<div class="news-item">'+escapeHTML(item.title)+'<small>'+escapeHTML(item.pubDate||"Notícia")+'</small></div>'
-  ).join("");
- }catch(e){
-  $("newsList").innerHTML='<div class="news-item">Não foi possível carregar as manchetes.<small>O serviço RSS pode estar indisponível.</small></div>';
- }
-}
-function escapeHTML(s){
- return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-}
+        <!-- Segurança e Câmeras -->
+        <div tabindex="0" class="tv-focusable glass-card p-4 flex-1 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white flex items-center gap-1.5">📹 SEGURANÇA E CÂMERAS</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-400/30">Pronto p/ Stream</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-1">Conecte URL MJPEG/HLS local ou acesse o painel de câmeras da residência.</p>
+          <button tabindex="0" onclick="configureCamera()" class="tv-focusable mt-2 w-full bg-white/5 hover:bg-cyan-500/20 border border-white/10 rounded-xl py-1.5 text-xs text-cyan-300 font-semibold cursor-pointer">
+            + Vincular Câmera Local
+          </button>
+        </div>
+      </div>
 
-// 5 - TRÂNSITO: ÁREA RESERVADA
-$("trafficStatus").textContent="Integração de trânsito pendente.";
+      <!-- Card 6: Curiosidade & Trânsito Cariri -->
+      <div tabindex="0" class="tv-focusable glass-card p-4 md:col-span-2 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+        <div class="flex items-start gap-3">
+          <span class="text-2xl">💡</span>
+          <div>
+            <span class="text-[11px] uppercase tracking-wider text-cyan-400 font-bold">Você sabia? · Dica do Dia</span>
+            <p id="curiosityText" class="text-xs text-slate-200 mt-0.5">Carregando curiosidade...</p>
+          </div>
+        </div>
+        <button tabindex="0" onclick="nextCuriosity()" class="tv-focusable shrink-0 bg-white/5 hover:bg-cyan-500/20 border border-white/10 px-3 py-1.5 rounded-xl text-xs text-cyan-300 cursor-pointer">
+          Próxima ➔
+        </button>
+      </div>
 
-// 8 - REDE
-function updateNetwork(){
- $("internetStatus").textContent=navigator.onLine?"ONLINE":"OFFLINE";
- $("internetStatus").className="value "+(navigator.onLine?"green":"orange");
- $("connectionType").textContent=navigator.connection?.effectiveType||"Não informado";
- $("browserInfo").textContent=navigator.userAgent.includes("Android")?"Android":"Navegador web";
-}
-window.addEventListener("online",updateNetwork);
-window.addEventListener("offline",updateNetwork);
-updateNetwork();
+    </section>
+  </main>
 
-async function testNetwork(){
- const start=performance.now();
- try{
-  await fetch("https://www.google.com/generate_204",{mode:"no-cors",cache:"no-store"});
-  $("latency").textContent=Math.round(performance.now()-start)+" ms (aproximado)";
- }catch(e){$("latency").textContent="Indisponível"}
-}
-testNetwork();
+  <!-- Barra Inferior Fixa: Letreiro de Notícias Estilo TV -->
+  <footer class="fixed bottom-0 left-0 right-0 bg-slate-950/90 backdrop-blur-md border-t border-cyan-500/30 h-11 flex items-center z-40">
+    <div class="bg-cyan-500 text-slate-950 font-extrabold text-xs px-4 h-full flex items-center tracking-wider shrink-0">
+      CARIRI AO VIVO
+    </div>
+    <div class="ticker-wrap flex-1 text-xs text-slate-200 px-4">
+      <div id="newsTicker" class="ticker-move">
+        Bem-vindo ao WS CENTRAL TV · Monitorando clima, notícias e informações locais de Crato, Juazeiro do Norte e Barbalha...
+      </div>
+    </div>
+  </footer>
 
-// 9 - DISPOSITIVOS
-$("deviceCount").textContent="Não disponível";
-if(navigator.deviceMemory){
- $("deviceCount").textContent="TV conectada";
-}
+  <!-- Protetor de Tela (Modo Ambiente) -->
+  <div id="ambientScreensaver" onclick="toggleScreensaver(false)" class="fixed inset-0 bg-slate-950/95 backdrop-blur-2xl z-50 flex flex-col items-center justify-center text-center p-6 cursor-pointer">
+    <div class="text-cyan-400 text-xs tracking-[0.35em] uppercase mb-2">WS CENTRAL TV · MODO AMBIENTE</div>
+    <div id="ssClock" class="mono text-7xl md:text-9xl font-bold text-white neon-text">00:00</div>
+    <div id="ssDate" class="text-lg text-slate-400 mt-3 capitalize">--</div>
+    <div id="ssWeather" class="mt-6 px-5 py-2 rounded-full bg-white/5 border border-cyan-400/20 text-cyan-300 text-sm">
+      Crato · CE · --°C
+    </div>
+    <p class="text-xs text-slate-500 mt-10">Pressione qualquer tecla ou toque na tela para voltar</p>
+  </div>
 
-// 10 - CÂMERAS
-// Integração RTSP/servidor local será adicionada depois.
+  <script>
+    // 1. RELÓGIO E SAUDAÇÃO (UTC-3 Brasília)
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('pt-BR', {
+        timeZone: 'America/Fortaleza',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+      const dateStr = now.toLocaleDateString('pt-BR', {
+        timeZone: 'America/Fortaleza',
+        weekday: 'long',
+        day: '2-digit',
+        month: 'long',
+        year: 'numeric'
+      });
 
-// 11 - AGENDA
-let agenda=JSON.parse(localStorage.getItem("ws_agenda")||"[]");
-function renderAgenda(){
- $("agendaList").innerHTML=agenda.length?
- agenda.map((a,i)=>'<div>• '+escapeHTML(a)+' <button onclick="removeAgenda('+i+')" style="background:none;color:#ff8d8d;border:0">×</button></div>').join("")
- :"Nenhum compromisso cadastrado.";
-}
-function addAgenda(){
- const value=prompt("Qual é o compromisso?");
- if(value?.trim()){
-  agenda.push(value.trim());
-  localStorage.setItem("ws_agenda",JSON.stringify(agenda));
-  renderAgenda();
- }
-}
-function removeAgenda(i){
- agenda.splice(i,1);
- localStorage.setItem("ws_agenda",JSON.stringify(agenda));
- renderAgenda();
-}
-renderAgenda();
+      document.getElementById('clockTime').textContent = timeStr;
+      document.getElementById('clockDate').textContent = dateStr;
+      document.getElementById('ssClock').textContent = timeStr;
+      document.getElementById('ssDate').textContent = dateStr;
 
-// 12 - COTAÇÕES
-async function loadCurrency(){
- try{
-  const r=await fetch("https://api.frankfurter.dev/v1/latest?base=USD&symbols=BRL,EUR");
-  const d=await r.json();
-  $("dollar").textContent="R$ "+d.rates.BRL.toFixed(2);
-  const euro=await fetch("https://api.frankfurter.dev/v1/latest?base=EUR&symbols=BRL");
-  const e=await euro.json();
-  $("euro").textContent="R$ "+e.rates.BRL.toFixed(2);
-  $("currencyDate").textContent="Referência: "+d.date;
- }catch(e){$("currencyDate").textContent="Cotações indisponíveis"}
-}
-loadCurrency();setInterval(loadCurrency,60*60*1000);
+      const hour = Number(now.toLocaleTimeString('pt-BR', {
+        timeZone: 'America/Fortaleza',
+        hour: '2-digit',
+        hour12: false
+      }));
+      let greeting = 'Boa noite';
+      if (hour >= 5 && hour < 12) greeting = 'Bom dia';
+      else if (hour >= 12 && hour < 18) greeting = 'Boa tarde';
 
-// 13 - CURIOSIDADES
-function newFact(){
- $("fact").textContent=facts[Math.floor(Math.random()*facts.length)];
-}
-newFact();
+      document.getElementById('greetingText').textContent = `${greeting}, Wellington! · Painel Crato, Ceará`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
 
-// 14 - STATUS
-$("lastUpdate").textContent="Módulos inicializados · "+new Date().toLocaleTimeString("pt-BR");
+    // 2. CLIMA REAL DO CRATO (Open-Meteo API - Gratuita, sem chave)
+    async function loadWeather() {
+      try {
+        // Coordenadas do Crato - CE: -7.2342, -39.4094
+        const url = 'https://api.open-meteo.com/v1/forecast?latitude=-7.2342&longitude=-39.4094&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=America%2FFortaleza';
+        const res = await fetch(url);
+        const data = await res.json();
+        const cur = data.current;
 
-// CONTROLE REMOTO / TECLADO
-document.addEventListener("keydown",e=>{
- if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)){
-  const items=[...document.querySelectorAll("button,input")];
-  const i=items.indexOf(document.activeElement);
-  if(i>=0){
-   e.preventDefault();
-   const delta=e.key==="ArrowRight"||e.key==="ArrowDown"?1:-1;
-   items[(i+delta+items.length)%items.length].focus();
-  }
- }
- if(e.key==="Enter"&&document.activeElement.tagName==="BUTTON"){
-  document.activeElement.click();
- }
-});
+        const temp = Math.round(cur.temperature_2m);
+        const feels = Math.round(cur.apparent_temperature);
+        const hum = cur.relative_humidity_2m;
+        const wind = Math.round(cur.wind_speed_10m);
 
-</script>
+        const weatherMap = {
+          0: ['☀️', 'Céu limpo'],
+          1: ['🌤️', 'Poucas nuvens'],
+          2: ['⛅', 'Parcialmente nublado'],
+          3: ['☁️', 'Nublado'],
+          45: ['🌫️', 'Neblina'],
+          51: ['🌦️', 'Garoa leve'],
+          61: ['🌧️', 'Chuva leve'],
+          63: ['🌧️', 'Chuva moderada'],
+          80: ['🌦️', 'Pancadas de chuva'],
+          95: ['⛈️', 'Trovoadas']
+        };
+        const [icon, desc] = weatherMap[cur.weather_code] || ['🌤️', 'Tempo estável'];
+
+        document.getElementById('weatherIcon').textContent = icon;
+        document.getElementById('weatherTemp').textContent = `${temp}°C`;
+        document.getElementById('weatherDesc').textContent = `${desc} · Crato`;
+        document.getElementById('weatherFeels').textContent = `${feels}°C`;
+        document.getElementById('weatherHumidity').textContent = `${hum}%`;
+        document.getElementById('weatherWind').textContent = `${wind} km/h`;
+        document.getElementById('ssWeather').textContent = `${icon} Crato · ${temp}°C · ${desc}`;
+      } catch (e) {
+        document.getElementById('weatherDesc').textContent = 'Crato · Offline';
+      }
+    }
+    loadWeather();
+    setInterval(loadWeather, 15 * 60 * 1000);
+
+    // 3. COTAÇÕES REAIS (AwesomeAPI)
+    async function loadRates() {
+      try {
+        const res = await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL,EUR-BRL');
+        const data = await res.json();
+        document.getElementById('usdRate').textContent = `R$ ${Number(data.USDBRL.bid).toFixed(2).replace('.', ',')}`;
+        document.getElementById('eurRate').textContent = `R$ ${Number(data.EURBRL.bid).toFixed(2).replace('.', ',')}`;
+      } catch (e) {
+        console.warn('Erro ao buscar cotações');
+      }
+    }
+    loadRates();
+    setInterval(loadRates, 10 * 60 * 1000);
+
+    // 4. NOTÍCIAS DO CARIRI (Via RSS2JSON gratuito)
+    async function loadCaririNews() {
+      const newsList = document.getElementById('newsList');
+      const ticker = document.getElementById('newsTicker');
+      try {
+        const rssUrl = encodeURIComponent('https://www.blogdogesso.com.br/feed/');
+        const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${rssUrl}`);
+        const data = await res.json();
+
+        if (data.items && data.items.length > 0) {
+          const top4 = data.items.slice(0, 4);
+          newsList.innerHTML = top4.map(item => `
+            <a href="${item.link}" target="_blank" tabindex="0" class="tv-focusable block bg-white/5 hover:bg-cyan-500/15 border border-white/10 rounded-xl p-3 transition">
+              <span class="text-[10px] text-cyan-400 font-semibold uppercase">Cariri · Destaque</span>
+              <p class="text-xs font-semibold text-white line-clamp-2 mt-0.5">${item.title}</p>
+            </a>
+          `).join('');
+
+          const headlines = data.items.slice(0, 8).map(i => `⚡ ${i.title}`).join('   •   ');
+          ticker.textContent = headlines;
+        }
+      } catch (e) {
+        newsList.innerHTML = `<div class="col-span-2 bg-white/5 rounded-xl p-3 text-slate-400">Não foi possível carregar o feed agora. Verifique a conexão.</div>`;
+      }
+    }
+    loadCaririNews();
+    setInterval(loadCaririNews, 20 * 60 * 1000);
+
+    // 5. RÁDIO ONLINE & EQUALIZADOR
+    const audio = document.getElementById('radioAudio');
+    const eq = document.getElementById('equalizer');
+
+    function playPreset(name, url) {
+      document.getElementById('radioStationName').textContent = `Tocando: ${name}`;
+      document.getElementById('customStreamUrl').value = url;
+      audio.src = url;
+      audio.volume = document.getElementById('volumeSlider').value;
+      audio.play().then(() => {
+        eq.classList.add('eq-playing');
+      }).catch(() => {
+        document.getElementById('radioStationName').textContent = 'Clique novamente para liberar áudio na TV';
+      });
+    }
+
+    function playCustomStream() {
+      const url = document.getElementById('customStreamUrl').value.trim();
+      if (!url) return;
+      playPreset('Stream Personalizado', url);
+    }
+
+    function stopRadio() {
+      audio.pause();
+      audio.src = '';
+      eq.classList.remove('eq-playing');
+      document.getElementById('radioStationName').textContent = 'Reprodução parada';
+    }
+
+    function changeVolume(val) {
+      audio.volume = val;
+      document.getElementById('volumeLabel').textContent = `${Math.round(val * 100)}%`;
+    }
+
+    // 6. QUADRO DE RECADOS & AGENDA (Salvo no navegador)
+    let notes = JSON.parse(localStorage.getItem('ws_tv_notes') || '["Revisar orçamentos WS Soluções", "Verificar câmeras externas"]');
+
+    function renderNotes() {
+      const list = document.getElementById('notesList');
+      document.getElementById('taskCount').textContent = `${notes.length} ${notes.length === 1 ? 'item' : 'itens'}`;
+      if (notes.length === 0) {
+        list.innerHTML = `<li class="text-slate-500 italic py-2">Nenhum recado na tela.</li>`;
+        return;
+      }
+      list.innerHTML = notes.map((note, idx) => `
+        <li class="flex items-center justify-between bg-white/5 border border-white/10 rounded-xl px-3 py-2">
+          <span class="text-slate-200 truncate pr-2">• ${note}</span>
+          <button tabindex="0" onclick="removeNote(${idx})" class="tv-focusable text-rose-400 hover:text-rose-300 font-bold px-1.5 cursor-pointer">✕</button>
+        </li>
+      `).join('');
+    }
+
+    function addNote() {
+      const input = document.getElementById('noteInput');
+      const val = input.value.trim();
+      if (!val) return;
+      notes.unshift(val);
+      localStorage.setItem('ws_tv_notes', JSON.stringify(notes));
+      input.value = '';
+      renderNotes();
+    }
+
+    function removeNote(idx) {
+      notes.splice(idx, 1);
+      localStorage.setItem('ws_tv_notes', JSON.stringify(notes));
+      renderNotes();
+    }
+    renderNotes();
+
+    // 7. CURIOSIDADES
+    const curiosities = [
+      'A Chapada do Araripe abriga um dos maiores sítios paleontológicos do planeta, com fósseis de mais de 110 milhões de anos.',
+      'Dispositivos em stand-by (modo espera) podem representar até 12% do consumo mensal de energia de uma residência.',
+      'O protetor contra surtos (DPS) desvia picos de tensão causados por raios na rede elétrica antes que queimem TVs e fontes.',
+      'O Crato é conhecido historicamente como o "Oásis do Sertão" devido ao microclima úmido da encosta da Chapada do Araripe.',
+      'Redes Wi-Fi Mesh eliminam zonas mortas mantendo o mesmo nome de rede enquanto você caminha pela casa.'
+    ];
+    let curIdx = 0;
+    function nextCuriosity() {
+      curIdx = (curIdx + 1) % curiosities.length;
+      document.getElementById('curiosityText').textContent = curiosities[curIdx];
+    }
+    nextCuriosity();
+
+    // 8. MONITOR DE LATÊNCIA REAL
+    async function checkLatency() {
+      const start = performance.now();
+      try {
+        await fetch('https://economia.awesomeapi.com.br/json/last/USD-BRL', { cache: 'no-store' });
+        const ms = Math.round(performance.now() - start);
+        document.getElementById('latencyText').textContent = `${ms} ms`;
+        document.getElementById('netStatusText').textContent = 'ONLINE';
+      } catch {
+        document.getElementById('netStatusText').textContent = 'SEM REDE';
+        document.getElementById('latencyText').textContent = '-- ms';
+      }
+    }
+    checkLatency();
+    setInterval(checkLatency, 30000);
+
+    // 9. CÂMERA LOCAL
+    function configureCamera() {
+      const camUrl = prompt('Cole o endereço de visualização da câmera (HTTP/MJPEG ou painel web):');
+      if (camUrl) window.open(camUrl, '_blank');
+    }
+
+    // 10. NAVEGAÇÃO POR CONTROLE REMOTO (D-Pad) & PROTETOR DE TELA
+    let idleTimer;
+    function resetIdleTimer() {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => toggleScreensaver(true), 120000); // 2 minutos
+    }
+
+    function toggleScreensaver(show) {
+      const el = document.getElementById('ambientScreensaver');
+      if (show) el.classList.add('active');
+      else {
+        el.classList.remove('active');
+        resetIdleTimer();
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const ss = document.getElementById('ambientScreensaver');
+      if (ss.classList.contains('active')) {
+        toggleScreensaver(false);
+        return;
+      }
+      resetIdleTimer();
+
+      const focusables = Array.from(document.querySelectorAll('.tv-focusable'));
+      const idx = focusables.indexOf(document.activeElement);
+
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = focusables[(idx + 1) % focusables.length];
+        next?.focus();
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = focusables[(idx - 1 + focusables.length) % focusables.length];
+        prev?.focus();
+      }
+    });
+
+    document.addEventListener('mousemove', resetIdleTimer);
+    document.addEventListener('click', resetIdleTimer);
+    resetIdleTimer();
+  </script>
 </body>
 </html>
