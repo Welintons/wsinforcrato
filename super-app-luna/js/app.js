@@ -99,8 +99,12 @@ async function entrarNoApp() {
   const { data: membros, error } = await sb.from('casa_membros').select('casa_id,papel,casas(id,nome)').eq('usuario_id', estado.usuario.id);
   if (error) { mostrar('#tela-casa'); const el = $('#casa-erro'); el.textContent = mensagemErro(error); el.hidden = false; return; }
   if (!membros?.length) { mostrar('#tela-casa'); return; }
-  estado.casa = membros[0].casas;
-  $('#casa-atual').textContent = '🏠 ' + estado.casa.nome;
+  estado.casas = membros.map((m) => m.casas).filter(Boolean);
+  const salva = localStorage.getItem('luna-casa-atual');
+  estado.casa = estado.casas.find((c) => c.id === salva) || estado.casas[0];
+  const seletor = $('#trocar-casa');
+  seletor.innerHTML = estado.casas.map((c) => `<option value="${c.id}">🏠 ${c.nome}</option>`).join('');
+  seletor.value = estado.casa.id;
   mostrar('#app');
   await carregarTudo();
 }
@@ -125,6 +129,15 @@ $('#form-entrar-casa').addEventListener('submit', async (e) => {
 });
 $('#btn-copiar-id').addEventListener('click', () => { navigator.clipboard?.writeText(estado.usuario.id); toast('Código copiado!'); });
 $('#btn-codigo-casa').addEventListener('click', () => { navigator.clipboard?.writeText(estado.casa.id); toast('Código da casa copiado! Passe pra Mila. 💌'); });
+$('#trocar-casa').addEventListener('change', async (e) => {
+  const casa = (estado.casas || []).find((c) => c.id === e.target.value);
+  if (!casa || casa.id === estado.casa.id) return;
+  estado.casa = casa;
+  localStorage.setItem('luna-casa-atual', casa.id);
+  toast('Agora você está em: ' + casa.nome + ' 🏠');
+  await carregarTudo();
+});
+$('#btn-nova-casa').addEventListener('click', () => mostrar('#tela-casa'));
 
 // ---------- carga de dados ----------
 async function carregarTudo() {

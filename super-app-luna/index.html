@@ -8,7 +8,7 @@
 <title>Super App Residencial · Luna</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/app.css?v=3">
 </head>
 <body>
 <div id="toast" class="toast" hidden></div>
@@ -58,7 +58,8 @@
     <button class="menu-btn" id="btn-menu" aria-label="Menu">☰</button>
     <div class="marca">🏠 Super App <strong>Residencial</strong></div>
     <div class="topo-dir">
-      <span id="casa-atual" class="casa-atual"></span>
+      <select id="trocar-casa" class="trocar-casa" aria-label="Trocar de residência"></select>
+      <button class="btn mini fantasma" id="btn-nova-casa" title="Criar ou entrar em outra residência">+ Casa</button>
       <button class="btn mini fantasma" id="btn-codigo-casa" title="Copiar código da casa pra convidar">Convidar</button>
       <button class="btn mini fantasma" id="btn-sair">Sair</button>
     </div>
@@ -201,6 +202,6 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>
