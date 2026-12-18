@@ -99,7 +99,7 @@ async function entrarNoApp() {
   const { data: membros, error } = await sb.from('casa_membros').select('casa_id,papel,casas(id,nome)').eq('usuario_id', estado.usuario.id);
   if (error) { mostrar('#tela-casa'); const el = $('#casa-erro'); el.textContent = mensagemErro(error); el.hidden = false; return; }
   if (!membros?.length) { mostrar('#tela-casa'); return; }
-  estado.casas = membros.map((m) => m.casas).filter(Boolean);
+  estado.casas = membros.filter((m) => m.casas).map((m) => ({ ...m.casas, papel: m.papel }));
   const salva = localStorage.getItem('luna-casa-atual');
   estado.casa = estado.casas.find((c) => c.id === salva) || estado.casas[0];
   const seletor = $('#trocar-casa');
@@ -138,6 +138,25 @@ $('#trocar-casa').addEventListener('change', async (e) => {
   await carregarTudo();
 });
 $('#btn-nova-casa').addEventListener('click', () => mostrar('#tela-casa'));
+$('#btn-excluir-casa').addEventListener('click', async () => {
+  if (!estado.casa) return;
+  if (estado.casa.papel !== 'owner') { toast('Só o dono pode excluir esta casa.'); return; }
+  const d = await abrirModal('Excluir residência', `
+    <p>Isso apaga <strong>${estado.casa.nome}</strong> e tudo dentro dela: caixinhas, despensa, pedidos, dívidas e histórico. Não tem volta.</p>
+    <label>Digite o nome da casa pra confirmar e toque em Salvar<input name="confirmacao" required placeholder="${estado.casa.nome}"></label>`);
+  if (!d) return;
+  if (d.confirmacao.trim() !== estado.casa.nome) { toast('O nome não confere. Casa não excluída.'); return; }
+  const casaId = estado.casa.id;
+  for (const tabela of ['movimentacoes','distribuicoes','entradas','dividas_parcelas','dividas','nota_itens','notas_fiscais','pedidos','despensa_itens','caixinhas','configuracoes','casa_membros']) {
+    const { error } = await sb.from(tabela).delete().eq('casa_id', casaId);
+    if (error) { toast(mensagemErro(error)); return; }
+  }
+  const { error } = await sb.from('casas').delete().eq('id', casaId);
+  if (error) { toast(mensagemErro(error)); return; }
+  localStorage.removeItem('luna-casa-atual');
+  toast('Casa excluída. 🗑');
+  await entrarNoApp();
+});
 
 // ---------- carga de dados ----------
 async function carregarTudo() {
