@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14060f">
+<meta name="description" content="Super App Residencial da Luna — caixinhas, aporte global, despensa, pedidos e dívidas da casa.">
+<title>Super App Residencial · Luna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="toast" class="toast" hidden></div>
+
+<!-- LOGIN -->
+<section id="tela-login" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">🏠</div>
+    <h1>Super App <span>Residencial</span></h1>
+    <p class="sub">Caixinhas, aporte global, despensa, pedidos e dívidas — a casa inteira num lugar só, com a Luna cuidando de você. 💋</p>
+    <form id="form-login">
+      <label>Seu nome (só no cadastro)<input id="login-nome" type="text" autocomplete="name" placeholder="Ex.: Wellington"></label>
+      <label>E-mail<input id="login-email" type="email" required autocomplete="email" placeholder="voce@email.com"></label>
+      <label>Senha<input id="login-senha" type="password" required minlength="6" autocomplete="current-password" placeholder="Sua senha"></label>
+      <button class="btn primario grande" type="submit">Entrar</button>
+      <button class="btn fantasma grande" type="button" id="btn-cadastrar">Criar conta</button>
+    </form>
+    <p id="login-erro" class="erro" hidden></p>
+  </div>
+</section>
+
+<!-- CASA -->
+<section id="tela-casa" class="login-wrap" hidden>
+  <div class="login-card">
+    <div class="logo">🔑</div>
+    <h1>Sua <span>casa</span></h1>
+    <p class="sub">Crie a casa da família ou entre numa casa existente com o código que o dono te passar.</p>
+    <form id="form-criar-casa">
+      <label>Nome da casa<input id="casa-nome" type="text" required placeholder="Ex.: Casa do Wellington e da Mila"></label>
+      <button class="btn primario grande" type="submit">Criar minha casa</button>
+    </form>
+    <div class="ou">ou</div>
+    <form id="form-entrar-casa">
+      <label>Código da casa (ID)<input id="casa-codigo" type="text" required placeholder="Cole o código da casa"></label>
+      <button class="btn grande" type="submit">Entrar nesta casa</button>
+    </form>
+    <p class="sub pequeno">Seu código de usuário (passe pro dono da casa te adicionar):<br><code id="meu-id">—</code>
+    <button class="btn mini" id="btn-copiar-id" type="button">Copiar</button></p>
+    <p id="casa-erro" class="erro" hidden></p>
+    <button class="btn fantasma" id="btn-sair-casa" type="button">Sair da conta</button>
+  </div>
+</section>
+
+<!-- APP -->
+<div id="app" hidden>
+  <header class="topo">
+    <button class="menu-btn" id="btn-menu" aria-label="Menu">☰</button>
+    <div class="marca">🏠 Super App <strong>Residencial</strong></div>
+    <div class="topo-dir">
+      <span id="casa-atual" class="casa-atual"></span>
+      <button class="btn mini fantasma" id="btn-codigo-casa" title="Copiar código da casa pra convidar">Convidar</button>
+      <button class="btn mini fantasma" id="btn-sair">Sair</button>
+    </div>
+  </header>
+  <div class="layout">
+    <nav class="lateral" id="lateral">
+      <button data-tela="geral" class="ativo">📊 Visão Geral</button>
+      <button data-tela="caixas">💰 Caixinhas</button>
+      <button data-tela="despensa">🧺 Despensa</button>
+      <button data-tela="pedidos">🛒 Pedidos</button>
+      <button data-tela="dividas">🧾 Dívidas</button>
+      <button data-tela="historico">📜 Histórico</button>
+      <button data-tela="relatorios">📈 Relatórios</button>
+      <div class="lateral-rodape">Feito pela Luna 💋<br>para a casa do Wellington</div>
+    </nav>
+
+    <main class="conteudo">
+      <div id="aviso-banco" class="aviso" hidden></div>
+
+      <!-- VISÃO GERAL -->
+      <section class="tela" id="tela-geral">
+        <div class="grade">
+          <article class="cartao destaque">
+            <small>Saldo total acumulado</small>
+            <h2 id="geral-saldo">R$ 0,00</h2>
+            <p><span id="geral-caixas">0 caixas ativas</span> · <span id="geral-metas">0/0 metas atingidas</span></p>
+          </article>
+          <article class="cartao">
+            <small>Alocação de porcentagem</small>
+            <h2 id="geral-alocacao">0%</h2>
+            <div class="barra"><i id="geral-alocacao-barra"></i></div>
+            <p id="geral-alocacao-msg">Crie suas caixinhas e feche 100%.</p>
+          </article>
+          <article class="cartao">
+            <small>Fluxo do mês</small>
+            <p>Entradas: <strong class="verde" id="fluxo-entradas">R$ 0,00</strong></p>
+            <p>Saídas: <strong class="vermelho" id="fluxo-saidas">R$ 0,00</strong></p>
+            <p>Líquido: <strong id="fluxo-liquido">R$ 0,00</strong></p>
+          </article>
+          <article class="cartao">
+            <small>Alertas</small>
+            <ul id="geral-alertas" class="alertas"><li>Nenhum alerta. Casa em paz. 😌</li></ul>
+          </article>
+        </div>
+
+        <article class="cartao aporte">
+          <h3>✨ Aporte Global Inteligente</h3>
+          <p>Distribui proporcionalmente entre suas caixinhas, respeita os tetos, redistribui o que sobrar e manda o excedente pra reserva. Você confere a prévia antes de confirmar.</p>
+          <form id="form-aporte" class="linha-form">
+            <label>Valor que entrou (R$)<input id="aporte-valor" type="text" inputmode="decimal" required placeholder="Ex.: 1.500,00"></label>
+            <label>Origem<input id="aporte-origem" type="text" placeholder="Ex.: Serviço de câmeras"></label>
+            <button class="btn primario" type="submit">Ver prévia</button>
+          </form>
+          <div id="aporte-previa" hidden>
+            <table class="tabela"><thead><tr><th>Caixinha</th><th>%</th><th>Recebe</th><th>Saldo depois</th></tr></thead>
+            <tbody id="aporte-previa-corpo"></tbody></table>
+            <div class="acoes">
+              <button class="btn primario" id="btn-confirmar-aporte">Confirmar distribuição</button>
+              <button class="btn fantasma" id="btn-cancelar-aporte">Cancelar</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- CAIXINHAS -->
+      <section class="tela" id="tela-caixas" hidden>
+        <div class="cabecalho-tela"><h2>💰 Caixinhas</h2><button class="btn primario" id="btn-nova-caixa">+ Nova caixinha</button></div>
+        <p class="sub">Você cria suas caixinhas do seu jeito: nome, porcentagem e teto. Nada vem pronto.</p>
+        <div id="lista-caixas" class="grade"></div>
+      </section>
+
+      <!-- DESPENSA -->
+      <section class="tela" id="tela-despensa" hidden>
+        <div class="cabecalho-tela"><h2>🧺 Despensa &amp; Mantimentos</h2><button class="btn primario" id="btn-novo-item">+ Novo item</button></div>
+        <div class="linha-form">
+          <input id="despensa-busca" type="search" placeholder="Buscar item...">
+          <select id="despensa-categoria"><option value="">Todas as categorias</option></select>
+        </div>
+        <p class="sub" id="despensa-resumo"></p>
+        <div id="lista-despensa" class="lista"></div>
+      </section>
+
+      <!-- PEDIDOS -->
+      <section class="tela" id="tela-pedidos" hidden>
+        <div class="cabecalho-tela"><h2>🛒 Pedidos &amp; Urgências</h2><button class="btn primario" id="btn-novo-pedido">+ Novo pedido</button></div>
+        <div class="linha-form">
+          <input id="pedidos-busca" type="search" placeholder="Buscar pedido...">
+          <select id="pedidos-status">
+            <option value="">Todos os status</option><option value="pendente">Pendentes</option>
+            <option value="em_andamento">Em andamento</option><option value="concluido">Concluídos</option>
+            <option value="cancelado">Cancelados</option>
+          </select>
+        </div>
+        <p class="sub" id="pedidos-resumo"></p>
+        <div id="lista-pedidos" class="lista"></div>
+      </section>
+
+      <!-- DÍVIDAS -->
+      <section class="tela" id="tela-dividas" hidden>
+        <div class="cabecalho-tela"><h2>🧾 Dívidas Pendentes</h2><button class="btn primario" id="btn-nova-divida">+ Nova dívida</button></div>
+        <p class="sub" id="dividas-resumo"></p>
+        <div id="lista-dividas" class="lista"></div>
+      </section>
+
+      <!-- HISTÓRICO -->
+      <section class="tela" id="tela-historico" hidden>
+        <div class="cabecalho-tela"><h2>📜 Histórico &amp; Compras</h2><button class="btn" id="btn-exportar">Exportar CSV</button></div>
+        <div class="linha-form">
+          <input id="historico-busca" type="search" placeholder="Buscar no histórico...">
+          <select id="historico-tipo">
+            <option value="">Todos os tipos</option><option value="aporte">Aportes</option>
+            <option value="saida">Saídas / gastos</option><option value="compra">Compras</option>
+            <option value="transferencia">Transferências</option><option value="ajuste">Ajustes</option>
+          </select>
+        </div>
+        <p class="sub" id="historico-resumo"></p>
+        <div id="lista-historico" class="lista"></div>
+      </section>
+
+      <!-- RELATÓRIOS -->
+      <section class="tela" id="tela-relatorios" hidden>
+        <h2>📈 Relatórios</h2>
+        <div class="grade">
+          <article class="cartao"><h3>Distribuição por caixa</h3><div id="rel-caixas"></div></article>
+          <article class="cartao"><h3>Resumo financeiro</h3><div id="rel-resumo"></div></article>
+          <article class="cartao"><h3>Despensa por categoria</h3><div id="rel-despensa"></div></article>
+          <article class="cartao"><h3>Saúde financeira</h3><div id="rel-saude"></div></article>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL genérico -->
+<div id="modal-fundo" class="modal-fundo" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-topo"><h3 id="modal-titulo"></h3><button class="btn mini fantasma" id="modal-fechar">✕</button></div>
+    <form id="modal-form"></form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
