@@ -25,7 +25,8 @@ function mensagemErro(e) {
   if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
   if (/already registered/i.test(m)) return 'Este e-mail já tem conta. Tente entrar.';
   if (/Email not confirmed/i.test(m)) return 'Confirme seu e-mail pelo link que o Supabase enviou e depois entre.';
-  if (/row-level security|violates row-level/i.test(m)) return 'Sem permissão para isso nesta casa. Peça ao dono da casa para te adicionar com seu código de usuário.';
+  if (/row-level security|violates row-level/i.test(m)) return 'Sem permissão para isso nesta casa. Se você está entrando pelo código, confira se copiou o código inteiro da casa certa.';
+  if (/invalid input syntax for type uuid/i.test(m)) return 'Esse código não parece válido. Copie o código da casa inteiro, sem espaços, e tente de novo.';
   if (/duplicate key|unique/i.test(m)) return 'Já existe um registro igual (ex.: só pode haver uma caixinha de reserva ativa).';
   return m || 'Algo deu errado. Tente de novo.';
 }
@@ -116,15 +117,21 @@ $('#form-criar-casa').addEventListener('submit', async (e) => {
   const { error: erroMembro } = await sb.from('casa_membros').insert({ casa_id: casa.id, usuario_id: estado.usuario.id, papel: 'owner' });
   if (erroMembro) { const el = $('#casa-erro'); el.textContent = mensagemErro(erroMembro); el.hidden = false; return; }
   await sb.from('configuracoes').insert({ casa_id: casa.id });
+  localStorage.setItem('luna-casa-atual', casa.id);
   toast('Casa criada! Agora crie suas caixinhas. 🏠');
   await entrarNoApp();
 });
 $('#form-entrar-casa').addEventListener('submit', async (e) => {
   e.preventDefault();
   const codigo = $('#casa-codigo').value.trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(codigo)) {
+    const el = $('#casa-erro'); el.textContent = 'Esse código não parece válido. Copie o código da casa inteiro, sem espaços, e tente de novo.'; el.hidden = false; return;
+  }
   const { error } = await sb.from('casa_membros').insert({ casa_id: codigo, usuario_id: estado.usuario.id, papel: 'membro' });
-  if (error) { const el = $('#casa-erro'); el.textContent = mensagemErro(error); el.hidden = false; return; }
-  toast('Você entrou na casa! 🎉');
+  // duplicate = já é membro desta casa: só troca pra ela
+  if (error && !/duplicate key|unique/i.test(error.message || '')) { const el = $('#casa-erro'); el.textContent = mensagemErro(error); el.hidden = false; return; }
+  localStorage.setItem('luna-casa-atual', codigo);
+  toast(error ? 'Você já fazia parte desta casa! 🏠' : 'Você entrou na casa! 🎉');
   await entrarNoApp();
 });
 $('#btn-copiar-id').addEventListener('click', () => { navigator.clipboard?.writeText(estado.usuario.id); toast('Código copiado!'); });
