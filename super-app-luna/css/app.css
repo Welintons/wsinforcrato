@@ -66,3 +66,5 @@ code{background:#170a14;padding:2px 7px;border-radius:8px;word-break:break-all}
   .lateral.aberta{transform:none}
   .conteudo{padding:14px}.duas{grid-template-columns:1fr}
 }
+
+[hidden]{display:none!important}
