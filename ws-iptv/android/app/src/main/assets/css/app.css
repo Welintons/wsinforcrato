@@ -110,3 +110,39 @@ footer { padding: 10px 28px; color: var(--muted); font-size: 13px; border-top: 1
 .channel-card { transition: transform .12s ease, border-color .12s ease; }
 .channel-card:focus { transform: scale(1.04); border-color: var(--accent); z-index: 2; }
 .cat-item:focus { background: var(--panel2); color: var(--text); }
+
+/* ===== Tela de login WS ===== */
+#loginScreen {
+  background:
+    radial-gradient(900px 500px at 15% 10%, rgba(0,157,220,.35), transparent 60%),
+    radial-gradient(900px 600px at 90% 90%, rgba(18,48,86,.9), transparent 60%),
+    linear-gradient(150deg, #0a1f3d 0%, #123056 55%, #0b2a4a 100%);
+}
+.login-card {
+  background: rgba(13, 32, 58, .82);
+  border: 1px solid rgba(0, 157, 220, .35);
+  border-radius: 28px;
+  padding: 44px 48px 36px;
+  box-shadow: 0 40px 80px -24px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(10px);
+}
+.logo-img { width: 260px; filter: drop-shadow(0 10px 24px rgba(0,157,220,.35)); }
+.login-card h1 { font-size: 40px; letter-spacing: .5px; margin-top: 10px; }
+.login-card .subtitle { color: #9fc7e8; font-size: 16px; }
+.login-card label { color: #c7dff2; letter-spacing: .3px; }
+.login-card input {
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(159,199,232,.35);
+  border-radius: 14px; padding: 16px 18px;
+}
+.login-card input::placeholder { color: #7fa3c4; }
+.login-card input:focus {
+  border-color: #009ddc; background: rgba(0,157,220,.10);
+  box-shadow: 0 0 0 4px rgba(0,157,220,.22);
+}
+.login-card .primary {
+  background: linear-gradient(90deg, #009ddc, #00b4f0);
+  color: #fff; font-size: 19px; padding: 17px; border-radius: 14px;
+  box-shadow: 0 16px 32px -12px rgba(0,157,220,.65);
+}
+.login-card .hint { color: #7fa3c4; }
