@@ -247,6 +247,11 @@ document.addEventListener('keydown', (e) => {
   const isCard = active && active.classList.contains('channel-card');
   const isCat = active && active.classList.contains('cat-item');
 
+  // Botões coloridos do controle
+  if (['ColorF0Red', 'F1'].includes(e.key) && isCard) { e.key = 'f'; }
+  else if (['ColorF1Green', 'F2'].includes(e.key)) { e.preventDefault(); $('searchInput').focus(); return; }
+  else if (['ColorF2Yellow', 'F3'].includes(e.key)) { e.preventDefault(); selectCategory('favs'); document.querySelector('.channel-card')?.focus(); return; }
+  else if (['ColorF3Blue', 'F4'].includes(e.key)) { e.preventDefault(); selectCategory('all'); document.querySelector('.channel-card')?.focus(); return; }
   if ((e.key === 'f' || e.key === 'F') && isCard) {
     const c = state.visible[Number(active.dataset.index)];
     const id = String(c.stream_id);
@@ -300,5 +305,5 @@ document.addEventListener('keydown', (e) => {
       return;
     }
   } catch { /* sem login salvo */ }
-  $('serverInput').focus();
+  ($('serverInput').value ? $('userInput') : $('serverInput')).focus();
 })();
