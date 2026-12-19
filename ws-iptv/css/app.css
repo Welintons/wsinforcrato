@@ -103,3 +103,10 @@ footer { padding: 10px 28px; color: var(--muted); font-size: 13px; border-top: 1
 }
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-thumb { background: #2c3866; border-radius: 999px; }
+
+/* Logo WS + foco do controle */
+.logo-img { width: 220px; max-width: 80%; margin: 0 auto 4px; display: block; }
+.brand span { color: var(--accent); }
+.channel-card { transition: transform .12s ease, border-color .12s ease; }
+.channel-card:focus { transform: scale(1.04); border-color: var(--accent); z-index: 2; }
+.cat-item:focus { background: var(--panel2); color: var(--text); }

@@ -213,16 +213,37 @@ function showHud(keep) {
 }
 
 // ---------- Controle remoto / teclado ----------
+document.addEventListener('focusin', (e) => {
+  if (e.target && e.target.scrollIntoView) {
+    e.target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+});
 document.addEventListener('keydown', (e) => {
   const inPlayer = !$('playerScreen').classList.contains('hidden');
   if (inPlayer) {
     if (['Escape', 'Backspace', 'BrowserBack'].includes(e.key)) { e.preventDefault(); exitPlayer(); }
     else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); playChannel(state.currentIndex - 1); }
     else if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); playChannel(state.currentIndex + 1); }
+    else if (e.key === 'MediaPlayPause' || e.key === ' ') {
+      e.preventDefault();
+      const v = $('video'); v.paused ? v.play().catch(() => {}) : v.pause(); showHud();
+    }
+    else if (e.key === 'MediaStop') { e.preventDefault(); exitPlayer(); }
     else showHud();
     return;
   }
   const active = document.activeElement;
+  if (['Escape', 'Backspace', 'BrowserBack'].includes(e.key)) {
+    if (active && active.id === 'searchInput') { active.value = ''; applyFilter(); document.querySelector('.cat-item.active')?.focus(); }
+    else if (active && active.classList.contains('channel-card')) { document.querySelector('.cat-item.active')?.focus(); }
+    else return;
+    e.preventDefault(); return;
+  }
+  if (e.key === 'Enter' && active && active.classList.contains('cat-item')) {
+    e.preventDefault();
+    const c = document.querySelector('.channel-card'); if (c) c.focus();
+    return;
+  }
   const isCard = active && active.classList.contains('channel-card');
   const isCat = active && active.classList.contains('cat-item');
 
