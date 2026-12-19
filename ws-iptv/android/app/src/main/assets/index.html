@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WS IPTV</title>
+<link rel="stylesheet" href="css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+</head>
+<body>
+  <!-- Login -->
+  <section id="loginScreen" class="screen">
+    <div class="login-card">
+      <div class="logo">🌙</div>
+      <h1>WS IPTV</h1>
+      <p class="subtitle">Entre com os dados do seu servidor IPTV</p>
+      <form id="loginForm">
+        <label>Servidor
+          <input id="serverInput" type="text" placeholder="http://servidor.com:8080" autocomplete="off" required>
+        </label>
+        <label>Usuário
+          <input id="userInput" type="text" placeholder="Seu usuário" autocomplete="off" required>
+        </label>
+        <label>Senha
+          <input id="passInput" type="password" placeholder="Sua senha" autocomplete="off" required>
+        </label>
+        <p id="loginError" class="error hidden"></p>
+        <button id="loginBtn" type="submit" class="primary focusable">Entrar</button>
+      </form>
+      <p class="hint">Seus dados ficam salvos só neste aparelho.</p>
+    </div>
+  </section>
+
+  <!-- App -->
+  <section id="appScreen" class="screen hidden">
+    <header>
+      <div class="brand">🌙 WS IPTV</div>
+      <div class="header-actions">
+        <input id="searchInput" type="text" placeholder="Buscar canal..." class="focusable">
+        <span id="accountInfo" class="account"></span>
+        <button id="logoutBtn" class="ghost focusable">Sair</button>
+      </div>
+    </header>
+    <main>
+      <nav id="categoryList" aria-label="Categorias"></nav>
+      <div id="channelArea">
+        <div id="channelHeader">
+          <h2 id="categoryTitle">Canais</h2>
+          <span id="channelCount"></span>
+        </div>
+        <div id="channelGrid"></div>
+        <p id="emptyMsg" class="empty hidden">Nenhum canal encontrado.</p>
+      </div>
+    </main>
+    <footer>Setas: navegar &nbsp;•&nbsp; OK: assistir &nbsp;•&nbsp; F: favoritar &nbsp;•&nbsp; Voltar: sair do player</footer>
+  </section>
+
+  <!-- Player -->
+  <section id="playerScreen" class="screen hidden">
+    <video id="video" autoplay playsinline></video>
+    <div id="playerHud">
+      <div>
+        <h2 id="nowPlayingName"></h2>
+        <p id="nowPlayingCategory"></p>
+      </div>
+      <div class="hud-hint">▲▼ trocar de canal &nbsp;•&nbsp; Voltar: sair</div>
+    </div>
+    <div id="playerLoading" class="loading hidden">Carregando canal...</div>
+    <div id="playerError" class="player-error hidden"></div>
+  </section>
+
+  <div id="globalLoading" class="loading hidden">Carregando...</div>
+  <script src="js/app.js"></script>
+</body>
+</html>
