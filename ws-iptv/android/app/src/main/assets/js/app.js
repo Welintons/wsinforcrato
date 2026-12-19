@@ -66,7 +66,18 @@ $('loginForm').addEventListener('submit', async (e) => {
   } finally { loading(false); }
 });
 
-$('logoutBtn').addEventListener('click', () => {
+function openExitModal() {
+  $('exitModal').classList.remove('hidden');
+  $('exitCancelBtn').focus();
+}
+function closeExitModal() {
+  $('exitModal').classList.add('hidden');
+  $('logoutBtn').focus();
+}
+$('logoutBtn').addEventListener('click', openExitModal);
+$('exitCancelBtn').addEventListener('click', closeExitModal);
+$('exitConfirmBtn').addEventListener('click', () => {
+  $('exitModal').classList.add('hidden');
   localStorage.removeItem('lunatv-login');
   stopPlayer();
   $('appScreen').classList.add('hidden');
@@ -234,8 +245,10 @@ document.addEventListener('keydown', (e) => {
   }
   const active = document.activeElement;
   if (['Escape', 'Backspace', 'BrowserBack'].includes(e.key)) {
-    if (active && active.id === 'searchInput') { active.value = ''; applyFilter(); document.querySelector('.cat-item.active')?.focus(); }
+    if (!$('exitModal').classList.contains('hidden')) { closeExitModal(); }
+    else if (active && active.id === 'searchInput') { active.value = ''; applyFilter(); document.querySelector('.cat-item.active')?.focus(); }
     else if (active && active.classList.contains('channel-card')) { document.querySelector('.cat-item.active')?.focus(); }
+    else if (active && active.classList.contains('cat-item')) { openExitModal(); }
     else return;
     e.preventDefault(); return;
   }
@@ -259,6 +272,12 @@ document.addEventListener('keydown', (e) => {
     saveFavs(); renderCategories(); applyFilter();
     const card = document.querySelector(`.channel-card[data-index="${active.dataset.index}"]`);
     if (card) card.focus();
+    return;
+  }
+  if (!$('exitModal').classList.contains('hidden')) {
+    if (e.key === 'ArrowLeft') $('exitCancelBtn').focus();
+    else if (e.key === 'ArrowRight') $('exitConfirmBtn').focus();
+    if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) e.preventDefault();
     return;
   }
   if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;

@@ -146,3 +146,23 @@ footer { padding: 10px 28px; color: var(--muted); font-size: 13px; border-top: 1
   box-shadow: 0 16px 32px -12px rgba(0,157,220,.65);
 }
 .login-card .hint { color: #7fa3c4; }
+
+/* Modal de sair + cabecalho que nao esconde o botao Sair */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 10, 24, .72); backdrop-filter: blur(4px);
+}
+.modal-card {
+  background: #0d203a; border: 1px solid rgba(0,157,220,.4); border-radius: 24px;
+  padding: 36px 40px; width: min(460px, 90vw); text-align: center;
+  box-shadow: 0 40px 80px -24px rgba(0,0,0,.8);
+}
+.modal-card h2 { font-size: 28px; margin-bottom: 10px; }
+.modal-card p { color: #9fc7e8; font-size: 16px; line-height: 1.45; }
+.modal-actions { display: flex; gap: 14px; margin-top: 26px; }
+.modal-actions button { flex: 1; padding: 15px; font-size: 17px; border-radius: 14px; }
+.modal-actions .primary { background: linear-gradient(90deg,#009ddc,#00b4f0); color:#fff; border:none; font-weight:800; }
+header { flex-wrap: nowrap; }
+.header-actions { flex-shrink: 0; }
+#searchInput { width: min(280px, 26vw); }
+#logoutBtn { border-color: rgba(0,157,220,.55); color: #bfe6fb; }
