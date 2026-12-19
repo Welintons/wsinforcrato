@@ -2,8 +2,9 @@
 'use strict';
 
 const $ = (id) => document.getElementById(id);
+const SERVIDOR = 'http://astralmais.com'; // fica no backend, fora da tela
 const state = {
-  server: '', user: '', pass: '',
+  server: SERVIDOR, user: '', pass: '',
   categories: [], channels: [], visible: [],
   activeCategory: 'all', favorites: new Set(),
   currentIndex: -1, hls: null, hudTimer: null,
@@ -58,10 +59,10 @@ $('loginForm').addEventListener('submit', async (e) => {
   $('loginError').classList.add('hidden');
   loading(true);
   try {
-    await login($('serverInput').value, $('userInput').value, $('passInput').value);
+    await login(SERVIDOR, $('userInput').value, $('passInput').value);
   } catch (err) {
     const el = $('loginError');
-    el.textContent = 'Não consegui entrar: ' + err.message + ' Confira servidor, usuário e senha.';
+    el.textContent = 'Não consegui entrar: ' + err.message + ' Confira usuário e senha.';
     el.classList.remove('hidden');
   } finally { loading(false); }
 });
@@ -82,7 +83,7 @@ $('exitConfirmBtn').addEventListener('click', () => {
   stopPlayer();
   $('appScreen').classList.add('hidden');
   $('loginScreen').classList.remove('hidden');
-  $('serverInput').focus();
+  $('userInput').focus();
 });
 
 // ---------- Catálogo ----------
@@ -314,15 +315,14 @@ document.addEventListener('keydown', (e) => {
   try {
     const saved = JSON.parse(localStorage.getItem('lunatv-login') || 'null');
     if (saved) {
-      $('serverInput').value = saved.server;
       $('userInput').value = saved.user;
       $('passInput').value = saved.pass;
       loading(true);
-      login(saved.server, saved.user, saved.pass)
+      login(SERVIDOR, saved.user, saved.pass)
         .catch(() => { $('loginError').textContent = 'Sessão expirada, entre de novo.'; $('loginError').classList.remove('hidden'); })
         .finally(() => loading(false));
       return;
     }
   } catch { /* sem login salvo */ }
-  ($('serverInput').value ? $('userInput') : $('serverInput')).focus();
+  $('userInput').focus();
 })();
