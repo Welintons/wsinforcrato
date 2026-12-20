@@ -251,7 +251,7 @@ public class MainActivity extends Activity {
                 @Override
                 public void onPlayerError(PlaybackException error) {
                     String detalhe = error.getErrorCodeName() + " (código " +
-                            error.getErrorCode() + ")";
+                            error.errorCode + ")";
                     String msg = error.getMessage();
                     if (msg != null && !msg.trim().isEmpty()) detalhe += " — " + msg;
                     Throwable causa = error.getCause();
@@ -304,7 +304,7 @@ public class MainActivity extends Activity {
         if (texto.contains("unknownhost") || texto.contains("unable to resolve")) {
             return "Não achei a câmera nesse IP na rede.";
         }
-        return "Erro do player ao abrir o vídeo (código " + error.getErrorCode() + ").";
+        return "Erro do player ao abrir o vídeo (código " + error.errorCode + ").";
     }
 
     private void enviarErroCamera(String motivo, String detalhe) {
