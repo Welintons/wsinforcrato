@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel Luna TV</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: linear-gradient(135deg, #0b1e3a, #123056 60%, #0d2a4d); color: #fff;
+         font-family: Arial, Helvetica, sans-serif; height: 100vh; overflow: hidden; padding: 3vh 3.5vw; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2.5vh; }
+  h1 { font-size: 4.2vh; } h1 span { color: #009ddc; }
+  .sub { color: #bcd7f2; font-size: 2vh; margin-top: .5vh; }
+  #relogio { text-align: right; }
+  #hora { font-size: 6vh; font-weight: bold; line-height: 1; }
+  #data, #clima { color: #bcd7f2; font-size: 2.2vh; margin-top: .6vh; }
+  main { display: flex; gap: 2vw; height: 76vh; }
+  #painel { width: 38%; display: flex; flex-direction: column; gap: 1.6vh; overflow: hidden; }
+  .card { background: rgba(255,255,255,.08); border: 1px solid rgba(0,157,220,.35);
+          border-radius: 16px; padding: 1.8vh 1.4vw; }
+  .card h2 { font-size: 2.4vh; color: #7fd1f5; margin-bottom: 1vh; }
+  .total { font-size: 5vh; font-weight: bold; color: #fff; }
+  .caixa { display: flex; justify-content: space-between; font-size: 2.3vh; padding: .45vh 0; }
+  .caixa small { color: #bcd7f2; }
+  .barra { height: .9vh; background: rgba(255,255,255,.15); border-radius: 99px; margin: .3vh 0 .8vh; }
+  .barra i { display: block; height: 100%; background: #009ddc; border-radius: 99px; }
+  .linha { font-size: 2.3vh; padding: .4vh 0; }
+  .alerta { color: #ffd166; }
+  #appsArea { flex: 1; overflow-y: auto; padding-right: .5vw; }
+  #appsArea h2 { font-size: 2.6vh; color: #7fd1f5; margin-bottom: 1.4vh; }
+  .grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4vh 1vw; margin-bottom: 2.5vh; }
+  .app { background: rgba(255,255,255,.08); border: 3px solid transparent; border-radius: 16px;
+         padding: 1.6vh .5vw; text-align: center; cursor: pointer; outline: none; }
+  .app img { width: 7vh; height: 7vh; object-fit: contain; }
+  .app .nome { font-size: 2vh; margin-top: .8vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .app .fav { color: #ffd166; font-size: 1.8vh; }
+  .app:focus, .app.focado { border-color: #009ddc; background: rgba(0,157,220,.25); transform: scale(1.06); }
+  #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7);
+           align-items: center; justify-content: center; z-index: 10; }
+  #modal .caixaModal { background: #123056; border: 2px solid #009ddc; border-radius: 20px;
+           padding: 4vh 4vw; text-align: center; }
+  #modal p { font-size: 3vh; margin-bottom: 3vh; }
+  #modal button { font-size: 2.6vh; padding: 1.4vh 2.4vw; margin: 0 .8vw; border-radius: 12px;
+           border: 3px solid transparent; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+  #modal button:focus { border-color: #009ddc; background: #009ddc; outline: none; }
+  .dica { color: #8fb8dd; font-size: 1.9vh; margin-top: 1vh; }
+  .versao { position: fixed; bottom: 1.2vh; right: 1.5vw; color: #6f97bd; font-size: 1.8vh; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Painel <span>Luna</span> TV</h1>
+    <div class="sub">WS Soluções • Crato e região</div>
+  </div>
+  <div id="relogio">
+    <div id="hora">--:--</div>
+    <div id="data"></div>
+    <div id="clima">Clima de Crato: carregando…</div>
+  </div>
+</header>
+<main>
+  <section id="painel">
+    <div class="card">
+      <h2>🌱 Pé-de-Meia — caixinhas</h2>
+      <div class="total" id="total">R$ —</div>
+      <div id="caixinhas"><div class="linha">Carregando…</div></div>
+    </div>
+    <div class="card">
+      <h2>🧾 Contas a pagar</h2>
+      <div id="contas"><div class="linha">Carregando…</div></div>
+    </div>
+    <div class="card">
+      <h2>🛒 Despensa zerada</h2>
+      <div id="despensa"><div class="linha">Carregando…</div></div>
+    </div>
+  </section>
+  <section id="appsArea">
+    <h2>⭐ Favoritos</h2>
+    <div class="grade" id="favoritos"></div>
+    <h2>📺 Todos os apps</h2>
+    <div class="grade" id="apps"></div>
+    <div class="dica">OK abre o app • segurar OK fixa/desfixa favorito • Voltar pede confirmação</div>
+  </section>
+</main>
+<div id="modal">
+  <div class="caixaModal">
+    <p>Sair do Painel Luna TV?</p>
+    <button id="btnFicar">Ficar</button>
+    <button id="btnSair">Sair</button>
+  </div>
+</div>
+<div class="versao">Painel Luna TV v1.0</div>
+<script>
+var SUPABASE_URL = 'https://vaskkqtlqpljmbujyoaq.supabase.co';
+// Chave publishable pública (a mesma do app Pé-de-Meia na web). Nenhuma chave secreta aqui.
+var SUPABASE_KEY = 'sb_publishable_SzRyhnB5McL_HI9wakVxmA_TH6gtlrq';
+
+function dinheiro(v){ return 'R$ ' + Number(v||0).toFixed(2).replace('.', ','); }
+function esc(s){ return String(s||'').replace(/[&<>"]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+function relogio(){
+  var d = new Date();
+  document.getElementById('hora').textContent =
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  document.getElementById('data').textContent =
+    d.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+}
+setInterval(relogio, 10000); relogio();
+
+function clima(){
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=-7.2342&longitude=-39.4097&current=temperature_2m,weather_code&timezone=America%2FSao_Paulo')
+    .then(function(r){ return r.json(); })
+    .then(function(j){
+      var t = Math.round(j.current.temperature_2m);
+      var c = j.current.weather_code;
+      var desc = c === 0 ? 'céu limpo' : c <= 3 ? 'parcialmente nublado' : c <= 48 ? 'neblina' :
+                 c <= 67 ? 'chuva' : c <= 82 ? 'pancadas de chuva' : 'tempo instável';
+      document.getElementById('clima').textContent = 'Crato: ' + t + '°C, ' + desc;
+    })
+    .catch(function(){ document.getElementById('clima').textContent = 'Clima de Crato: indisponível'; });
+}
+clima(); setInterval(clima, 30*60*1000);
+
+function sb(tabela, query){
+  return fetch(SUPABASE_URL + '/rest/v1/' + tabela + '?' + query, {
+    headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY }
+  }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+}
+
+function painel(){
+  sb('caixas_financeiras', 'select=name,balance,target&order=balance.desc').then(function(rows){
+    var total = 0, html = '';
+    rows.forEach(function(c){
+      total += Number(c.balance || 0);
+      var meta = c.target ? ' <small>de ' + dinheiro(c.target) + '</small>' : '';
+      html += '<div class="caixa"><span>' + esc(c.name) + '</span><span>' + dinheiro(c.balance) + meta + '</span></div>';
+      if (c.target) {
+        var pct = Math.min(100, Math.round(100 * Number(c.balance||0) / Number(c.target)));
+        html += '<div class="barra"><i style="width:' + pct + '%"></i></div>';
+      }
+    });
+    document.getElementById('total').textContent = dinheiro(total);
+    document.getElementById('caixinhas').innerHTML = html || '<div class="linha">Nenhuma caixinha</div>';
+  }).catch(function(){
+    document.getElementById('caixinhas').innerHTML = '<div class="linha alerta">Sem conexão com o Pé-de-Meia</div>';
+  });
+
+  sb('dividas_pendentes', 'select=*&order=due_date.asc&limit=6').then(function(rows){
+    if (!rows.length) {
+      document.getElementById('contas').innerHTML = '<div class="linha">Nenhuma conta lançada ✅</div>';
+      return;
+    }
+    document.getElementById('contas').innerHTML = rows.map(function(d){
+      var nome = d.name || d.descricao || d.title || 'Conta';
+      var valor = d.amount != null ? d.amount : d.valor;
+      var venc = d.due_date || d.vencimento || '';
+      return '<div class="linha">' + esc(nome) + (valor != null ? ' — ' + dinheiro(valor) : '') +
+             (venc ? ' <small>vence ' + esc(String(venc).slice(0,10).split('-').reverse().join('/')) + '</small>' : '') + '</div>';
+    }).join('');
+  }).catch(function(){
+    document.getElementById('contas').innerHTML = '<div class="linha alerta">Sem conexão</div>';
+  });
+
+  sb('despensa_mantimentos', 'select=name,qty&qty=eq.0&order=name.asc').then(function(rows){
+    document.getElementById('despensa').innerHTML = rows.length
+      ? '<div class="linha alerta">' + rows.length + ' itens zerados</div><div class="linha">' +
+        rows.map(function(i){ return esc(i.name); }).join(', ') + '</div>'
+      : '<div class="linha">Nada zerado ✅</div>';
+  }).catch(function(){
+    document.getElementById('despensa').innerHTML = '<div class="linha alerta">Sem conexão</div>';
+  });
+}
+painel(); setInterval(painel, 5*60*1000);
+
+// ---- Apps ----
+var todosApps = [];
+try { todosApps = JSON.parse(window.LunaTV ? LunaTV.listarApps() : '[]'); } catch(e) { todosApps = []; }
+todosApps.sort(function(a,b){ return a.nome.localeCompare(b.nome, 'pt-BR'); });
+var favoritos = [];
+try { favoritos = JSON.parse(localStorage.getItem('favoritos') || '[]'); } catch(e) {}
+
+function cartao(app){
+  var fav = favoritos.indexOf(app.pacote) >= 0;
+  return '<div class="app" tabindex="0" data-pacote="' + esc(app.pacote) + '">' +
+    (app.icone ? '<img src="' + app.icone + '">' : '<div style="font-size:7vh">📺</div>') +
+    '<div class="nome">' + esc(app.nome) + '</div>' +
+    (fav ? '<div class="fav">★ favorito</div>' : '') + '</div>';
+}
+function desenharApps(){
+  var favApps = todosApps.filter(function(a){ return favoritos.indexOf(a.pacote) >= 0; });
+  document.getElementById('favoritos').innerHTML = favApps.length
+    ? favApps.map(cartao).join('')
+    : '<div class="linha">Segure OK num app pra fixar aqui</div>';
+  document.getElementById('apps').innerHTML = todosApps.length
+    ? todosApps.map(cartao).join('')
+    : '<div class="linha">Nenhum app encontrado (abra pelo app instalado na TV)</div>';
+  ligarApps();
+}
+var pressTimer = null, pressLongo = false;
+function ligarApps(){
+  document.querySelectorAll('.app').forEach(function(el){
+    el.addEventListener('keydown', function(ev){
+      if (ev.key === 'Enter' && !ev.repeat) {
+        pressLongo = false;
+        pressTimer = setTimeout(function(){
+          pressLongo = true;
+          var p = el.getAttribute('data-pacote');
+          var i = favoritos.indexOf(p);
+          if (i >= 0) favoritos.splice(i, 1); else favoritos.push(p);
+          localStorage.setItem('favoritos', JSON.stringify(favoritos));
+          desenharApps();
+          var novo = document.querySelector('.app[data-pacote="' + p + '"]');
+          if (novo) novo.focus();
+        }, 700);
+      }
+    });
+    el.addEventListener('keyup', function(ev){
+      if (ev.key === 'Enter') {
+        clearTimeout(pressTimer);
+        if (!pressLongo && window.LunaTV) LunaTV.abrirApp(el.getAttribute('data-pacote'));
+      }
+    });
+    el.addEventListener('click', function(){
+      if (window.LunaTV) LunaTV.abrirApp(el.getAttribute('data-pacote'));
+    });
+  });
+}
+desenharApps();
+var primeiro = document.querySelector('.app');
+if (primeiro) primeiro.focus();
+
+// ---- Voltar / sair ----
+var modal = document.getElementById('modal');
+window.__voltar = function(){
+  modal.style.display = 'flex';
+  document.getElementById('btnFicar').focus();
+};
+document.getElementById('btnFicar').addEventListener('click', function(){
+  modal.style.display = 'none';
+  var f = document.querySelector('.app'); if (f) f.focus();
+});
+document.getElementById('btnSair').addEventListener('click', function(){
+  modal.style.display = 'none';
+  if (window.LunaTV) LunaTV.sair();
+});
+document.addEventListener('keydown', function(ev){
+  if (ev.key === 'Escape') window.__voltar();
+});
+</script>
+</body>
+</html>
