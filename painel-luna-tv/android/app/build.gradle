@@ -24,10 +24,10 @@ dependencies {
 // Diagnóstico temporário: expõe a falha do build como anotação do GitHub Actions.
 gradle.buildFinished { result ->
     if (result.failure != null) {
-        def sw = new StringWriter()
-        result.failure.printStackTrace(new PrintWriter(sw))
-        sw.toString().readLines().take(40).each { linha ->
-            println '::error::' + linha.replace('%', '%25')
+        def e = result.failure
+        while (e != null) {
+            println '::error::CAUSA: ' + String.valueOf(e.message).replace('%', '%25').replace('\n', ' | ')
+            e = e.cause
         }
     }
 }
