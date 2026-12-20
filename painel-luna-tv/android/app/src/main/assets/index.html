@@ -24,7 +24,7 @@
   #data, #clima { color: #24507e; font-size: 2.2vh; margin-top: .6vh; font-weight: bold; }
   body.descanso #data, body.descanso #clima, body.descanso h1, body.descanso .sub { color: #d9ecfa; text-shadow: none; }
   main { display: flex; gap: 2vw; height: 74vh; }
-  #painel { width: 36%; display: flex; flex-direction: column; gap: 1.4vh; overflow: hidden; }
+  #painel { width: 36%; display: flex; flex-direction: column; gap: 1.4vh; overflow-y: auto; padding-right: .4vw; }
   .card { background: rgba(255,255,255,.88); border: 1px solid rgba(0,157,220,.4);
           border-radius: 16px; padding: 1.6vh 1.4vw; box-shadow: 0 4px 18px rgba(18,48,86,.18); }
   .card h2 { font-size: 2.4vh; color: #0077ad; margin-bottom: .8vh; }
@@ -57,6 +57,12 @@
            border: 3px solid transparent; background: rgba(0,157,220,.15); color: #123056; cursor: pointer; }
   #modal button:focus { border-color: #009ddc; background: #009ddc; color: #fff; outline: none; }
   .dica { color: #24507e; font-size: 1.9vh; margin-top: 1vh; font-weight: bold; }
+  .estacao { display:flex; justify-content:space-between; align-items:center; font-size:2.2vh;
+             padding:1vh .8vw; border:3px solid transparent; border-radius:12px; cursor:pointer; outline:none; }
+  .estacao:focus { border-color:#009ddc; background:#fff; transform:scale(1.02); }
+  .estacao.tocando { background:rgba(0,157,220,.18); font-weight:bold; }
+  .estacao small { color:#5b7d9e; }
+  #radioAtual { font-size:2.4vh; font-weight:bold; color:#0077ad; }
   .versao { position: fixed; bottom: 1.2vh; right: 1.5vw; color: #24507e; font-size: 1.8vh; font-weight: bold; }
 </style>
 </head>
@@ -99,8 +105,10 @@
     </div>
     <div class="card focavel" id="cardRadio" tabindex="0">
       <h2>📻 Rádio da Luna</h2>
-      <div class="linha">Estações de Crato e Juazeiro ao vivo</div>
-      <div class="dicaCard">Aperte OK pra abrir</div>
+      <div id="radioAtual">Estações de Crato e Juazeiro ao vivo</div>
+      <div class="dicaCard" id="radioDica">Aperte OK pra ver as estações</div>
+      <div id="radioLista" style="display:none"></div>
+      <audio id="radioAudio" preload="none"></audio>
     </div>
     <div class="card">
       <h2>🎌 Notícias de anime</h2>
@@ -122,12 +130,11 @@
     <button id="btnSair">Sair</button>
   </div>
 </div>
-<div class="versao">Painel Luna TV v2.0</div>
+<div class="versao">Painel Luna TV v2.1</div>
 <script>
 var SUPABASE_URL = 'https://vaskkqtlqpljmbujyoaq.supabase.co';
 // Chave publishable pública (a mesma do app Pé-de-Meia na web). Nenhuma chave secreta aqui.
 var SUPABASE_KEY = 'sb_publishable_SzRyhnB5McL_HI9wakVxmA_TH6gtlrq';
-var RADIO_URL = 'https://welintons.github.io/Radio/';
 
 function dinheiro(v){ return 'R$ ' + Number(v||0).toFixed(2).replace('.', ','); }
 function esc(s){ return String(s||'').replace(/[&<>"]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
@@ -168,12 +175,16 @@ function sb(tabela, query){
 }
 
 // ---- Pé-de-Meia escondido: só busca/mostra valores ao revelar ----
-var peAberto = false, peCarregado = false;
+var peAberto = false, peCarregado = false, ultimoToquePe = 0;
 function alternarPe(){
+  var agora = Date.now();
+  if (agora - ultimoToquePe < 600) return; // OK do controle dispara keydown+click: conta uma vez só
+  ultimoToquePe = agora;
   peAberto = !peAberto;
   document.getElementById('peFechado').style.display = peAberto ? 'none' : 'block';
   document.getElementById('peAberto').style.display = peAberto ? 'block' : 'none';
-  if (peAberto && !peCarregado) { peCarregado = true; carregarPe(); }
+  if (peAberto) document.getElementById('cardPeDeMeia').scrollIntoView({block:'start'});
+  if (peAberto) { peCarregado = true; carregarPe(); }
 }
 function carregarPe(){
   sb('caixas_financeiras', 'select=name,balance,target&order=balance.desc').then(function(rows){
@@ -217,15 +228,93 @@ document.getElementById('cardPeDeMeia').addEventListener('keydown', function(ev)
 });
 document.getElementById('cardPeDeMeia').addEventListener('click', alternarPe);
 
-// ---- Rádio da Luna ----
-function abrirRadio(){
-  if (window.LunaTV && LunaTV.abrirUrl) LunaTV.abrirUrl(RADIO_URL);
-  else window.location.href = RADIO_URL;
+// ---- Rádio da Luna: player interno, só os JSONs do repo Welintons/Radio ----
+var RADIO_BASE = 'https://welintons.github.io/Radio/';
+var radioAberta = false, radioCarregada = false, estacaoAtual = null, ultimoToqueRadio = 0;
+var radioAudio = document.getElementById('radioAudio');
+function alternarRadio(){
+  var agora = Date.now();
+  if (agora - ultimoToqueRadio < 600) return;
+  ultimoToqueRadio = agora;
+  radioAberta = !radioAberta;
+  document.getElementById('radioLista').style.display = radioAberta ? 'block' : 'none';
+  document.getElementById('radioDica').textContent = radioAberta
+    ? 'OK toca/pausa a estação • Voltar fecha a lista'
+    : 'Aperte OK pra ver as estações';
+  if (radioAberta) {
+    document.getElementById('cardRadio').scrollIntoView({block:'start'});
+    if (!radioCarregada) { radioCarregada = true; carregarEstacoes(); }
+    else { var f = document.querySelector('.estacao.tocando') || document.querySelector('.estacao'); if (f) f.focus(); }
+  }
+}
+function carregarEstacoes(){
+  var lista = document.getElementById('radioLista');
+  lista.innerHTML = '<div class="linha">Sintonizando o catálogo…</div>';
+  fetch(RADIO_BASE + 'radios/manifest.json').then(function(r){ return r.json(); })
+  .then(function(manifesto){
+    return Promise.all(manifesto.radios.map(function(caminho){
+      return fetch(RADIO_BASE + caminho).then(function(r){ return r.json(); }).catch(function(){ return null; });
+    }));
+  }).then(function(itens){
+    var estacoes = itens.filter(function(r){ return r && r.ativa !== false && r.stream; });
+    lista.innerHTML = estacoes.length ? estacoes.map(function(r){
+      return '<div class="estacao" tabindex="0" data-id="' + esc(r.id) + '" data-stream="' + esc(r.stream) +
+             '" data-nome="' + esc(r.nome) + '"><span>▶ ' + esc(r.nome) + '</span><small>' +
+             esc([r.frequencia, r.cidade].filter(Boolean).join(' · ')) + '</small></div>';
+    }).join('') : '<div class="linha alerta">Nenhuma estação no catálogo</div>';
+    lista.querySelectorAll('.estacao').forEach(function(el){
+      var ultimo = 0;
+      function tocar(){
+        var agora = Date.now();
+        if (agora - ultimo < 600) return;
+        ultimo = agora;
+        tocarEstacao(el);
+      }
+      el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' && !ev.repeat) tocar(); });
+      el.addEventListener('click', tocar);
+    });
+    var primeira = lista.querySelector('.estacao');
+    if (primeira) primeira.focus();
+  }).catch(function(){
+    radioCarregada = false;
+    lista.innerHTML = '<div class="linha alerta">Sem conexão com o catálogo de rádios</div>';
+  });
+}
+function tocarEstacao(el){
+  var nome = el.getAttribute('data-nome'), stream = el.getAttribute('data-stream');
+  if (estacaoAtual === stream && !radioAudio.paused) {
+    radioAudio.pause();
+    document.getElementById('radioAtual').textContent = '⏸ Pausado: ' + nome;
+    marcarEstacao(el, '▶');
+    return;
+  }
+  estacaoAtual = stream;
+  if (radioAudio.src !== stream) radioAudio.src = stream;
+  document.getElementById('radioAtual').textContent = 'Sintonizando ' + nome + '…';
+  radioAudio.play().then(function(){
+    document.getElementById('radioAtual').textContent = '🎶 Tocando: ' + nome;
+    marcarEstacao(el, '⏸');
+  }).catch(function(){
+    document.getElementById('radioAtual').textContent = '⚠️ ' + nome + ' não respondeu agora';
+    marcarEstacao(el, '▶');
+  });
+}
+function marcarEstacao(el, icone){
+  document.querySelectorAll('.estacao').forEach(function(e){
+    e.classList.remove('tocando');
+    var span = e.querySelector('span');
+    if (span) span.textContent = '▶ ' + e.getAttribute('data-nome');
+  });
+  el.classList.add('tocando');
+  var span = el.querySelector('span');
+  if (span) span.textContent = icone + ' ' + el.getAttribute('data-nome');
 }
 document.getElementById('cardRadio').addEventListener('keydown', function(ev){
-  if (ev.key === 'Enter' && !ev.repeat) abrirRadio();
+  if (ev.key === 'Enter' && !ev.repeat && ev.target === this) alternarRadio();
 });
-document.getElementById('cardRadio').addEventListener('click', abrirRadio);
+document.getElementById('cardRadio').addEventListener('click', function(ev){
+  if (ev.target === this || ev.target.id === 'radioAtual' || ev.target.id === 'radioDica' || ev.target.tagName === 'H2') alternarRadio();
+});
 
 // ---- Agenda (tabela agenda_tv no Supabase) ----
 var agendaHoje = [], proximoCompromisso = null;
@@ -361,12 +450,13 @@ function ligarApps(){
   });
 }
 desenharApps();
-var primeiro = document.querySelector('.app') || document.getElementById('cardPeDeMeia');
+var primeiro = document.getElementById('cardPeDeMeia');
 if (primeiro) primeiro.focus();
 
 // ---- Voltar / sair ----
 var modal = document.getElementById('modal');
 window.__voltar = function(){
+  if (radioAberta) { alternarRadio(); document.getElementById('cardRadio').focus(); return; }
   if (peAberto) { alternarPe(); return; }
   modal.style.display = 'flex';
   document.getElementById('btnFicar').focus();
@@ -380,7 +470,32 @@ document.getElementById('btnSair').addEventListener('click', function(){
   if (window.LunaTV) LunaTV.sair();
 });
 document.addEventListener('keydown', function(ev){
-  if (ev.key === 'Escape') window.__voltar();
+  if (ev.key === 'Escape') { window.__voltar(); return; }
+  var dirs = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
+  if (!dirs[ev.key]) return;
+  if (modal.style.display === 'flex') return;
+  ev.preventDefault();
+  var atual = document.activeElement;
+  var candidatos = Array.prototype.slice.call(
+    document.querySelectorAll('.card.focavel, .estacao, .app')).filter(function(el){
+      return el.offsetParent !== null;
+    });
+  if (!candidatos.length) return;
+  if (!atual || candidatos.indexOf(atual) < 0) { candidatos[0].focus(); return; }
+  var a = atual.getBoundingClientRect(), d = dirs[ev.key];
+  var ax = a.left + a.width/2, ay = a.top + a.height/2;
+  var melhor = null, melhorNota = Infinity;
+  candidatos.forEach(function(el){
+    if (el === atual) return;
+    var r = el.getBoundingClientRect();
+    var dx = (r.left + r.width/2) - ax, dy = (r.top + r.height/2) - ay;
+    var principal = dx*d[0] + dy*d[1];
+    if (principal <= 4) return;
+    var lateral = Math.abs(dx*d[1] - dy*d[0]);
+    var nota = principal + lateral*2.2;
+    if (nota < melhorNota) { melhorNota = nota; melhor = el; }
+  });
+  if (melhor) { melhor.focus(); melhor.scrollIntoView({block:'nearest'}); }
 });
 </script>
 </body>
