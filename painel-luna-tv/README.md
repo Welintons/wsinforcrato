@@ -1,7 +1,16 @@
-# Painel Luna TV v3.0
+# Painel Luna TV v3.1
 
 Launcher Android TV do Wellington, personalizado no Dante (foto dele na praia de fundo,
 visual azul claro/branco). Uso exclusivo na TV dele.
+
+## v3.1 — câmera XMEye/XM + tela sem estourar
+
+- Novo preset de câmera **XMEye / XM** (`user=..._password=..._channel=0_stream=0&onvif=0.sdp?real_stream`),
+  montado a partir de IP/porta/usuário/senha digitados na TV. A busca automática já
+  seleciona esse preset quando encontra a porta 554 aberta.
+- Correção de responsividade: margens seguras de overscan (~4%), filhos flex que
+  encolhem sem empurrar os módulos pra fora, painéis com altura máxima e rolagem
+  interna — a UI cabe em 1280x720 e 1920x1080 sem corte.
 
 ## v3.0 — módulos + câmera local
 
@@ -31,7 +40,7 @@ visual azul claro/branco). Uso exclusivo na TV dele.
   Jikan/MyAnimeList. Clima de Crato via Open-Meteo. Área inteligente: manhã
   agenda+clima, alerta discreto de conta vencendo (sem valor), noite (após 22h)
   modo descanso. Sem Telegram. Nenhuma chave secreta no APK, só a publishable pública.
-- applicationId: `br.com.painelluna`, versionCode 4, versionName 3.0 (versão
+- applicationId: `br.com.painelluna`, versionCode 5, versionName 3.1 (versão
   visível no canto da tela inicial).
 - Back nunca fecha direto: tela cheia da câmera → módulo aberto → confirmação
   de sair. Declara HOME/LEANBACK_LAUNCHER (pode ser a tela inicial).
