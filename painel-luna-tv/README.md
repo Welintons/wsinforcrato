@@ -1,7 +1,22 @@
-# Painel Luna TV v3.1
+# Painel Luna TV v3.2
 
 Launcher Android TV do Wellington, personalizado no Dante (foto dele na praia de fundo,
 visual azul claro/branco). Uso exclusivo na TV dele.
+
+## v3.2 — câmera simplificada: só o RTSP padrão dele
+
+- Removidos os presets Intelbras/Dahua, Hikvision, Reolink e genéricos, e o
+  seletor de modelo. Ficou **só o padrão XMEye/XM**:
+  `rtsp://<IP>:554/user=<USUARIO>_password=<SENHA>_channel=0_stream=0&onvif=0.sdp?real_stream`,
+  montado dos campos IP/porta/usuário/senha digitados na TV.
+- Busca automática agora varre **só a porta 554** na sub-rede da TV (sem ONVIF
+  nem outras portas). Ao apertar OK numa câmera encontrada, abre um **modal
+  pedindo usuário e senha** (IP já preenchido da busca); confirmar salva só na
+  TV, fecha o módulo e conecta no mini player. Voltar cancela o modal.
+- Diagnóstico na tela: botão **🧪 Testar conexão** (só salva se conectar) e, ao
+  falhar, o painel mostra a **URL tentada com a senha mascarada** e o **erro
+  detalhado do player** (código/nome/causa, senha sempre mascarada) — dá pra
+  fotografar a tela e depurar. Timeout RTSP de 10s pra falhar rápido e claro.
 
 ## v3.1 — câmera XMEye/XM + tela sem estourar
 
@@ -40,7 +55,7 @@ visual azul claro/branco). Uso exclusivo na TV dele.
   Jikan/MyAnimeList. Clima de Crato via Open-Meteo. Área inteligente: manhã
   agenda+clima, alerta discreto de conta vencendo (sem valor), noite (após 22h)
   modo descanso. Sem Telegram. Nenhuma chave secreta no APK, só a publishable pública.
-- applicationId: `br.com.painelluna`, versionCode 5, versionName 3.1 (versão
+- applicationId: `br.com.painelluna`, versionCode 6, versionName 3.2 (versão
   visível no canto da tela inicial).
 - Back nunca fecha direto: tela cheia da câmera → módulo aberto → confirmação
   de sair. Declara HOME/LEANBACK_LAUNCHER (pode ser a tela inicial).
@@ -56,7 +71,8 @@ ou inserir direto na tabela pelo painel do Supabase. Compromissos passados somem
 
 ## Câmera
 
-A câmera precisa estar na mesma rede da TV e falar RTSP (a maioria das câmeras IP
-fala; ONVIF ajuda na busca automática). Caminhos comuns já vêm no seletor de modelo.
+A câmera precisa estar na mesma rede da TV e falar RTSP no padrão XMEye/XM
+(`user=..._password=..._channel=0_stream=0&onvif=0.sdp?real_stream`, porta 554).
 Se a busca não achar, confira se a câmera está ligada, no mesmo Wi-Fi/cabo da TV e
-se o RTSP está habilitado nas configurações dela.
+se o RTSP está habilitado nas configurações dela. Se achar mas não conectar, use
+o botão Testar conexão e fotografe o diagnóstico (URL mascarada + erro do player).
