@@ -83,6 +83,11 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void abrirUrl(final String url) {
+            runOnUiThread(() -> webView.loadUrl(url));
+        }
+
+        @JavascriptInterface
         public void sair() {
             runOnUiThread(() -> moveTaskToBack(true));
         }
@@ -115,8 +120,14 @@ public class MainActivity extends Activity {
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
         if (keyCode == KeyEvent.KEYCODE_BACK) {
-            // Back nunca fecha direto: a página mostra confirmação
-            webView.evaluateJavascript("window.__voltar && window.__voltar()", null);
+            // Back nunca fecha direto: a página mostra confirmação.
+            // Fora da tela inicial (ex.: rádio), Back volta pro painel.
+            String url = webView.getUrl();
+            if (url != null && !url.startsWith("file:///android_asset/")) {
+                webView.loadUrl("file:///android_asset/index.html");
+            } else {
+                webView.evaluateJavascript("window.__voltar && window.__voltar()", null);
+            }
             return true;
         }
         return super.onKeyDown(keyCode, event);

@@ -6,52 +6,65 @@
 <title>Painel Luna TV</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: linear-gradient(135deg, #0b1e3a, #123056 60%, #0d2a4d); color: #fff;
-         font-family: Arial, Helvetica, sans-serif; height: 100vh; overflow: hidden; padding: 3vh 3.5vw; }
-  header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2.5vh; }
-  h1 { font-size: 4.2vh; } h1 span { color: #009ddc; }
-  .sub { color: #bcd7f2; font-size: 2vh; margin-top: .5vh; }
+  body { font-family: Arial, Helvetica, sans-serif; height: 100vh; overflow: hidden;
+         padding: 3vh 3.5vw; color: #123056;
+         background: url('dante.jpg') center/cover no-repeat #bfe6f7; }
+  body::before { content: ''; position: fixed; inset: 0;
+         background: linear-gradient(180deg, rgba(255,255,255,.25), rgba(191,230,247,.55) 70%, rgba(255,255,255,.75)); }
+  body.descanso::before { background: rgba(4,18,38,.78); }
+  header, main, .versao { position: relative; z-index: 1; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 2vh; }
+  h1 { font-size: 4.2vh; color: #0d2a4d; text-shadow: 0 1px 8px rgba(255,255,255,.8); }
+  h1 span { color: #009ddc; }
+  .sub { color: #24507e; font-size: 2vh; margin-top: .5vh; font-weight: bold; }
   #relogio { text-align: right; }
-  #hora { font-size: 6vh; font-weight: bold; line-height: 1; }
-  #data, #clima { color: #bcd7f2; font-size: 2.2vh; margin-top: .6vh; }
-  main { display: flex; gap: 2vw; height: 76vh; }
-  #painel { width: 38%; display: flex; flex-direction: column; gap: 1.6vh; overflow: hidden; }
-  .card { background: rgba(255,255,255,.08); border: 1px solid rgba(0,157,220,.35);
-          border-radius: 16px; padding: 1.8vh 1.4vw; }
-  .card h2 { font-size: 2.4vh; color: #7fd1f5; margin-bottom: 1vh; }
-  .total { font-size: 5vh; font-weight: bold; color: #fff; }
-  .caixa { display: flex; justify-content: space-between; font-size: 2.3vh; padding: .45vh 0; }
-  .caixa small { color: #bcd7f2; }
-  .barra { height: .9vh; background: rgba(255,255,255,.15); border-radius: 99px; margin: .3vh 0 .8vh; }
+  #hora { font-size: 6.5vh; font-weight: bold; line-height: 1; color: #0d2a4d;
+          text-shadow: 0 1px 8px rgba(255,255,255,.8); }
+  body.descanso #hora { font-size: 11vh; color: #fff; text-shadow: none; }
+  #data, #clima { color: #24507e; font-size: 2.2vh; margin-top: .6vh; font-weight: bold; }
+  body.descanso #data, body.descanso #clima, body.descanso h1, body.descanso .sub { color: #d9ecfa; text-shadow: none; }
+  main { display: flex; gap: 2vw; height: 74vh; }
+  #painel { width: 36%; display: flex; flex-direction: column; gap: 1.4vh; overflow: hidden; }
+  .card { background: rgba(255,255,255,.88); border: 1px solid rgba(0,157,220,.4);
+          border-radius: 16px; padding: 1.6vh 1.4vw; box-shadow: 0 4px 18px rgba(18,48,86,.18); }
+  .card h2 { font-size: 2.4vh; color: #0077ad; margin-bottom: .8vh; }
+  .card.focavel { border: 3px solid transparent; outline: none; cursor: pointer; }
+  .card.focavel:focus { border-color: #009ddc; background: #fff; transform: scale(1.03); }
+  .total { font-size: 4.6vh; font-weight: bold; }
+  .caixa { display: flex; justify-content: space-between; font-size: 2.2vh; padding: .4vh 0; }
+  .caixa small { color: #5b7d9e; }
+  .barra { height: .9vh; background: rgba(18,48,86,.15); border-radius: 99px; margin: .3vh 0 .7vh; }
   .barra i { display: block; height: 100%; background: #009ddc; border-radius: 99px; }
-  .linha { font-size: 2.3vh; padding: .4vh 0; }
-  .alerta { color: #ffd166; }
+  .linha { font-size: 2.2vh; padding: .35vh 0; }
+  .alerta { color: #b25e00; font-weight: bold; }
+  .dicaCard { color: #5b7d9e; font-size: 1.9vh; }
   #appsArea { flex: 1; overflow-y: auto; padding-right: .5vw; }
-  #appsArea h2 { font-size: 2.6vh; color: #7fd1f5; margin-bottom: 1.4vh; }
-  .grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4vh 1vw; margin-bottom: 2.5vh; }
-  .app { background: rgba(255,255,255,.08); border: 3px solid transparent; border-radius: 16px;
+  #appsArea h2 { font-size: 2.6vh; color: #0d2a4d; margin-bottom: 1.2vh;
+                 text-shadow: 0 1px 8px rgba(255,255,255,.9); }
+  .grade { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.4vh 1vw; margin-bottom: 2.2vh; }
+  .app { background: rgba(255,255,255,.88); border: 3px solid transparent; border-radius: 16px;
          padding: 1.6vh .5vw; text-align: center; cursor: pointer; outline: none; }
   .app img { width: 7vh; height: 7vh; object-fit: contain; }
   .app .nome { font-size: 2vh; margin-top: .8vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .app .fav { color: #ffd166; font-size: 1.8vh; }
-  .app:focus, .app.focado { border-color: #009ddc; background: rgba(0,157,220,.25); transform: scale(1.06); }
+  .app .fav { color: #d99a00; font-size: 1.8vh; }
+  .app:focus { border-color: #009ddc; background: #fff; transform: scale(1.07); }
   #modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7);
            align-items: center; justify-content: center; z-index: 10; }
-  #modal .caixaModal { background: #123056; border: 2px solid #009ddc; border-radius: 20px;
+  #modal .caixaModal { background: #fff; border: 3px solid #009ddc; border-radius: 20px;
            padding: 4vh 4vw; text-align: center; }
   #modal p { font-size: 3vh; margin-bottom: 3vh; }
   #modal button { font-size: 2.6vh; padding: 1.4vh 2.4vw; margin: 0 .8vw; border-radius: 12px;
-           border: 3px solid transparent; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
-  #modal button:focus { border-color: #009ddc; background: #009ddc; outline: none; }
-  .dica { color: #8fb8dd; font-size: 1.9vh; margin-top: 1vh; }
-  .versao { position: fixed; bottom: 1.2vh; right: 1.5vw; color: #6f97bd; font-size: 1.8vh; }
+           border: 3px solid transparent; background: rgba(0,157,220,.15); color: #123056; cursor: pointer; }
+  #modal button:focus { border-color: #009ddc; background: #009ddc; color: #fff; outline: none; }
+  .dica { color: #24507e; font-size: 1.9vh; margin-top: 1vh; font-weight: bold; }
+  .versao { position: fixed; bottom: 1.2vh; right: 1.5vw; color: #24507e; font-size: 1.8vh; font-weight: bold; }
 </style>
 </head>
 <body>
 <header>
   <div>
     <h1>Painel <span>Luna</span> TV</h1>
-    <div class="sub">WS Soluções • Crato e região</div>
+    <div class="sub">Casa do Dante 💙 Crato e região</div>
   </div>
   <div id="relogio">
     <div id="hora">--:--</div>
@@ -61,18 +74,37 @@
 </header>
 <main>
   <section id="painel">
-    <div class="card">
-      <h2>🌱 Pé-de-Meia — caixinhas</h2>
-      <div class="total" id="total">R$ —</div>
-      <div id="caixinhas"><div class="linha">Carregando…</div></div>
+    <div class="card" id="cardInteligente">
+      <h2>🧠 Área inteligente</h2>
+      <div id="inteligente"><div class="linha">Carregando…</div></div>
+    </div>
+    <div class="card focavel" id="cardPeDeMeia" tabindex="0">
+      <h2>🌱 Pé-de-Meia</h2>
+      <div id="peFechado">
+        <div class="linha">Dados da casa guardados 🔒</div>
+        <div class="dicaCard">Aperte OK pra revelar • OK de novo pra esconder</div>
+      </div>
+      <div id="peAberto" style="display:none">
+        <div class="total" id="total">R$ —</div>
+        <div id="caixinhas"><div class="linha">Carregando…</div></div>
+        <h2 style="margin-top:1vh">🧾 Contas a pagar</h2>
+        <div id="contas"><div class="linha">Carregando…</div></div>
+        <h2 style="margin-top:1vh">🛒 Despensa zerada</h2>
+        <div id="despensa"><div class="linha">Carregando…</div></div>
+      </div>
     </div>
     <div class="card">
-      <h2>🧾 Contas a pagar</h2>
-      <div id="contas"><div class="linha">Carregando…</div></div>
+      <h2>📅 Agenda</h2>
+      <div id="agenda"><div class="linha">Carregando…</div></div>
+    </div>
+    <div class="card focavel" id="cardRadio" tabindex="0">
+      <h2>📻 Rádio da Luna</h2>
+      <div class="linha">Estações de Crato e Juazeiro ao vivo</div>
+      <div class="dicaCard">Aperte OK pra abrir</div>
     </div>
     <div class="card">
-      <h2>🛒 Despensa zerada</h2>
-      <div id="despensa"><div class="linha">Carregando…</div></div>
+      <h2>🎌 Notícias de anime</h2>
+      <div id="animes"><div class="linha">Carregando…</div></div>
     </div>
   </section>
   <section id="appsArea">
@@ -80,7 +112,7 @@
     <div class="grade" id="favoritos"></div>
     <h2>📺 Todos os apps</h2>
     <div class="grade" id="apps"></div>
-    <div class="dica">OK abre o app • segurar OK fixa/desfixa favorito • Voltar pede confirmação</div>
+    <div class="dica">OK abre • segurar OK fixa favorito • Voltar pede confirmação</div>
   </section>
 </main>
 <div id="modal">
@@ -90,21 +122,26 @@
     <button id="btnSair">Sair</button>
   </div>
 </div>
-<div class="versao">Painel Luna TV v1.0</div>
+<div class="versao">Painel Luna TV v2.0</div>
 <script>
 var SUPABASE_URL = 'https://vaskkqtlqpljmbujyoaq.supabase.co';
 // Chave publishable pública (a mesma do app Pé-de-Meia na web). Nenhuma chave secreta aqui.
 var SUPABASE_KEY = 'sb_publishable_SzRyhnB5McL_HI9wakVxmA_TH6gtlrq';
+var RADIO_URL = 'https://welintons.github.io/Radio/';
 
 function dinheiro(v){ return 'R$ ' + Number(v||0).toFixed(2).replace('.', ','); }
 function esc(s){ return String(s||'').replace(/[&<>"]/g, function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function hojeISO(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtData(iso){ return String(iso||'').slice(0,10).split('-').reverse().join('/'); }
 
+var climaTexto = '';
 function relogio(){
   var d = new Date();
   document.getElementById('hora').textContent =
     String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
   document.getElementById('data').textContent =
     d.toLocaleDateString('pt-BR', {weekday:'long', day:'numeric', month:'long'});
+  document.body.classList.toggle('descanso', d.getHours() >= 22 || d.getHours() < 5);
 }
 setInterval(relogio, 10000); relogio();
 
@@ -116,7 +153,9 @@ function clima(){
       var c = j.current.weather_code;
       var desc = c === 0 ? 'céu limpo' : c <= 3 ? 'parcialmente nublado' : c <= 48 ? 'neblina' :
                  c <= 67 ? 'chuva' : c <= 82 ? 'pancadas de chuva' : 'tempo instável';
-      document.getElementById('clima').textContent = 'Crato: ' + t + '°C, ' + desc;
+      climaTexto = 'Crato: ' + t + '°C, ' + desc;
+      document.getElementById('clima').textContent = climaTexto;
+      inteligente();
     })
     .catch(function(){ document.getElementById('clima').textContent = 'Clima de Crato: indisponível'; });
 }
@@ -128,7 +167,15 @@ function sb(tabela, query){
   }).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
 }
 
-function painel(){
+// ---- Pé-de-Meia escondido: só busca/mostra valores ao revelar ----
+var peAberto = false, peCarregado = false;
+function alternarPe(){
+  peAberto = !peAberto;
+  document.getElementById('peFechado').style.display = peAberto ? 'none' : 'block';
+  document.getElementById('peAberto').style.display = peAberto ? 'block' : 'none';
+  if (peAberto && !peCarregado) { peCarregado = true; carregarPe(); }
+}
+function carregarPe(){
   sb('caixas_financeiras', 'select=name,balance,target&order=balance.desc').then(function(rows){
     var total = 0, html = '';
     rows.forEach(function(c){
@@ -145,23 +192,17 @@ function painel(){
   }).catch(function(){
     document.getElementById('caixinhas').innerHTML = '<div class="linha alerta">Sem conexão com o Pé-de-Meia</div>';
   });
-
   sb('dividas_pendentes', 'select=*&order=due_date.asc&limit=6').then(function(rows){
-    if (!rows.length) {
-      document.getElementById('contas').innerHTML = '<div class="linha">Nenhuma conta lançada ✅</div>';
-      return;
-    }
-    document.getElementById('contas').innerHTML = rows.map(function(d){
+    document.getElementById('contas').innerHTML = rows.length ? rows.map(function(d){
       var nome = d.name || d.descricao || d.title || 'Conta';
       var valor = d.amount != null ? d.amount : d.valor;
       var venc = d.due_date || d.vencimento || '';
       return '<div class="linha">' + esc(nome) + (valor != null ? ' — ' + dinheiro(valor) : '') +
-             (venc ? ' <small>vence ' + esc(String(venc).slice(0,10).split('-').reverse().join('/')) + '</small>' : '') + '</div>';
-    }).join('');
+             (venc ? ' <small>vence ' + fmtData(venc) + '</small>' : '') + '</div>';
+    }).join('') : '<div class="linha">Nenhuma conta lançada ✅</div>';
   }).catch(function(){
     document.getElementById('contas').innerHTML = '<div class="linha alerta">Sem conexão</div>';
   });
-
   sb('despensa_mantimentos', 'select=name,qty&qty=eq.0&order=name.asc').then(function(rows){
     document.getElementById('despensa').innerHTML = rows.length
       ? '<div class="linha alerta">' + rows.length + ' itens zerados</div><div class="linha">' +
@@ -171,7 +212,100 @@ function painel(){
     document.getElementById('despensa').innerHTML = '<div class="linha alerta">Sem conexão</div>';
   });
 }
-painel(); setInterval(painel, 5*60*1000);
+document.getElementById('cardPeDeMeia').addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter' && !ev.repeat) alternarPe();
+});
+document.getElementById('cardPeDeMeia').addEventListener('click', alternarPe);
+
+// ---- Rádio da Luna ----
+function abrirRadio(){
+  if (window.LunaTV && LunaTV.abrirUrl) LunaTV.abrirUrl(RADIO_URL);
+  else window.location.href = RADIO_URL;
+}
+document.getElementById('cardRadio').addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter' && !ev.repeat) abrirRadio();
+});
+document.getElementById('cardRadio').addEventListener('click', abrirRadio);
+
+// ---- Agenda (tabela agenda_tv no Supabase) ----
+var agendaHoje = [], proximoCompromisso = null;
+function agenda(){
+  sb('agenda_tv', 'select=titulo,data,hora,local&data=gte.' + hojeISO() + '&order=data.asc,hora.asc&limit=4')
+  .then(function(rows){
+    agendaHoje = rows.filter(function(r){ return r.data === hojeISO(); });
+    proximoCompromisso = rows.length ? rows[0] : null;
+    document.getElementById('agenda').innerHTML = rows.length ? rows.map(function(r){
+      return '<div class="linha"><b>' + fmtData(r.data) + (r.hora ? ' ' + esc(r.hora) : '') + '</b> — ' +
+             esc(r.titulo) + (r.local ? ' <small>(' + esc(r.local) + ')</small>' : '') + '</div>';
+    }).join('') : '<div class="linha">Nenhum compromisso por aqui ✅</div>';
+    inteligente();
+  }).catch(function(){
+    document.getElementById('agenda').innerHTML = '<div class="linha">Agenda indisponível no momento</div>';
+  });
+}
+agenda(); setInterval(agenda, 15*60*1000);
+
+// ---- Área inteligente ----
+var contaVencendo = false;
+function checarContas(){
+  var limite = new Date(); limite.setDate(limite.getDate() + 3);
+  var limiteISO = limite.getFullYear()+'-'+String(limite.getMonth()+1).padStart(2,'0')+'-'+String(limite.getDate()).padStart(2,'0');
+  sb('dividas_pendentes', 'select=due_date&due_date=lte.' + limiteISO + '&limit=1')
+    .then(function(rows){ contaVencendo = rows.length > 0; inteligente(); })
+    .catch(function(){});
+}
+checarContas(); setInterval(checarContas, 30*60*1000);
+
+var recados = [
+  'Bom dia, família! Que hoje seja leve e produtivo 💙',
+  'Um passo de cada vez, Wellington. A WS tá crescendo 🚀',
+  'Dante sorrindo na tela e a casa em ordem: dia bom é assim 💙',
+  'Foco no serviço de hoje, descanso merecido depois 🔧',
+  'A Luna tá de olho na agenda pra você não esquecer nada 🌙'
+];
+function inteligente(){
+  var h = new Date().getHours(), html = '';
+  if (h >= 22 || h < 5) {
+    html = '<div class="linha">🌙 Modo descanso</div><div class="linha">Boa noite, família. Amanhã a gente continua 💙</div>';
+  } else if (contaVencendo) {
+    html = '<div class="linha alerta">⚠️ Tem conta vencendo nos próximos dias</div>' +
+           '<div class="dicaCard">Abra o Pé-de-Meia pra ver os detalhes</div>';
+  } else if (h < 12) {
+    html = '<div class="linha">☀️ Bom dia, Wellington!</div>' +
+           (climaTexto ? '<div class="linha">' + esc(climaTexto) + '</div>' : '') +
+           (agendaHoje.length
+             ? '<div class="linha">Hoje: ' + agendaHoje.map(function(r){ return esc(r.titulo); }).join(', ') + '</div>'
+             : '<div class="linha">Nenhum compromisso hoje ✅</div>');
+  } else if (proximoCompromisso) {
+    html = '<div class="linha">📌 Próximo compromisso: <b>' + esc(proximoCompromisso.titulo) + '</b></div>' +
+           '<div class="linha">' + fmtData(proximoCompromisso.data) +
+           (proximoCompromisso.hora ? ' às ' + esc(proximoCompromisso.hora) : '') + '</div>';
+  } else {
+    html = '<div class="linha">' + recados[new Date().getDate() % recados.length] + '</div>';
+  }
+  document.getElementById('inteligente').innerHTML = html;
+}
+inteligente(); setInterval(inteligente, 5*60*1000);
+
+// ---- Notícias de anime (Jikan/MyAnimeList, sem chave) ----
+function animes(){
+  fetch('https://api.jikan.moe/v4/seasons/now?limit=5')
+    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function(j){
+      var lista = (j.data || []).slice(0, 5);
+      document.getElementById('animes').innerHTML = lista.length ? lista.map(function(a){
+        var titulo = a.title_english || a.title || 'Anime';
+        var nota = a.score ? ' ⭐ ' + a.score : '';
+        return '<div class="linha">• ' + esc(titulo) + nota + '</div>';
+      }).join('') + '<div class="dicaCard">Em exibição nesta temporada</div>'
+      : '<div class="linha">Sem novidades agora</div>';
+    })
+    .catch(function(){
+      document.getElementById('animes').innerHTML =
+        '<div class="linha">Notícias de anime indisponíveis offline 🎌</div>';
+    });
+}
+animes(); setInterval(animes, 60*60*1000);
 
 // ---- Apps ----
 var todosApps = [];
@@ -227,12 +361,13 @@ function ligarApps(){
   });
 }
 desenharApps();
-var primeiro = document.querySelector('.app');
+var primeiro = document.querySelector('.app') || document.getElementById('cardPeDeMeia');
 if (primeiro) primeiro.focus();
 
 // ---- Voltar / sair ----
 var modal = document.getElementById('modal');
 window.__voltar = function(){
+  if (peAberto) { alternarPe(); return; }
   modal.style.display = 'flex';
   document.getElementById('btnFicar').focus();
 };
