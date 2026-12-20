@@ -1,16 +1,40 @@
-# Painel Luna TV v2.0
+# Painel Luna TV v3.0
 
 Launcher Android TV do Wellington, personalizado no Dante (foto dele na praia de fundo,
-visual azul claro/branco): grade de apps instalados (favoritos com segurar OK), relógio,
-clima de Crato (Open-Meteo), área inteligente (manhã: agenda+clima; conta vencendo:
-alerta discreto sem valor; noite: modo descanso), agenda, atalho da Rádio da Luna,
-notícias de anime (Jikan/MyAnimeList) e Pé-de-Meia **escondido por padrão** — nenhum
-valor aparece de cara; OK revela, OK de novo esconde. Sem Telegram.
-Nenhuma chave secreta no APK, só a publishable pública.
+visual azul claro/branco). Uso exclusivo na TV dele.
 
-- applicationId: `br.com.painelluna`, versionCode 2, versionName 2.0
-- Back pede confirmação antes de sair (e esconde o Pé-de-Meia se estiver aberto);
-  declara categoria HOME/LEANBACK_LAUNCHER (pode ser definido como tela inicial).
+## v3.0 — módulos + câmera local
+
+- **Tela inicial limpa:** foto do Dante, relógio/clima discretos no topo, área
+  inteligente, favoritos (se houver) e **módulos em botões grandes arredondados**
+  na parte inferior: 📺 Apps, 📅 Agenda, 🌱 Pé-de-Meia, 📻 Rádio, 📹 Câmera, 🎌 Anime.
+  Os apps saíram da tela inicial e moram dentro do botão **Apps** (grade completa,
+  favoritos com segurar OK).
+- Cada módulo abre um painel navegável pelo controle (D-pad); **Voltar fecha** e
+  devolve o foco pro botão do módulo.
+- **Câmera local em mini player** no canto superior direito; OK abre tela cheia,
+  Voltar volta pro mini. Vídeo RTSP nativo (ExoPlayer/Media3) sobre o WebView.
+  Configuração no módulo Câmera: **busca automática na rede local** (ONVIF
+  WS-Discovery + varredura das portas 554/8554/37777/8000/80 na sub-rede da TV)
+  ou manual (IP, porta, usuário, senha, caminho RTSP por modelo:
+  Intelbras/Dahua, Hikvision, Reolink, genéricas ou caminho digitado).
+  A configuração fica **salva só na TV** (localStorage) — nenhuma credencial
+  vai no APK nem pro repositório. Sem câmera configurada, o mini player mostra
+  "Câmera — configurar". Erro de conexão é tratado com aviso e nova tentativa.
+- **Relógio travado em America/Sao_Paulo (UTC-3)**, independente do fuso da TV
+  (vale também pra data, agenda do dia e modo descanso).
+- Pé-de-Meia **escondido por padrão**: nenhum valor na tela inicial; OK no módulo
+  revela caixinhas/contas/despensa (Supabase), Voltar fecha e apaga os valores
+  da tela. Sem PIN. Atualiza a cada 30s enquanto aberto.
+- Agenda lê a tabela `agenda_tv` no Supabase (polling 30s). Rádio da Luna com
+  player interno lendo só os JSONs do repo `Welintons/Radio`. Anime via
+  Jikan/MyAnimeList. Clima de Crato via Open-Meteo. Área inteligente: manhã
+  agenda+clima, alerta discreto de conta vencendo (sem valor), noite (após 22h)
+  modo descanso. Sem Telegram. Nenhuma chave secreta no APK, só a publishable pública.
+- applicationId: `br.com.painelluna`, versionCode 4, versionName 3.0 (versão
+  visível no canto da tela inicial).
+- Back nunca fecha direto: tela cheia da câmera → módulo aberto → confirmação
+  de sair. Declara HOME/LEANBACK_LAUNCHER (pode ser a tela inicial).
 - Build: GitHub Actions, pasta `painel-luna-tv/` no repo `Welintons/wsinforcrato`,
   release `painel-luna-tv-latest`.
 
@@ -20,3 +44,10 @@ A agenda lê a tabela `agenda_tv` no Supabase do Pé-de-Meia (colunas: `titulo`,
 `hora`, `local`; leitura anônima, escrita só pela Luna/Wellington no banco).
 Pra alimentar: pedir pra Luna lançar ("bota na agenda da TV: visita dia tal, tal hora")
 ou inserir direto na tabela pelo painel do Supabase. Compromissos passados somem sozinhos.
+
+## Câmera
+
+A câmera precisa estar na mesma rede da TV e falar RTSP (a maioria das câmeras IP
+fala; ONVIF ajuda na busca automática). Caminhos comuns já vêm no seletor de modelo.
+Se a busca não achar, confira se a câmera está ligada, no mesmo Wi-Fi/cabo da TV e
+se o RTSP está habilitado nas configurações dela.
