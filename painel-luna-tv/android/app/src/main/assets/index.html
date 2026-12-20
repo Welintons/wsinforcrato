@@ -332,7 +332,7 @@ function agenda(){
     document.getElementById('agenda').innerHTML = '<div class="linha">Agenda indisponível no momento</div>';
   });
 }
-agenda(); setInterval(agenda, 15*60*1000);
+agenda(); setInterval(agenda, 30*1000); // tempo real: item novo no Supabase aparece sem sair do app
 
 // ---- Área inteligente ----
 var contaVencendo = false;
@@ -343,7 +343,8 @@ function checarContas(){
     .then(function(rows){ contaVencendo = rows.length > 0; inteligente(); })
     .catch(function(){});
 }
-checarContas(); setInterval(checarContas, 30*60*1000);
+checarContas(); setInterval(checarContas, 60*1000);
+setInterval(function(){ if (peAberto) carregarPe(); }, 30*1000); // Pé-de-Meia revelado atualiza sozinho
 
 var recados = [
   'Bom dia, família! Que hoje seja leve e produtivo 💙',
