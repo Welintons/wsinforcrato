@@ -14,9 +14,11 @@ visual azul claro/branco). Uso exclusivo na TV dele.
   pedindo usuário e senha** (IP já preenchido da busca); confirmar salva só na
   TV, fecha o módulo e conecta no mini player. Voltar cancela o modal.
 - Diagnóstico na tela: botão **🧪 Testar conexão** (só salva se conectar) e, ao
-  falhar, o painel mostra a **URL tentada com a senha mascarada** e o **erro
-  detalhado do player** (código/nome/causa, senha sempre mascarada) — dá pra
-  fotografar a tela e depurar. Timeout RTSP de 10s pra falhar rápido e claro.
+  falhar, a tela mostra o **motivo claro** — IP não responde/tempo esgotado,
+  porta 554 fechada, usuário/senha recusados (401), stream não encontrado (404)
+  ou erro do player com código — além da **URL tentada com a senha mascarada**
+  e do detalhe técnico (senha sempre mascarada). Uma pré-checagem TCP no IP:554
+  separa problema de rede de problema de login. Timeout RTSP de 10s.
 
 ## v3.1 — câmera XMEye/XM + tela sem estourar
 

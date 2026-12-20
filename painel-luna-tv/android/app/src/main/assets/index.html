@@ -724,13 +724,15 @@ window.__cameraTocando = function(){
   diagnosticoCamera('URL conectada (senha escondida):\n' + urlCameraMascarada(cameraConfig));
   posicionarCamera();
 };
-window.__cameraErro = function(msg){
+window.__cameraErro = function(motivo, detalhe){
   cameraTocando = false;
   cameraTestando = false;
   estadoCamera('⚠️ Câmera<br>sem conexão', 'Câmera — OK pra tentar de novo', 'sem conexão');
-  document.getElementById('cameraStatus').textContent = '❌ Não conectou. Confira IP, usuário e senha, e se a câmera está na mesma rede da TV.';
-  diagnosticoCamera('URL tentada (senha escondida):\n' + urlCameraMascarada(cameraTentativa || cameraConfig) +
-    '\n\nErro do player:\n' + (msg || 'Erro desconhecido ao conectar na câmera.'));
+  document.getElementById('cameraStatus').textContent =
+    '❌ Não conectou: ' + (motivo || 'erro desconhecido ao conectar na câmera.');
+  diagnosticoCamera('Motivo: ' + (motivo || 'erro desconhecido') +
+    '\n\nURL tentada (senha escondida):\n' + urlCameraMascarada(cameraTentativa || cameraConfig) +
+    (detalhe ? '\n\nDetalhe técnico:\n' + detalhe : ''));
 };
 ligarAtivacao(document.getElementById('cameraMini'), function(){
   if (!cameraConfig) { abrirModulo('camera'); return; }

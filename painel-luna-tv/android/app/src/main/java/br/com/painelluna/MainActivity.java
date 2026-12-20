@@ -7,6 +7,7 @@ import android.content.pm.ResolveInfo;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.Base64;
 import android.view.Gravity;
@@ -37,7 +38,10 @@ import java.io.ByteArrayOutputStream;
 import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.NetworkInterface;
+import java.net.ConnectException;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
+import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
@@ -194,7 +198,53 @@ public class MainActivity extends Activity {
     // ---------------- Câmera: player ----------------
     private void tocarCamera(String url) {
         if (url == null || url.trim().isEmpty()) return;
-        cameraUrl = url.trim();
+        final String alvo = url.trim();
+        cameraUrl = alvo;
+        // Pré-checagem: o IP responde na porta RTSP? Isso separa na tela
+        // "IP não responde / porta fechada" de "usuário/senha recusados".
+        new Thread(() -> {
+            String host = null;
+            int porta = 554;
+            try {
+                Uri uri = Uri.parse(alvo);
+                host = uri.getHost();
+                if (uri.getPort() > 0) porta = uri.getPort();
+            } catch (Exception ignored) {
+            }
+            if (host == null || host.isEmpty()) {
+                enviarErroCamera("IP da câmera inválido ou vazio.",
+                        "Confira o IP digitado (ex.: 192.168.0.10).");
+                return;
+            }
+            try (Socket socket = new Socket()) {
+                socket.connect(new InetSocketAddress(host, porta), 3000);
+            } catch (ConnectException e) {
+                enviarErroCamera("Porta " + porta + " fechada no IP " + host +
+                                " — a câmera recusou a conexão.",
+                        "IP errado, RTSP desligado na câmera ou outro aparelho nesse IP. " +
+                                mascararSenha(String.valueOf(e.getMessage())));
+                return;
+            } catch (SocketTimeoutException e) {
+                enviarErroCamera("O IP " + host + " não respondeu (tempo esgotado).",
+                        "Câmera desligada, fora da rede ou em Wi-Fi/cabo diferente da TV.");
+                return;
+            } catch (UnknownHostException e) {
+                enviarErroCamera("Não achei o IP " + host + " na rede.",
+                        "Confira se o IP está certo e se a câmera está na mesma rede da TV.");
+                return;
+            } catch (Exception e) {
+                enviarErroCamera("Não consegui alcançar a câmera em " + host + ":" + porta + ".",
+                        mascararSenha(e.getClass().getSimpleName() + ": " + e.getMessage()));
+                return;
+            }
+            runOnUiThread(() -> {
+                if (alvo.equals(cameraUrl)) iniciarPlayerCamera(alvo);
+            });
+        }).start();
+        aplicarCameraLayout();
+    }
+
+    private void iniciarPlayerCamera(String url) {
         if (cameraPlayer == null) {
             cameraPlayer = new ExoPlayer.Builder(this).build();
             cameraPlayer.addListener(new Player.Listener() {
@@ -211,10 +261,8 @@ public class MainActivity extends Activity {
                         detalhe += " | causa: " + causa.getClass().getSimpleName() +
                                 ": " + causa.getMessage();
                     }
-                    webView.evaluateJavascript(
-                            "window.__cameraErro && window.__cameraErro(" +
-                                    JSONObject.quote(mascararSenha(detalhe)) + ")",
-                            null);
+                    enviarErroCamera(motivoErroPlayer(error, detalhe),
+                            mascararSenha(detalhe));
                 }
 
                 @Override
@@ -230,11 +278,41 @@ public class MainActivity extends Activity {
         RtspMediaSource fonte = new RtspMediaSource.Factory()
                 .setForceUseRtpTcp(true)
                 .setTimeoutMs(10000)
-                .createMediaSource(MediaItem.fromUri(cameraUrl));
+                .createMediaSource(MediaItem.fromUri(url));
         cameraPlayer.setMediaSource(fonte);
         cameraPlayer.setPlayWhenReady(true);
         cameraPlayer.prepare();
         aplicarCameraLayout();
+    }
+
+    /** Traduz o erro do player pra um motivo claro na tela. */
+    private String motivoErroPlayer(PlaybackException error, String detalhe) {
+        String texto = (detalhe == null ? "" : detalhe).toLowerCase();
+        if (texto.contains("401") || texto.contains("unauthorized") ||
+                texto.contains("authentication")) {
+            return "Usuário ou senha recusados pela câmera. Confira o login e a senha.";
+        }
+        if (texto.contains("404") || texto.contains("not found")) {
+            return "A câmera respondeu, mas não achou o vídeo nesse endereço (404).";
+        }
+        if (texto.contains("timeout") || texto.contains("timed out")) {
+            return "Tempo esgotado esperando o vídeo da câmera.";
+        }
+        if (texto.contains("connection refused") || texto.contains("connectexception")) {
+            return "A câmera recusou a conexão (porta RTSP fechada ou IP errado).";
+        }
+        if (texto.contains("unknownhost") || texto.contains("unable to resolve")) {
+            return "Não achei a câmera nesse IP na rede.";
+        }
+        return "Erro do player ao abrir o vídeo (código " + error.getErrorCode() + ").";
+    }
+
+    private void enviarErroCamera(String motivo, String detalhe) {
+        runOnUiThread(() -> webView.evaluateJavascript(
+                "window.__cameraErro && window.__cameraErro(" +
+                        JSONObject.quote(motivo) + ", " +
+                        JSONObject.quote(detalhe == null ? "" : detalhe) + ")",
+                null));
     }
 
     /** Nunca deixa a senha da câmera aparecer numa mensagem de erro na tela. */
