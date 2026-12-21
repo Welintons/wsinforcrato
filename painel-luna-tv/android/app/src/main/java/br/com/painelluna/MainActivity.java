@@ -333,7 +333,7 @@ public class MainActivity extends Activity {
     /** Nunca deixa a senha da câmera aparecer numa mensagem de erro na tela. */
     private String mascararSenha(String texto) {
         if (texto == null) return "";
-        return texto.replaceAll("_password=[^_\s]*", "_password=••••");
+        return texto.replaceAll("_password=[^_\\s]*", "_password=••••");
     }
 
     private void pararCamera() {
