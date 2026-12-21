@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
                 PackageManager pm = getPackageManager();
                 Intent main = new Intent(Intent.ACTION_MAIN, null);
                 main.addCategory(Intent.CATEGORY_LAUNCHER);
-                List<ResolveInfo> apps = pm.queryIntentActivities(main, 0, tentativaId);
+                List<ResolveInfo> apps = pm.queryIntentActivities(main, 0);
                 Intent lean = new Intent(Intent.ACTION_MAIN, null);
                 lean.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
                 apps.addAll(pm.queryIntentActivities(lean, 0));
