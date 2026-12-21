@@ -1,7 +1,28 @@
-# Painel Luna TV v3.2
+# Painel Luna TV v3.3
 
 Launcher Android TV do Wellington, personalizado no Dante (foto dele na praia de fundo,
 visual azul claro/branco). Uso exclusivo na TV dele.
+
+## v3.3 — escolha de qualidade da câmera + troca automática pro leve
+
+Na TV do Wellington a câmera autenticou, mas o vídeo principal (HEVC
+2304x2592) estourou o decodificador da TV (`ERROR_CODE_DECODER_INIT_FAILED`,
+código 4001). Agora ele escolhe a qualidade:
+
+- **Escolha de stream/resolução** depois do login: no modal da busca, após
+  usuário/senha aparece o passo "Qual qualidade você quer?" — **Principal
+  (stream 0)**, imagem maior, pode não abrir em TV fraca; **Secundário
+  (stream 1)**, leve e recomendado pro mini player; **Extra leve (stream 2)**,
+  se a câmera tiver. A mesma escolha existe na configuração manual.
+- **Troca automática:** se o stream escolhido falhar por decodificador/
+  capacidade (códigos 4001–4004, `EXCEEDS_CAPABILITIES`), o app tenta sozinho
+  o próximo mais leve, avisa na tela que trocou por limitação da TV e salva a
+  escolha que funcionou na configuração da TV.
+- **Mini player prefere o leve** (stream 1); **tela cheia tenta o escolhido**
+  e Voltar pro mini volta pro leve. Diagnóstico com motivo e URL mascarada
+  continua, agora mostrando também qual stream foi tentado.
+- Continua só o padrão XMEye/XM, config salva só na TV, nenhuma credencial
+  real no código/APK. Config antiga sem escolha começa pelo stream leve.
 
 ## v3.2 — câmera simplificada: só o RTSP padrão dele
 
@@ -57,7 +78,7 @@ visual azul claro/branco). Uso exclusivo na TV dele.
   Jikan/MyAnimeList. Clima de Crato via Open-Meteo. Área inteligente: manhã
   agenda+clima, alerta discreto de conta vencendo (sem valor), noite (após 22h)
   modo descanso. Sem Telegram. Nenhuma chave secreta no APK, só a publishable pública.
-- applicationId: `br.com.painelluna`, versionCode 6, versionName 3.2 (versão
+- applicationId: `br.com.painelluna`, versionCode 7, versionName 3.3 (versão
   visível no canto da tela inicial).
 - Back nunca fecha direto: tela cheia da câmera → módulo aberto → confirmação
   de sair. Declara HOME/LEANBACK_LAUNCHER (pode ser a tela inicial).

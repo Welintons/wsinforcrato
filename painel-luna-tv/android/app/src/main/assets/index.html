@@ -123,6 +123,13 @@
          padding: 1.3vh 1vw; border: 3px solid transparent; border-radius: 14px; cursor: pointer; outline: none; }
   .achada:focus { border-color: #009ddc; background: rgba(0,157,220,.12); }
   .achada small { color: #5b7d9e; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .opcaoStream { display: block; font-size: 2.5vh; padding: 1.3vh 1.2vw; margin-bottom: 1.2vh;
+         border: 3px solid rgba(0,157,220,.35); border-radius: 14px; cursor: pointer; outline: none;
+         background: rgba(255,255,255,.65); color: #123056; }
+  .opcaoStream small { display: block; font-size: 2.1vh; color: #5b7d9e; margin-top: .3vh; }
+  .opcaoStream:focus { border-color: #009ddc; background: rgba(0,157,220,.14); transform: scale(1.015); }
+  .opcaoStream.selecionado { border-color: #009ddc; background: rgba(0,157,220,.22); font-weight: bold; }
+  .opcaoStream.selecionado::after { content: ' ✓ escolhido'; color: #0077ad; }
   #cameraStatus { font-size: 2.3vh; font-weight: bold; color: #0077ad; margin: 1vh 0; }
   #cameraDiagnostico { font-size: 2vh; color: #24507e; background: rgba(0,157,220,.1);
          border-radius: 12px; padding: 1.2vh 1vw; margin: 1vh 0 1.6vh; white-space: pre-wrap;
@@ -148,7 +155,7 @@
 </style>
 </head>
 <body>
-<div class="versao">Painel Luna TV v3.2</div>
+<div class="versao">Painel Luna TV v3.3</div>
 <header>
   <div>
     <h1>Painel <span>Luna</span> TV</h1>
@@ -259,7 +266,16 @@
       <div class="campo"><label>Senha</label>
         <input id="camSenha" class="focavel" type="password" placeholder="senha da câmera" autocomplete="off"></div>
     </div>
-    <div class="dicaCard">Padrão RTSP fixo da sua câmera: rtsp://IP:554/user=USUÁRIO_password=SENHA_channel=0_stream=0&amp;onvif=0.sdp?real_stream</div>
+    <h3>Qualidade / resolução do vídeo</h3>
+    <div class="opcaoStream focavel" tabindex="0" data-stream="0">🎬 Principal (stream 0)
+      <small>Imagem maior e mais detalhada. Pode não abrir em TV fraca.</small></div>
+    <div class="opcaoStream focavel" tabindex="0" data-stream="1">📺 Secundário (stream 1) — recomendado
+      <small>Vídeo leve, ideal pro mini player. É o que a maioria das TVs aguenta.</small></div>
+    <div class="opcaoStream focavel" tabindex="0" data-stream="2">🪶 Extra leve (stream 2)
+      <small>Só se a sua câmera tiver esse terceiro vídeo. O mais leve de todos.</small></div>
+    <div class="dicaCard">O mini player usa o vídeo leve. Em tela cheia, tenta a qualidade escolhida aqui.
+      Se a TV não aguentar, troco sozinha pro vídeo mais leve e aviso na tela.
+      Padrão RTSP fixo da sua câmera: rtsp://IP:554/user=USUÁRIO_password=SENHA_channel=0_stream=QUALIDADE&amp;onvif=0.sdp?real_stream</div>
     <div id="cameraStatus"></div>
     <div id="cameraDiagnostico"></div>
     <div class="botao focavel" tabindex="0" id="btnTestarCamera">🧪 Testar conexão</div>
@@ -275,17 +291,31 @@
   <div class="conteudo"><div id="animes"><div class="linha">Carregando…</div></div></div>
 </div>
 
-<!-- Modal: usuário e senha da câmera encontrada na busca -->
+<!-- Modal: usuário/senha e depois a qualidade, da câmera encontrada na busca -->
 <div id="modalCamera">
   <div class="caixaModal">
-    <h2 id="modalCameraTitulo">📹 Câmera</h2>
-    <div class="campo"><label>Usuário</label>
-      <input id="modalCamUsuario" class="focavel" type="text" placeholder="admin" autocomplete="off"></div>
-    <div class="campo"><label>Senha</label>
-      <input id="modalCamSenha" class="focavel" type="password" placeholder="senha da câmera" autocomplete="off"></div>
-    <div class="botao focavel" tabindex="0" id="btnModalCameraConfirmar">✅ Salvar e conectar</div>
-    <div class="botao focavel" tabindex="0" id="btnModalCameraCancelar">Cancelar</div>
-    <div class="dicaCard">IP já veio da busca. Usuário e senha ficam salvos só nesta TV.</div>
+    <div id="modalCameraPassoLogin">
+      <h2 id="modalCameraTitulo">📹 Câmera</h2>
+      <div class="campo"><label>Usuário</label>
+        <input id="modalCamUsuario" class="focavel" type="text" placeholder="admin" autocomplete="off"></div>
+      <div class="campo"><label>Senha</label>
+        <input id="modalCamSenha" class="focavel" type="password" placeholder="senha da câmera" autocomplete="off"></div>
+      <div class="botao focavel" tabindex="0" id="btnModalCameraConfirmar">Continuar ➜</div>
+      <div class="botao focavel" tabindex="0" id="btnModalCameraCancelar">Cancelar</div>
+      <div class="dicaCard">IP já veio da busca. Usuário e senha ficam salvos só nesta TV.</div>
+    </div>
+    <div id="modalCameraPassoStream" style="display:none">
+      <h2>🎬 Qual qualidade você quer?</h2>
+      <div class="opcaoStream focavel" tabindex="0" data-stream="0">🎬 Principal (stream 0)
+        <small>Imagem maior e mais detalhada. Pode não abrir em TV fraca.</small></div>
+      <div class="opcaoStream focavel" tabindex="0" data-stream="1">📺 Secundário (stream 1) — recomendado
+        <small>Vídeo leve, ideal pro mini player. É o que a maioria das TVs aguenta.</small></div>
+      <div class="opcaoStream focavel" tabindex="0" data-stream="2">🪶 Extra leve (stream 2)
+        <small>Só se a sua câmera tiver esse terceiro vídeo. O mais leve de todos.</small></div>
+      <div class="dicaCard">Aperte OK na qualidade: salvo e conecto. Se a TV não aguentar,
+        troco sozinha pro vídeo mais leve e aviso na tela.</div>
+      <div class="botao focavel" tabindex="0" id="btnModalCameraVoltarLogin">⬅ Voltar pro login</div>
+    </div>
   </div>
 </div>
 
@@ -655,24 +685,41 @@ function desenharApps(){
 desenharApps();
 
 // ---- Câmera local: só o padrão RTSP XMEye/XM do Wellington ----
-// rtsp://<IP>:554/user=<USUARIO>_password=<SENHA>_channel=0_stream=0&onvif=0.sdp?real_stream
+// rtsp://<IP>:554/user=<USUARIO>_password=<SENHA>_channel=0_stream=<0|1|2>&onvif=0.sdp?real_stream
+// stream 0 = principal (imagem maior), 1 = secundário (leve), 2 = extra leve (se a câmera tiver).
 // Config digitada na TV e salva só nela (localStorage). Nenhuma credencial no APK.
 var cameraConfig = null;
 try { cameraConfig = JSON.parse(localStorage.getItem('cameraConfig') || 'null'); } catch(e) {}
 var cameraCheia = false, cameraTocando = false;
-var cameraTentativa = null;   // config da tentativa atual (teste/modal/salvar)
+var cameraTentativa = null;   // {cfg, streamEscolhido, streamTentado, contexto, fallbackDe, aviso}
 var cameraTestando = false;   // true = só salva se conectar
 var cameraModalIp = null, cameraModalPorta = 554;
+var cameraStreamAtual = null; // stream que está tocando agora
+var cameraTentativaId = 0;    // ignora erro/sucesso de tentativa antiga
+var cameraStreamForm = 1;     // qualidade escolhida no formulário (padrão: leve)
+var NOMES_STREAM = ['principal (stream 0)', 'secundário leve (stream 1)', 'extra leve (stream 2)'];
 
-function urlCamera(cfg){
+function streamValido(s){
+  s = parseInt(s, 10);
+  return (s === 0 || s === 1 || s === 2) ? s : 1;
+}
+function streamEscolhido(cfg){
+  // Config antiga (v3.2) não tinha escolha: começa pelo leve, que a TV aguenta.
+  return cfg && cfg.stream !== undefined && cfg.stream !== null ? streamValido(cfg.stream) : 1;
+}
+function streamMini(cfg){
+  // Mini player prefere o vídeo leve; tela cheia tenta o escolhido.
+  return Math.min(streamEscolhido(cfg), 1) === 0 ? 1 : streamEscolhido(cfg);
+}
+function urlCamera(cfg, stream){
   if (!cfg || !cfg.ip) return null;
   return 'rtsp://' + cfg.ip + ':' + (cfg.porta || 554) +
     '/user=' + encodeURIComponent(cfg.usuario || '') +
     '_password=' + encodeURIComponent(cfg.senha || '') +
-    '_channel=0_stream=0&onvif=0.sdp?real_stream';
+    '_channel=0_stream=' + streamValido(stream) + '&onvif=0.sdp?real_stream';
 }
-function urlCameraMascarada(cfg){
-  var url = urlCamera(cfg);
+function urlCameraMascarada(cfg, stream){
+  var url = urlCamera(cfg, stream);
   if (!url) return '';
   return url.replace(/_password=[^_]*_channel=/, '_password=••••_channel=');
 }
@@ -691,63 +738,143 @@ function estadoCamera(texto, rotulo, detalhe){
   if (rotulo) document.getElementById('cameraRotulo').textContent = rotulo;
   if (detalhe) document.getElementById('detalheCamera').textContent = detalhe;
 }
-function conectarCamera(cfg){
+function marcarStreamForm(stream){
+  cameraStreamForm = streamValido(stream);
+  document.querySelectorAll('#overlay-camera .opcaoStream').forEach(function(el){
+    el.classList.toggle('selecionado',
+      parseInt(el.getAttribute('data-stream'), 10) === cameraStreamForm);
+  });
+}
+document.querySelectorAll('#overlay-camera .opcaoStream').forEach(function(el){
+  ligarAtivacao(el, function(){
+    marcarStreamForm(el.getAttribute('data-stream'));
+    document.getElementById('cameraStatus').textContent =
+      'Qualidade escolhida: ' + NOMES_STREAM[cameraStreamForm] +
+      '. Aperte Testar conexão ou Salvar e conectar.';
+  });
+});
+
+// contexto: 'mini' (leve), 'cheia' (escolhido) ou 'teste' (o que ele escolheu no formulário/modal)
+function conectarCamera(cfg, opcoes){
   var alvo = cfg || cameraConfig;
-  var url = urlCamera(alvo);
-  if (!url) {
+  opcoes = opcoes || {};
+  if (!alvo || !alvo.ip) {
     estadoCamera('📹 Câmera<br>configurar', 'Câmera — OK pra configurar', 'configurar');
     return;
   }
-  cameraTentativa = alvo;
+  var escolhido = opcoes.streamEscolhido !== undefined ?
+    streamValido(opcoes.streamEscolhido) : streamEscolhido(alvo);
+  var contexto = opcoes.contexto || (cameraCheia ? 'cheia' : 'mini');
+  var tentado = opcoes.stream !== undefined ? streamValido(opcoes.stream) :
+    (contexto === 'mini' ? streamMini({stream: escolhido}) : escolhido);
+  var url = urlCamera(alvo, tentado);
+  cameraTentativaId++;
+  cameraTentativa = {
+    id: cameraTentativaId, cfg: alvo, streamEscolhido: escolhido,
+    streamTentado: tentado, contexto: contexto,
+    fallbackDe: opcoes.fallbackDe !== undefined ? opcoes.fallbackDe : null,
+    aviso: opcoes.aviso || ''
+  };
   cameraTocando = false;
-  estadoCamera('📹 Conectando…', 'Câmera ' + alvo.ip + ' — conectando…', alvo.ip);
-  document.getElementById('cameraStatus').textContent = '⏳ Conectando na câmera ' + alvo.ip + '…';
-  diagnosticoCamera('URL tentada (senha escondida):\n' + urlCameraMascarada(alvo));
+  estadoCamera('📹 Conectando…',
+    'Câmera ' + alvo.ip + ' — conectando ' + NOMES_STREAM[tentado] + '…', alvo.ip);
+  document.getElementById('cameraStatus').textContent =
+    (cameraTentativa.aviso ? cameraTentativa.aviso + ' ' : '') +
+    '⏳ Conectando na câmera ' + alvo.ip + ' no vídeo ' + NOMES_STREAM[tentado] + '…';
+  diagnosticoCamera((cameraTentativa.aviso ? cameraTentativa.aviso + '\n\n' : '') +
+    'URL tentada (senha escondida):\n' + urlCameraMascarada(alvo, tentado));
   posicionarCamera();
-  if (window.LunaTV && LunaTV.cameraTocar) LunaTV.cameraTocar(url);
+  if (window.LunaTV && LunaTV.cameraTocar) LunaTV.cameraTocar(url, cameraTentativaId);
   else {
     estadoCamera('📹 Câmera<br>só no app da TV', 'Câmera — abra pelo app na TV', alvo.ip);
     document.getElementById('cameraStatus').textContent = '⚠️ O vídeo da câmera só toca no app instalado na TV.';
   }
 }
-window.__cameraTocando = function(){
+window.__cameraTocando = function(id){
+  if (id !== undefined && cameraTentativa && id !== cameraTentativa.id) return;
   cameraTocando = true;
-  if (cameraTentativa) {
-    // Conectou: a tentativa vira a configuração salva nesta TV.
-    cameraConfig = cameraTentativa;
+  var t = cameraTentativa;
+  var aviso = '';
+  if (t) {
+    cameraStreamAtual = t.streamTentado;
+    // Salva a escolha que funcionou: se houve troca automática, o leve vira a
+    // escolha; no mini com principal escolhido, mantém a escolha pra tela cheia.
+    var salvar = {
+      ip: t.cfg.ip, porta: t.cfg.porta || 554,
+      usuario: t.cfg.usuario || '', senha: t.cfg.senha || '',
+      stream: (t.fallbackDe !== null || t.contexto !== 'mini') ?
+        t.streamTentado : t.streamEscolhido,
+      streamFuncionando: t.streamTentado
+    };
+    cameraConfig = salvar;
     localStorage.setItem('cameraConfig', JSON.stringify(cameraConfig));
     preencherFormularioCamera();
+    aviso = t.aviso || '';
   }
   cameraTestando = false;
-  estadoCamera('', '📹 Câmera ao vivo — OK tela cheia', 'ao vivo');
-  document.getElementById('cameraStatus').textContent = '✅ Câmera conectada e ao vivo no mini player.';
-  diagnosticoCamera('URL conectada (senha escondida):\n' + urlCameraMascarada(cameraConfig));
+  estadoCamera('',
+    aviso ? '📹 Ao vivo no vídeo leve — a TV não aguentou o maior' :
+      '📹 Câmera ao vivo — OK tela cheia',
+    'ao vivo');
+  document.getElementById('cameraStatus').textContent =
+    (aviso ? aviso + ' ' : '') +
+    '✅ Câmera conectada e ao vivo no vídeo ' +
+    NOMES_STREAM[cameraStreamAtual === null ? 1 : cameraStreamAtual] + '.';
+  diagnosticoCamera((aviso ? aviso + '\n\n' : '') +
+    'URL conectada (senha escondida):\n' +
+    urlCameraMascarada(cameraConfig, cameraStreamAtual));
   posicionarCamera();
 };
-window.__cameraErro = function(motivo, detalhe){
+function erroDeDecoder(motivo, detalhe, codigo){
+  var texto = ((motivo || '') + ' ' + (detalhe || '')).toLowerCase();
+  return codigo === 4001 || codigo === 4002 || codigo === 4003 || codigo === 4004 ||
+    texto.indexOf('decoder') >= 0 || texto.indexOf('exceeds_capabilities') >= 0 ||
+    texto.indexOf('exceeds capabilities') >= 0 || texto.indexOf('no_exceeds') >= 0 ||
+    texto.indexOf('format_supported=no') >= 0;
+}
+window.__cameraErro = function(motivo, detalhe, codigo, id){
+  if (id !== undefined && cameraTentativa && id !== cameraTentativa.id) return;
+  var t = cameraTentativa;
+  // A TV não aguentou esse vídeo: tenta o próximo mais leve sozinha.
+  if (t && erroDeDecoder(motivo, detalhe, codigo) && t.streamTentado < 2) {
+    var proximo = t.streamTentado + 1;
+    var aviso = '⚠️ A TV não aguentou o vídeo ' + NOMES_STREAM[t.streamTentado] +
+      ' (limitação do decodificador). Troquei pro ' + NOMES_STREAM[proximo] + '.';
+    conectarCamera(t.cfg, {
+      contexto: t.contexto, stream: proximo,
+      streamEscolhido: t.streamEscolhido, fallbackDe: t.streamTentado, aviso: aviso
+    });
+    return;
+  }
   cameraTocando = false;
   cameraTestando = false;
   estadoCamera('⚠️ Câmera<br>sem conexão', 'Câmera — OK pra tentar de novo', 'sem conexão');
   document.getElementById('cameraStatus').textContent =
     '❌ Não conectou: ' + (motivo || 'erro desconhecido ao conectar na câmera.');
   diagnosticoCamera('Motivo: ' + (motivo || 'erro desconhecido') +
-    '\n\nURL tentada (senha escondida):\n' + urlCameraMascarada(cameraTentativa || cameraConfig) +
+    '\n\nURL tentada (senha escondida):\n' +
+    urlCameraMascarada(t ? t.cfg : cameraConfig, t ? t.streamTentado : streamEscolhido(cameraConfig)) +
     (detalhe ? '\n\nDetalhe técnico:\n' + detalhe : ''));
 };
 ligarAtivacao(document.getElementById('cameraMini'), function(){
   if (!cameraConfig) { abrirModulo('camera'); return; }
-  if (!cameraTocando) { conectarCamera(); return; }
+  if (!cameraTocando) { conectarCamera(null, {contexto: 'mini'}); return; }
   cameraCheia = true;
   if (window.LunaTV && LunaTV.cameraTelaCheia) LunaTV.cameraTelaCheia(true);
+  // Tela cheia tenta a qualidade escolhida (mini estava no leve).
+  if (cameraStreamAtual !== streamEscolhido(cameraConfig)) {
+    conectarCamera(null, {contexto: 'cheia'});
+  }
 });
 
 // Formulário de configuração manual
 function preencherFormularioCamera(){
-  if (!cameraConfig) return;
+  if (!cameraConfig) { marcarStreamForm(cameraStreamForm); return; }
   document.getElementById('camIp').value = cameraConfig.ip || '';
   document.getElementById('camPorta').value = cameraConfig.porta || 554;
   document.getElementById('camUsuario').value = cameraConfig.usuario || '';
   document.getElementById('camSenha').value = cameraConfig.senha || '';
+  marcarStreamForm(streamEscolhido(cameraConfig));
 }
 preencherFormularioCamera();
 function lerFormularioCamera(){
@@ -758,15 +885,17 @@ function lerFormularioCamera(){
     ip: ip,
     porta: parseInt(document.getElementById('camPorta').value, 10) || 554,
     usuario: document.getElementById('camUsuario').value.trim(),
-    senha: document.getElementById('camSenha').value
+    senha: document.getElementById('camSenha').value,
+    stream: cameraStreamForm
   };
 }
 ligarAtivacao(document.getElementById('btnTestarCamera'), function(){
   var cfg = lerFormularioCamera();
   if (!cfg) return;
   cameraTestando = true;
-  document.getElementById('cameraStatus').textContent = '🧪 Testando conexão com ' + cfg.ip + '…';
-  conectarCamera(cfg);
+  document.getElementById('cameraStatus').textContent =
+    '🧪 Testando conexão com ' + cfg.ip + ' no vídeo ' + NOMES_STREAM[cfg.stream] + '…';
+  conectarCamera(cfg, {contexto: 'teste', stream: cfg.stream, streamEscolhido: cfg.stream});
 });
 ligarAtivacao(document.getElementById('btnSalvarCamera'), function(){
   var cfg = lerFormularioCamera();
@@ -775,11 +904,13 @@ ligarAtivacao(document.getElementById('btnSalvarCamera'), function(){
   localStorage.setItem('cameraConfig', JSON.stringify(cameraConfig));
   document.getElementById('cameraStatus').textContent = 'Salvo nesta TV. Conectando…';
   fecharModulo();
-  conectarCamera();
+  conectarCamera(cfg, {contexto: 'teste', stream: cfg.stream, streamEscolhido: cfg.stream});
 });
 ligarAtivacao(document.getElementById('btnRemoverCamera'), function(){
   cameraConfig = null;
   cameraTentativa = null;
+  cameraStreamAtual = null;
+  cameraTentativaId++;
   localStorage.removeItem('cameraConfig');
   if (window.LunaTV && LunaTV.cameraParar) LunaTV.cameraParar();
   document.getElementById('cameraStatus').textContent = 'Câmera removida desta TV.';
@@ -787,7 +918,11 @@ ligarAtivacao(document.getElementById('btnRemoverCamera'), function(){
   estadoCamera('📹 Câmera<br>configurar', 'Câmera — OK pra configurar', 'configurar');
 });
 
-// Modal usuário/senha ao tocar numa câmera achada na busca
+// Modal da câmera achada na busca: 1º usuário/senha, depois a qualidade
+function mostrarPassoModalCamera(stream){
+  document.getElementById('modalCameraPassoLogin').style.display = stream ? 'none' : 'block';
+  document.getElementById('modalCameraPassoStream').style.display = stream ? 'block' : 'none';
+}
 function abrirModalCamera(ip, porta){
   cameraModalIp = ip;
   cameraModalPorta = porta || 554;
@@ -796,28 +931,46 @@ function abrirModalCamera(ip, porta){
     (cameraConfig && cameraConfig.ip === ip) ? (cameraConfig.usuario || '') : '';
   document.getElementById('modalCamSenha').value =
     (cameraConfig && cameraConfig.ip === ip) ? (cameraConfig.senha || '') : '';
+  mostrarPassoModalCamera(false);
   document.getElementById('modalCamera').style.display = 'flex';
   document.getElementById('modalCamUsuario').focus();
 }
 function fecharModalCamera(){
   document.getElementById('modalCamera').style.display = 'none';
+  mostrarPassoModalCamera(false);
   cameraModalIp = null;
 }
 ligarAtivacao(document.getElementById('btnModalCameraConfirmar'), function(){
   if (!cameraModalIp) return;
-  var cfg = {
-    ip: cameraModalIp,
-    porta: cameraModalPorta || 554,
-    usuario: document.getElementById('modalCamUsuario').value.trim(),
-    senha: document.getElementById('modalCamSenha').value
-  };
-  fecharModalCamera();
-  cameraConfig = cfg;
-  localStorage.setItem('cameraConfig', JSON.stringify(cameraConfig));
-  preencherFormularioCamera();
-  document.getElementById('cameraStatus').textContent = 'Salvo nesta TV. Conectando…';
-  fecharModulo(); // volta pra tela inicial: vídeo aparece no mini player
-  conectarCamera();
+  // Login preenchido: agora ele escolhe a qualidade/resolução.
+  mostrarPassoModalCamera(true);
+  var recomendado = document.querySelector(
+    '#modalCameraPassoStream .opcaoStream[data-stream="1"]');
+  if (recomendado) recomendado.focus();
+});
+document.querySelectorAll('#modalCameraPassoStream .opcaoStream').forEach(function(el){
+  ligarAtivacao(el, function(){
+    if (!cameraModalIp) return;
+    var stream = streamValido(el.getAttribute('data-stream'));
+    var cfg = {
+      ip: cameraModalIp,
+      porta: cameraModalPorta || 554,
+      usuario: document.getElementById('modalCamUsuario').value.trim(),
+      senha: document.getElementById('modalCamSenha').value,
+      stream: stream
+    };
+    fecharModalCamera();
+    cameraConfig = cfg;
+    localStorage.setItem('cameraConfig', JSON.stringify(cameraConfig));
+    preencherFormularioCamera();
+    document.getElementById('cameraStatus').textContent = 'Salvo nesta TV. Conectando…';
+    fecharModulo(); // volta pra tela inicial: vídeo aparece no mini player
+    conectarCamera(cfg, {contexto: 'teste', stream: stream, streamEscolhido: stream});
+  });
+});
+ligarAtivacao(document.getElementById('btnModalCameraVoltarLogin'), function(){
+  mostrarPassoModalCamera(false);
+  document.getElementById('modalCamUsuario').focus();
 });
 ligarAtivacao(document.getElementById('btnModalCameraCancelar'), function(){
   fecharModalCamera();
@@ -870,6 +1023,11 @@ setTimeout(function(){ posicionarCamera(); conectarCamera(); }, 400);
 var modal = document.getElementById('modal');
 window.__voltar = function(){
   if (document.getElementById('modalCamera').style.display === 'flex') {
+    if (document.getElementById('modalCameraPassoStream').style.display !== 'none') {
+      mostrarPassoModalCamera(false);
+      document.getElementById('modalCamUsuario').focus();
+      return;
+    }
     fecharModalCamera();
     var achada = document.querySelector('#cameraAchadas .achada');
     if (achada) achada.focus();
@@ -885,6 +1043,10 @@ window.__voltar = function(){
     if (window.LunaTV && LunaTV.cameraTelaCheia) LunaTV.cameraTelaCheia(false);
     posicionarCamera();
     document.getElementById('cameraMini').focus();
+    // Voltou pro mini: volta pro vídeo leve, se estava num maior.
+    if (cameraConfig && cameraStreamAtual !== streamMini(cameraConfig)) {
+      conectarCamera(null, {contexto: 'mini'});
+    }
     return;
   }
   if (moduloAberto) { fecharModulo(); return; }
@@ -906,7 +1068,9 @@ document.addEventListener('keydown', function(ev){
   var dirs = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
   if (!dirs[ev.key]) return;
   var escopo = document;
-  if (modal.style.display === 'flex') escopo = modal;
+  var modalCam = document.getElementById('modalCamera');
+  if (modalCam.style.display === 'flex') escopo = modalCam;
+  else if (modal.style.display === 'flex') escopo = modal;
   else if (moduloAberto) escopo = document.getElementById('overlay-' + moduloAberto);
   var candidatos = Array.prototype.slice.call(
     escopo.querySelectorAll('.focavel')).filter(function(el){

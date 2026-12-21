@@ -54,8 +54,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Painel Luna TV v3.2 — launcher com módulos.
- * Câmera: só o padrão RTSP XMEye/XM (user=..._password=..._channel=0_stream=0).
+ * Painel Luna TV v3.3 — launcher com módulos.
+ * Câmera: só o padrão RTSP XMEye/XM (user=..._password=..._channel=0_stream=0|1|2),
+ * com escolha de qualidade e troca automática pro stream leve se o decodificador
+ * da TV não aguentar (a lógica de troca fica na página; aqui vai o código do erro).
  * A câmera local (RTSP) roda num PlayerView nativo (ExoPlayer/Media3) sobre o
  * WebView, porque WebView não toca RTSP. Nenhuma credencial fica no APK: a
  * configuração da câmera é digitada na TV e guardada só nela (localStorage).
@@ -66,6 +68,7 @@ public class MainActivity extends Activity {
     private PlayerView cameraView;
     private ExoPlayer cameraPlayer;
     private String cameraUrl = null;
+    private int cameraTentativaId = 0;
     private boolean cameraTelaCheia = false;
     private boolean cameraMiniVisivel = true;
     private int[] cameraArea = null; // x, y, w, h em pixels da tela
@@ -79,7 +82,7 @@ public class MainActivity extends Activity {
                 PackageManager pm = getPackageManager();
                 Intent main = new Intent(Intent.ACTION_MAIN, null);
                 main.addCategory(Intent.CATEGORY_LAUNCHER);
-                List<ResolveInfo> apps = pm.queryIntentActivities(main, 0);
+                List<ResolveInfo> apps = pm.queryIntentActivities(main, 0, tentativaId);
                 Intent lean = new Intent(Intent.ACTION_MAIN, null);
                 lean.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
                 apps.addAll(pm.queryIntentActivities(lean, 0));
@@ -149,8 +152,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void cameraTocar(String url) {
-            runOnUiThread(() -> tocarCamera(url));
+        public void cameraTocar(String url, int tentativaId) {
+            runOnUiThread(() -> tocarCamera(url, tentativaId));
         }
 
         @JavascriptInterface
@@ -196,10 +199,11 @@ public class MainActivity extends Activity {
     }
 
     // ---------------- Câmera: player ----------------
-    private void tocarCamera(String url) {
+    private void tocarCamera(String url, int tentativaId) {
         if (url == null || url.trim().isEmpty()) return;
         final String alvo = url.trim();
         cameraUrl = alvo;
+        cameraTentativaId = tentativaId;
         // Pré-checagem: o IP responde na porta RTSP? Isso separa na tela
         // "IP não responde / porta fechada" de "usuário/senha recusados".
         new Thread(() -> {
@@ -213,7 +217,7 @@ public class MainActivity extends Activity {
             }
             if (host == null || host.isEmpty()) {
                 enviarErroCamera("IP da câmera inválido ou vazio.",
-                        "Confira o IP digitado (ex.: 192.168.0.10).");
+                        "Confira o IP digitado (ex.: 192.168.0.10).", 0, tentativaId);
                 return;
             }
             try (Socket socket = new Socket()) {
@@ -222,23 +226,25 @@ public class MainActivity extends Activity {
                 enviarErroCamera("Porta " + porta + " fechada no IP " + host +
                                 " — a câmera recusou a conexão.",
                         "IP errado, RTSP desligado na câmera ou outro aparelho nesse IP. " +
-                                mascararSenha(String.valueOf(e.getMessage())));
+                                mascararSenha(String.valueOf(e.getMessage())), 0, tentativaId);
                 return;
             } catch (SocketTimeoutException e) {
                 enviarErroCamera("O IP " + host + " não respondeu (tempo esgotado).",
-                        "Câmera desligada, fora da rede ou em Wi-Fi/cabo diferente da TV.");
+                        "Câmera desligada, fora da rede ou em Wi-Fi/cabo diferente da TV.", 0, tentativaId);
                 return;
             } catch (UnknownHostException e) {
                 enviarErroCamera("Não achei o IP " + host + " na rede.",
-                        "Confira se o IP está certo e se a câmera está na mesma rede da TV.");
+                        "Confira se o IP está certo e se a câmera está na mesma rede da TV.", 0, tentativaId);
                 return;
             } catch (Exception e) {
                 enviarErroCamera("Não consegui alcançar a câmera em " + host + ":" + porta + ".",
-                        mascararSenha(e.getClass().getSimpleName() + ": " + e.getMessage()));
+                        mascararSenha(e.getClass().getSimpleName() + ": " + e.getMessage()), 0, tentativaId);
                 return;
             }
             runOnUiThread(() -> {
-                if (alvo.equals(cameraUrl)) iniciarPlayerCamera(alvo);
+                if (alvo.equals(cameraUrl) && tentativaId == cameraTentativaId) {
+                    iniciarPlayerCamera(alvo);
+                }
             });
         }).start();
         aplicarCameraLayout();
@@ -262,14 +268,15 @@ public class MainActivity extends Activity {
                                 ": " + causa.getMessage();
                     }
                     enviarErroCamera(motivoErroPlayer(error, detalhe),
-                            mascararSenha(detalhe));
+                            mascararSenha(detalhe), error.errorCode, cameraTentativaId);
                 }
 
                 @Override
                 public void onPlaybackStateChanged(int state) {
                     if (state == Player.STATE_READY) {
                         webView.evaluateJavascript(
-                                "window.__cameraTocando && window.__cameraTocando()", null);
+                                "window.__cameraTocando && window.__cameraTocando(" +
+                                        cameraTentativaId + ")", null);
                     }
                 }
             });
@@ -288,6 +295,13 @@ public class MainActivity extends Activity {
     /** Traduz o erro do player pra um motivo claro na tela. */
     private String motivoErroPlayer(PlaybackException error, String detalhe) {
         String texto = (detalhe == null ? "" : detalhe).toLowerCase();
+        if (error.errorCode == 4001 || error.errorCode == 4002 ||
+                error.errorCode == 4003 || error.errorCode == 4004 ||
+                texto.contains("decoder") || texto.contains("exceeds_capabilities") ||
+                texto.contains("format_supported=no")) {
+            return "A TV não aguentou a resolução/codec desse vídeo da câmera " +
+                    "(limitação do decodificador, código " + error.errorCode + ").";
+        }
         if (texto.contains("401") || texto.contains("unauthorized") ||
                 texto.contains("authentication")) {
             return "Usuário ou senha recusados pela câmera. Confira o login e a senha.";
@@ -307,11 +321,12 @@ public class MainActivity extends Activity {
         return "Erro do player ao abrir o vídeo (código " + error.errorCode + ").";
     }
 
-    private void enviarErroCamera(String motivo, String detalhe) {
+    private void enviarErroCamera(String motivo, String detalhe, int codigo, int tentativa) {
         runOnUiThread(() -> webView.evaluateJavascript(
                 "window.__cameraErro && window.__cameraErro(" +
                         JSONObject.quote(motivo) + ", " +
-                        JSONObject.quote(detalhe == null ? "" : detalhe) + ")",
+                        JSONObject.quote(detalhe == null ? "" : detalhe) + ", " +
+                        codigo + ", " + tentativa + ")",
                 null));
     }
 
@@ -323,6 +338,7 @@ public class MainActivity extends Activity {
 
     private void pararCamera() {
         cameraUrl = null;
+        cameraTentativaId = 0;
         if (cameraPlayer != null) {
             cameraPlayer.stop();
             cameraPlayer.clearMediaItems();
