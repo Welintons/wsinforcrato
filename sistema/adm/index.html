@@ -338,6 +338,7 @@ async function entrarPainel(){
   $("svcData").value=hojeISO(); $("finData").value=hojeISO();
   await carregarClientes();
   carregarDashboard();
+  assinarRealtimeAdm();
 }
 $("formLogin").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -756,6 +757,53 @@ async function carregarMensagens(){
   }catch(e){
     box.innerHTML=erroBox("Não consegui ler as mensagens.",e);
   }
+}
+
+
+/* ---------- Realtime (websocket, sem polling) ---------- */
+function assinarRealtime(topico,bindings,token,aoMudar){
+  let ws=null,ref=0,backoff=2000,fechado=false,hb=null;
+  function conectar(){
+    if(fechado)return;
+    try{ws=new WebSocket(SUPABASE_URL.replace("https://","wss://")+"/realtime/v1/websocket?apikey="+SUPABASE_ANON+"&vsn=1.0.0");}
+    catch(e){agendar();return;}
+    ws.onopen=()=>{
+      backoff=2000;
+      ws.send(JSON.stringify({topic:"realtime:"+topico,event:"phx_join",
+        payload:{config:{broadcast:{ack:false,self:false},presence:{key:""},postgres_changes:bindings},
+                 access_token:token||SUPABASE_ANON},
+        ref:String(++ref),join_ref:"1"}));
+      hb=setInterval(()=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(
+        {topic:"phoenix",event:"heartbeat",payload:{},ref:"hb"+(++ref)}));},25000);
+    };
+    ws.onmessage=ev=>{
+      try{const m=JSON.parse(ev.data);
+        if(m.event==="postgres_changes"&&m.payload&&m.payload.data)aoMudar(m.payload.data);
+      }catch(e){}
+    };
+    ws.onclose=()=>{clearInterval(hb);agendar();};
+    ws.onerror=()=>{try{ws.close();}catch(e){}};
+  }
+  function agendar(){
+    if(fechado)return;
+    setTimeout(conectar,backoff+Math.random()*1000);
+    backoff=Math.min(backoff*2,60000);
+  }
+  conectar();
+  return ()=>{fechado=true;clearInterval(hb);if(ws)try{ws.close();}catch(e){}};
+}
+
+let rtAdmIniciado=false;
+function assinarRealtimeAdm(){
+  if(rtAdmIniciado||!sessao||!sessao.access_token)return;
+  rtAdmIniciado=true;
+  const bindings=["mensagens_cliente","reservas_loja","agendamentos","loja_aparelhos"]
+    .map(t=>({event:"*",schema:"public",table:t}));
+  assinarRealtime("adm-ws",bindings,sessao.access_token,d=>{
+    if(d.table==="mensagens_cliente")carregarMensagens();
+    else if(d.table==="reservas_loja"||d.table==="loja_aparelhos")carregarLoja();
+    else if(d.table==="agendamentos")carregarAgendamentos();
+  });
 }
 
 /* ---------- início ---------- */
