@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WS Play — IPTV</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;background:radial-gradient(130% 110% at 15% 0%,#173f74,#050f26 62%);color:#fff;overflow-x:hidden}
+.topo{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:2vw;padding:2.2vh 3vw;background:linear-gradient(180deg,rgba(5,15,38,.96),rgba(5,15,38,.75));backdrop-filter:blur(6px)}
+.logo{font-size:4.2vh;font-weight:900;letter-spacing:.5px}.logo span{color:#27b6f2}
+.menu{display:flex;gap:.7vw;flex-wrap:wrap}
+.menuItem{padding:1.2vh 1.5vw;border-radius:999px;font-size:2.5vh;font-weight:bold;color:#cfe9ff;cursor:pointer;border:3px solid transparent;outline:none}
+.menuItem.ativo{background:#009ddc;color:#fff}
+.focavel{outline:none}
+.focavel:focus{border-color:#ffd166!important;box-shadow:0 0 0 3px rgba(255,209,102,.55),0 14px 30px rgba(0,0,0,.45);transform:scale(1.045)}
+.conteudo{padding:1vh 3vw 6vh}
+.hero{position:relative;border-radius:30px;overflow:hidden;min-height:44vh;display:flex;align-items:flex-end;background:#0a2450 center/cover no-repeat;box-shadow:0 24px 50px rgba(0,0,0,.5);margin-bottom:3.5vh}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,12,30,.92) 8%,rgba(4,12,30,.45) 55%,rgba(4,12,30,.05))}
+.heroInfo{position:relative;z-index:2;padding:4vh 3vw;max-width:62%}
+.selo{display:inline-block;background:#ffd166;color:#5b3b00;font-weight:900;border-radius:999px;padding:.6vh 1.1vw;font-size:2vh;margin-bottom:1.6vh}
+.heroTitulo{font-size:6.4vh;font-weight:900;line-height:1.05;text-shadow:0 4px 18px rgba(0,0,0,.6)}
+.heroMeta{color:#bfe3ff;font-size:2.5vh;margin:1.4vh 0}
+.heroDesc{font-size:2.5vh;line-height:1.45;color:#eaf6ff;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.botoes{display:flex;gap:1vw;margin-top:2.4vh;flex-wrap:wrap}
+.botao{padding:1.6vh 2vw;border-radius:999px;background:linear-gradient(180deg,#27b6f2,#009ddc);font-size:2.7vh;font-weight:900;cursor:pointer;border:3px solid transparent}
+.botao.alt{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.35)}
+.botao.perigo{background:linear-gradient(180deg,#ff7b7b,#e5484d)}
+h2.secao{font-size:3.6vh;margin:3.2vh 0 1.6vh}
+.fileira{display:flex;gap:1.1vw;overflow-x:auto;padding:1vh .4vw 2vh;scrollbar-width:none}
+.fileira::-webkit-scrollbar{display:none}
+.cartao{flex:0 0 12.5vw;cursor:pointer;border:3px solid transparent;border-radius:20px;background:rgba(255,255,255,.07);overflow:hidden}
+.cartao img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#0a2450}
+.cartao .nome{padding:1vh .7vw;font-size:2.1vh;font-weight:bold;line-height:1.25;min-height:5.4vh}
+.cartao .sub{padding:0 .7vw 1.1vh;color:#9fd0f5;font-size:1.9vh}
+.top10 .cartao{flex-basis:15vw;position:relative}
+.numero{position:absolute;left:-.4vw;bottom:4.6vh;font-size:11vh;font-weight:900;color:transparent;-webkit-text-stroke:3px #ffd166;text-shadow:0 6px 20px rgba(0,0,0,.55);z-index:2;line-height:1}
+.top10 .cartao img{margin-left:3.4vw;width:calc(100% - 3.4vw)}
+.chips{display:flex;gap:.7vw;overflow-x:auto;padding:1vh .3vw 2vh;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;padding:1.1vh 1.4vw;border-radius:999px;background:rgba(255,255,255,.12);border:3px solid transparent;font-size:2.3vh;font-weight:bold;cursor:pointer;color:#eaf6ff}
+.chip.ativa{background:#009ddc;color:#fff}
+.grade{display:grid;grid-template-columns:repeat(7,1fr);gap:1.1vw;padding:.6vh .3vw 2vh}
+.grade .cartao{flex:none}
+.status{color:#bfe3ff;font-size:2.4vh;padding:1vh 0}
+.busca{width:100%;padding:1.8vh 1.6vw;border-radius:20px;border:3px solid rgba(255,255,255,.35);background:rgba(5,15,38,.7);color:#fff;font-size:3vh;margin:1vh 0 2vh}
+.busca:focus{border-color:#ffd166}
+/* Ao vivo: três colunas */
+.live{display:grid;grid-template-columns:24% 34% 42%;gap:1.2vw;align-items:start}
+.coluna{background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:1.6vh 1vw;max-height:72vh;overflow-y:auto;scrollbar-width:none}
+.coluna::-webkit-scrollbar{display:none}
+.coluna h3{font-size:2.6vh;color:#ffe1a8;margin-bottom:1.2vh}
+.itemLista{padding:1.3vh 1vw;border-radius:16px;font-size:2.4vh;font-weight:bold;cursor:pointer;border:3px solid transparent;color:#eaf6ff;display:flex;align-items:center;gap:.8vw}
+.itemLista.ativo{background:#009ddc;color:#fff}
+.itemLista img{width:3.4vw;height:3.4vw;object-fit:contain;background:rgba(255,255,255,.9);border-radius:10px}
+.epg{font-size:2.3vh;line-height:1.5;color:#eaf6ff}
+.epg b{color:#ffd166}
+.videoArea{width:100%;aspect-ratio:16/9;background:#000;border-radius:18px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+/* Detalhe / player */
+.detalheHero{position:relative;border-radius:30px;overflow:hidden;min-height:52vh;display:flex;align-items:flex-end;background:#0a2450 center/cover no-repeat}
+.detalheHero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(4,12,30,.95),rgba(4,12,30,.25) 60%)}
+.temporadas{display:flex;gap:.7vw;flex-wrap:wrap;margin:2vh 0}
+.episodio{display:flex;justify-content:space-between;gap:2vw;padding:1.6vh 1.4vw;border-radius:18px;background:rgba(255,255,255,.08);border:3px solid transparent;font-size:2.5vh;font-weight:bold;cursor:pointer;margin-bottom:1.1vh}
+.playerTitulo{font-size:4vh;font-weight:900;margin:2vh 0 .6vh}
+.playerDica{color:#bfe3ff;font-size:2.3vh}
+/* Login / erro */
+.centro{max-width:640px;margin:8vh auto;background:rgba(255,255,255,.09);border:2px solid rgba(255,255,255,.22);border-radius:30px;padding:5vh 3vw;text-align:center}
+.centro h1{font-size:5vh;margin-bottom:1.5vh}.centro p{color:#bfe3ff;font-size:2.6vh;line-height:1.5;margin-bottom:3vh}
+.campo{text-align:left;margin-bottom:2.2vh}.campo label{display:block;font-size:2.4vh;font-weight:bold;margin-bottom:.8vh;color:#ffe1a8}
+.campo input{width:100%;padding:1.8vh 1.4vw;border-radius:18px;border:3px solid rgba(255,255,255,.35);background:rgba(5,15,38,.7);color:#fff;font-size:3vh}
+.campo input:focus{border-color:#ffd166}
+.oculto{display:none!important}
+</style></head><body>
+<div class="topo">
+  <div class="logo">WS <span>Play</span></div>
+  <div class="menu" id="menu">
+    <div class="menuItem focavel" tabindex="0" data-pagina="inicio">Início</div>
+    <div class="menuItem focavel" tabindex="0" data-pagina="filmes">Filmes</div>
+    <div class="menuItem focavel" tabindex="0" data-pagina="series">Séries</div>
+    <div class="menuItem focavel" tabindex="0" data-pagina="live">Ao vivo</div>
+    <div class="menuItem focavel" tabindex="0" data-pagina="lista">Minha lista</div>
+    <div class="menuItem focavel" tabindex="0" data-pagina="buscar">Buscar</div>
+  </div>
+</div>
+<div class="conteudo" id="conteudo"></div>
+
+<script>
+// WS Play: experiência estilo Cloud WEB refeita por cima da lista Xtream
+// do Wellington. Mini app do GitHub: atualiza sem compilar APK; o vídeo
+// toca no player nativo do launcher pela ponte LunaTV (mini player,
+// recarregar, parar de verdade, tela cheia). Login fica salvo só na TV
+// (mesma chave do módulo IPTV do launcher: iptvLogin).
+var SERVIDOR = 'http://astralmais.com';
+var ADULTO = /adult|\+18|xxx|porn/i;
+var login = null;
+try { login = JSON.parse(localStorage.getItem('iptvLogin') || 'null'); } catch(e) {}
+var dados = { live:null, filmes:null, series:null }; // {cats, itens}
+var pagina = 'inicio', catAtual = 'all', limiteGrade = 140, heroTimer = null;
+var pilha = []; // voltar interno: detalhe/player
+var tocando = null; // {url, titulo}
+var cheia = false;
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function ponte(){ try { return (window.parent && parent.LunaTV) || window.LunaTV || null; } catch(e){ return null; } }
+function api(action, extra){
+  var u = SERVIDOR + '/player_api.php?username=' + encodeURIComponent(login.usuario) +
+          '&password=' + encodeURIComponent(login.senha) + '&action=' + action + (extra || '');
+  return fetch(u).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+}
+function listaSalva(chave){ try { return JSON.parse(localStorage.getItem(chave) || '[]'); } catch(e){ return []; } }
+function minhaLista(){ return listaSalva('wsPlayLista'); }
+function naLista(item){ return minhaLista().some(function(i){ return i.tipo === item.tipo && String(i.id) === String(item.id); }); }
+function alternarLista(item){
+  var l = minhaLista(), i = l.findIndex(function(x){ return x.tipo === item.tipo && String(x.id) === String(item.id); });
+  if (i >= 0) l.splice(i, 1); else l.unshift(item);
+  localStorage.setItem('wsPlayLista', JSON.stringify(l.slice(0, 200)));
+  return i < 0;
+}
+function continuar(){ return listaSalva('wsPlayContinuar'); }
+function registrarContinuar(item){
+  var l = continuar().filter(function(x){ return !(x.tipo === item.tipo && String(x.id) === String(item.id)); });
+  l.unshift(item);
+  localStorage.setItem('wsPlayContinuar', JSON.stringify(l.slice(0, 30)));
+}
+
+// ---- Ativação pelo controle (OK dispara keydown E click: conta uma vez) ----
+function ligar(el, fn, aoSegurar){
+  var ultimo = 0, timer = null, segurou = false, ultimoKey = 0;
+  function ativar(){ var agora = Date.now(); if (agora - ultimo < 600) return; ultimo = agora; fn(el); }
+  el.addEventListener('keydown', function(ev){
+    if (ev.key !== 'Enter' || ev.repeat) return;
+    ultimoKey = Date.now();
+    if (aoSegurar) { segurou = false; timer = setTimeout(function(){ segurou = true; aoSegurar(el); }, 700); }
+    else { ev.preventDefault(); ativar(); }
+  });
+  el.addEventListener('keyup', function(ev){
+    if (ev.key !== 'Enter' || !aoSegurar) return;
+    clearTimeout(timer); if (!segurou) ativar();
+  });
+  el.addEventListener('click', function(){
+    if (Date.now() - ultimoKey < 700) return;
+    if (!segurou) ativar();
+  });
+}
+function ligarTodos(raiz, seletor, fn, aoSegurar){
+  raiz.querySelectorAll(seletor).forEach(function(el){ ligar(el, fn, aoSegurar); });
+}
+// ---- Navegação D-pad geométrica (mesma do launcher) ----
+document.addEventListener('keydown', function(ev){
+  if (ev.key === 'Escape') { voltar(); return; }
+  var dirs = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
+  if (!dirs[ev.key]) return;
+  if (document.activeElement && document.activeElement.tagName === 'INPUT' &&
+      (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight')) return;
+  var candidatos = Array.prototype.slice.call(document.querySelectorAll('.focavel, input'))
+    .filter(function(el){ return el.getClientRects().length > 0; });
+  if (!candidatos.length) return;
+  ev.preventDefault();
+  var atual = document.activeElement;
+  if (!atual || candidatos.indexOf(atual) < 0) { candidatos[0].focus(); return; }
+  var a = atual.getBoundingClientRect(), d = dirs[ev.key];
+  var ax = a.left + a.width/2, ay = a.top + a.height/2, melhor = null, melhorNota = Infinity;
+  candidatos.forEach(function(el){
+    if (el === atual) return;
+    var r = el.getBoundingClientRect();
+    var dx = (r.left + r.width/2) - ax, dy = (r.top + r.height/2) - ay;
+    var principal = dx*d[0] + dy*d[1];
+    if (principal <= 4) return;
+    var nota = principal + Math.abs(dx*d[1] - dy*d[0]) * 2.2;
+    if (nota < melhorNota) { melhorNota = nota; melhor = el; }
+  });
+  if (melhor) { melhor.focus(); melhor.scrollIntoView({block:'nearest', inline:'nearest'}); }
+});
+function focarPrimeiro(){
+  setTimeout(function(){
+    var el = document.querySelector('#conteudo .focavel, #conteudo input') ||
+             document.querySelector('.menuItem.ativo');
+    if (el) el.focus();
+  }, 300);
+}
+
+// ---- Dados Xtream (categoria adulta sempre oculta) ----
+function carregar(tipo){
+  if (dados[tipo]) return Promise.resolve(dados[tipo]);
+  var catAction = { live:'get_live_categories', filmes:'get_vod_categories', series:'get_series_categories' }[tipo];
+  var listAction = { live:'get_live_streams', filmes:'get_vod_streams', series:'get_series' }[tipo];
+  return Promise.all([api(catAction), api(listAction)]).then(function(res){
+    var cats = (res[0] || []).filter(function(c){ return !ADULTO.test(c.category_name || ''); });
+    var ok = {}; cats.forEach(function(c){ ok[String(c.category_id)] = true; });
+    var itens = (res[1] || []).filter(function(i){
+      return !ADULTO.test(i.name || '') && ok[String(i.category_id)];
+    }).map(function(i){
+      return { tipo: tipo, id: i.stream_id || i.series_id, nome: i.name || '',
+               cat: String(i.category_id), capa: i.stream_icon || i.cover || '',
+               fundo: (i.backdrop_path && i.backdrop_path[0]) || '',
+               ext: i.container_extension || 'mp4',
+               nota: i.rating || '', ano: (i.releaseDate || i.releasedate || '').slice(0, 4) };
+    });
+    dados[tipo] = { cats: cats, itens: itens };
+    return dados[tipo];
+  });
+}
+function urlItem(item, episodioId, ext){
+  var cred = encodeURIComponent(login.usuario) + '/' + encodeURIComponent(login.senha) + '/';
+  if (item.tipo === 'live') return SERVIDOR + '/live/' + cred + item.id + '.m3u8';
+  if (item.tipo === 'series') return SERVIDOR + '/series/' + cred + (episodioId || item.id) + '.' + (ext || item.ext);
+  return SERVIDOR + '/movie/' + cred + item.id + '.' + item.ext;
+}
+
+// ---- Player nativo pela ponte ----
+function posicionarVideo(){
+  var p = ponte(), area = document.getElementById('videoArea');
+  if (!p || !p.iptvArea || !area) return;
+  var r = area.getBoundingClientRect(), ox = 0, oy = 0, vw = window.innerWidth, vh = window.innerHeight;
+  try {
+    var fr = parent.document.getElementById('miniViewerFrame');
+    if (fr) { var f = fr.getBoundingClientRect(); ox = f.left; oy = f.top;
+              vw = parent.innerWidth; vh = parent.innerHeight; }
+  } catch(e) {}
+  p.iptvArea(r.left + ox, r.top + oy, r.width, r.height, vw, vh);
+}
+function tocar(url, titulo, item){
+  tocando = { url: url, titulo: titulo };
+  if (item) registrarContinuar(item);
+  pilha.push({ tipo:'player', url:url, titulo:titulo, item:item });
+  desenharPlayer();
+  var p = ponte();
+  if (p && p.iptvTocar) { posicionarVideo(); p.iptvTocar(url); }
+}
+function pararVideo(){
+  tocando = null; cheia = false;
+  var p = ponte();
+  if (p && p.iptvParar) p.iptvParar(); // para de verdade, nada rodando escondido
+}
+window.addEventListener('pagehide', pararVideo);
+window.addEventListener('beforeunload', pararVideo);
+function desenharPlayer(){
+  pararIntervaloHero();
+  document.getElementById('conteudo').innerHTML =
+    '<div class="videoArea" id="videoArea"></div>' +
+    '<div class="playerTitulo">▶ ' + esc(tocando.titulo) + '</div>' +
+    '<div class="playerDica">Voltar sai do player e para o vídeo</div>' +
+    '<div class="botoes">' +
+      '<div class="botao focavel" tabindex="0" id="btnRecarregar">🔄 Recarregar</div>' +
+      '<div class="botao perigo focavel" tabindex="0" id="btnParar">⏹ Parar</div>' +
+      '<div class="botao alt focavel" tabindex="0" id="btnCheia">⛶ Tela cheia</div>' +
+      '<div class="botao alt focavel" tabindex="0" id="btnVoltarPlayer">← Voltar</div>' +
+    '</div>';
+  ligar(document.getElementById('btnRecarregar'), function(){
+    var p = ponte(); if (p && p.iptvTocar) { posicionarVideo(); p.iptvTocar(tocando.url); }
+  });
+  ligar(document.getElementById('btnParar'), function(){ pararVideo(); voltar(); });
+  ligar(document.getElementById('btnCheia'), function(){
+    cheia = !cheia;
+    var p = ponte(); if (p && p.iptvTelaCheia) p.iptvTelaCheia(cheia);
+    if (!cheia) setTimeout(posicionarVideo, 250);
+  });
+  ligar(document.getElementById('btnVoltarPlayer'), voltar);
+  setTimeout(posicionarVideo, 350);
+  focarPrimeiro();
+}
+
+// ---- Telas ----
+function cartao(item, numero){
+  return '<div class="cartao focavel" tabindex="0" data-tipo="' + item.tipo + '" data-id="' + item.id + '">' +
+    (numero ? '<div class="numero">' + numero + '</div>' : '') +
+    '<img loading="lazy" src="' + esc(item.capa) + '" onerror="this.style.visibility=\'hidden\'">' +
+    '<div class="nome">' + esc(item.nome) + '</div>' +
+    '<div class="sub">' + esc([item.ano, item.nota ? '⭐ ' + item.nota : ''].filter(Boolean).join(' • ')) + '</div></div>';
+}
+function ligarCartoes(raiz){
+  ligarTodos(raiz, '.cartao', function(el){
+    var item = acharItem(el.getAttribute('data-tipo'), el.getAttribute('data-id'));
+    if (item) abrirItem(item);
+  }, function(el){ // segurar OK: minha lista
+    var item = acharItem(el.getAttribute('data-tipo'), el.getAttribute('data-id'));
+    if (item) alternarLista(item);
+  });
+}
+function acharItem(tipo, id){
+  var fontes = [dados[tipo] ? dados[tipo].itens : [], minhaLista(), continuar()];
+  for (var f = 0; f < fontes.length; f++) {
+    var achado = fontes[f].filter(function(i){ return i.tipo === tipo && String(i.id) === String(id); })[0];
+    if (achado) return achado;
+  }
+  return null;
+}
+function pararIntervaloHero(){ if (heroTimer) { clearInterval(heroTimer); heroTimer = null; } }
+
+function telaInicio(){
+  var c = document.getElementById('conteudo');
+  c.innerHTML = '<div class="status">Carregando destaques… 🍿</div>';
+  Promise.all([carregar('filmes'), carregar('series'), carregar('live')]).then(function(){
+    if (pagina !== 'inicio' || pilha.length) return;
+    var filmes = dados.filmes.itens, series = dados.series.itens, canais = dados.live.itens;
+    var destaques = filmes.concat(series).filter(function(i){ return i.fundo || i.capa; }).slice(0, 8);
+    var cont = continuar(), top = filmes.slice(0, 10);
+    var html = '<div class="hero" id="hero"></div>';
+    if (cont.length) html += '<h2 class="secao">▶ Continuar assistindo</h2><div class="fileira">' +
+      cont.map(function(i){ return cartao(i); }).join('') + '</div>';
+    html += '<h2 class="secao">🔥 Em alta agora</h2><div class="fileira top10">' +
+      top.map(function(i, n){ return cartao(i, n + 1); }).join('') + '</div>';
+    html += '<h2 class="secao">🎬 Filmes</h2><div class="fileira">' +
+      filmes.slice(0, 20).map(function(i){ return cartao(i); }).join('') + '</div>';
+    html += '<h2 class="secao">📺 Séries</h2><div class="fileira">' +
+      series.slice(0, 20).map(function(i){ return cartao(i); }).join('') + '</div>';
+    html += '<h2 class="secao">📡 Ao vivo</h2><div class="fileira">' +
+      canais.slice(0, 20).map(function(i){ return cartao(i); }).join('') + '</div>';
+    c.innerHTML = html;
+    ligarCartoes(c);
+    var idx = 0;
+    function mostrarHero(){
+      var item = destaques[idx % destaques.length]; if (!item) return;
+      var hero = document.getElementById('hero'); if (!hero) { pararIntervaloHero(); return; }
+      hero.style.backgroundImage = 'url("' + (item.fundo || item.capa) + '")';
+      hero.innerHTML = '<div class="heroInfo"><span class="selo">⭐ Destaques</span>' +
+        '<div class="heroTitulo">' + esc(item.nome) + '</div>' +
+        '<div class="heroMeta">' + esc([item.tipo === 'series' ? 'Série' : 'Filme', item.ano,
+          item.nota ? '⭐ ' + item.nota : ''].filter(Boolean).join(' • ')) + '</div>' +
+        '<div class="botoes"><div class="botao focavel" tabindex="0" id="heroAssistir">▶ Assistir</div>' +
+        '<div class="botao alt focavel" tabindex="0" id="heroLista">' +
+          (naLista(item) ? '✓ Na minha lista' : '+ Minha lista') + '</div></div></div>';
+      ligar(document.getElementById('heroAssistir'), function(){ abrirItem(item); });
+      ligar(document.getElementById('heroLista'), function(){ alternarLista(item); mostrarHero(); });
+    }
+    mostrarHero();
+    pararIntervaloHero();
+    heroTimer = setInterval(function(){ idx++; mostrarHero(); }, 9000);
+    focarPrimeiro();
+  }).catch(telaErro);
+}
+
+function telaGrade(tipo, titulo){
+  var c = document.getElementById('conteudo');
+  c.innerHTML = '<div class="status">Carregando ' + titulo.toLowerCase() + '…</div>';
+  carregar(tipo).then(function(d){
+    if (pagina !== tipo || pilha.length) return;
+    var chips = '<div class="chips"><div class="chip focavel' + (catAtual === 'all' ? ' ativa' : '') +
+      '" tabindex="0" data-cat="all">Todos</div>' + d.cats.map(function(cat){
+        return '<div class="chip focavel' + (catAtual === String(cat.category_id) ? ' ativa' : '') +
+          '" tabindex="0" data-cat="' + cat.category_id + '">' + esc(cat.category_name) + '</div>';
+      }).join('') + '</div>';
+    var visiveis = d.itens.filter(function(i){ return catAtual === 'all' || i.cat === catAtual; });
+    c.innerHTML = '<h2 class="secao">' + titulo + '</h2>' + chips +
+      '<div class="status">' + visiveis.length + ' itens • categoria adulta oculta • segurar OK = minha lista</div>' +
+      '<div class="grade">' + visiveis.slice(0, limiteGrade).map(function(i){ return cartao(i); }).join('') + '</div>' +
+      (visiveis.length > limiteGrade
+        ? '<div class="botoes"><div class="botao focavel" tabindex="0" id="btnMais">Mostrar mais</div></div>' : '');
+    ligarTodos(c, '.chip', function(el){
+      catAtual = el.getAttribute('data-cat'); limiteGrade = 140; telaGrade(tipo, titulo);
+    });
+    ligarCartoes(c);
+    var mais = document.getElementById('btnMais');
+    if (mais) ligar(mais, function(){ limiteGrade += 140; telaGrade(tipo, titulo); });
+    focarPrimeiro();
+  }).catch(telaErro);
+}
+
+function telaLive(){
+  var c = document.getElementById('conteudo');
+  c.innerHTML = '<div class="status">Carregando canais… 📡</div>';
+  carregar('live').then(function(d){
+    if (pagina !== 'live' || pilha.length) return;
+    c.innerHTML = '<h2 class="secao">📡 Ao vivo</h2><div class="live">' +
+      '<div class="coluna"><h3>Categorias</h3><div id="liveCats"></div></div>' +
+      '<div class="coluna"><h3>Canais</h3><div id="liveCanais"></div></div>' +
+      '<div class="coluna"><h3>Prévia</h3><div class="videoArea" id="videoArea"></div>' +
+      '<div class="playerTitulo" id="liveTitulo" style="font-size:3.2vh">Escolha um canal</div>' +
+      '<div class="epg" id="liveEpg">A programação aparece aqui.</div>' +
+      '<div class="botoes"><div class="botao focavel" tabindex="0" id="btnLiveCheia">⛶ Tela cheia</div>' +
+      '<div class="botao perigo focavel" tabindex="0" id="btnLiveParar">⏹ Parar</div></div></div></div>';
+    var catsEl = document.getElementById('liveCats');
+    catsEl.innerHTML = '<div class="itemLista focavel' + (catAtual === 'all' ? ' ativo' : '') +
+      '" tabindex="0" data-cat="all">Todos</div>' + d.cats.map(function(cat){
+        return '<div class="itemLista focavel' + (catAtual === String(cat.category_id) ? ' ativo' : '') +
+          '" tabindex="0" data-cat="' + cat.category_id + '">' + esc(cat.category_name) + '</div>';
+      }).join('');
+    ligarTodos(catsEl, '.itemLista', function(el){
+      catAtual = el.getAttribute('data-cat'); desenharCanais();
+      catsEl.querySelectorAll('.itemLista').forEach(function(x){
+        x.classList.toggle('ativo', x.getAttribute('data-cat') === catAtual); });
+    });
+    function desenharCanais(){
+      var canais = d.itens.filter(function(i){ return catAtual === 'all' || i.cat === catAtual; }).slice(0, 200);
+      var el = document.getElementById('liveCanais');
+      el.innerHTML = canais.map(function(i){
+        return '<div class="itemLista focavel" tabindex="0" data-id="' + i.id + '">' +
+          (i.capa ? '<img loading="lazy" src="' + esc(i.capa) + '" onerror="this.remove()">' : '') +
+          '<span>' + esc(i.nome) + '</span></div>';
+      }).join('') || '<div class="status">Nenhum canal aqui.</div>';
+      ligarTodos(el, '.itemLista', function(itemEl){
+        var canal = acharItem('live', itemEl.getAttribute('data-id'));
+        if (!canal) return;
+        el.querySelectorAll('.itemLista').forEach(function(x){ x.classList.remove('ativo'); });
+        itemEl.classList.add('ativo');
+        document.getElementById('liveTitulo').textContent = '▶ ' + canal.nome;
+        tocando = { url: urlItem(canal), titulo: canal.nome };
+        registrarContinuar(canal);
+        var p = ponte();
+        if (p && p.iptvTocar) { posicionarVideo(); p.iptvTocar(tocando.url); }
+        carregarEpg(canal);
+      });
+    }
+    desenharCanais();
+    ligar(document.getElementById('btnLiveCheia'), function(){
+      cheia = !cheia;
+      var p = ponte(); if (p && p.iptvTelaCheia) p.iptvTelaCheia(cheia);
+      if (!cheia) setTimeout(posicionarVideo, 250);
+    });
+    ligar(document.getElementById('btnLiveParar'), pararVideo);
+    focarPrimeiro();
+  }).catch(telaErro);
+}
+function decodificarEpg(s){
+  try { return decodeURIComponent(escape(atob(s || ''))); } catch(e){ return s || ''; }
+}
+function carregarEpg(canal){
+  var el = document.getElementById('liveEpg');
+  el.textContent = 'Buscando programação…';
+  api('get_short_epg', '&stream_id=' + canal.id + '&limit=4').then(function(res){
+    var lista = (res && res.epg_listings) || [];
+    if (!lista.length) { el.textContent = 'Sem programação (EPG) pra este canal.'; return; }
+    el.innerHTML = lista.map(function(p){
+      var ini = p.start ? p.start.slice(11, 16) : '', fim = p.end ? p.end.slice(11, 16) : '';
+      return '<div><b>' + esc(ini) + '–' + esc(fim) + '</b> ' + esc(decodificarEpg(p.title)) + '</div>';
+    }).join('');
+  }).catch(function(){ el.textContent = 'Sem programação (EPG) pra este canal.'; });
+}
+
+function telaLista(){
+  pararIntervaloHero();
+  var l = minhaLista(), cont = continuar();
+  var c = document.getElementById('conteudo');
+  c.innerHTML = '<h2 class="secao">❤️ Minha lista</h2>' +
+    (l.length ? '<div class="grade">' + l.map(function(i){ return cartao(i); }).join('') + '</div>'
+              : '<div class="status">Sua lista tá vazia. Segura o OK num filme, série ou canal pra guardar aqui 💙</div>') +
+    (cont.length ? '<h2 class="secao">▶ Continuar assistindo</h2><div class="fileira">' +
+      cont.map(function(i){ return cartao(i); }).join('') + '</div>' : '');
+  ligarCartoes(c);
+  focarPrimeiro();
+}
+function telaBuscar(){
+  pararIntervaloHero();
+  var c = document.getElementById('conteudo');
+  c.innerHTML = '<h2 class="secao">🔎 Buscar</h2>' +
+    '<input class="busca" id="buscaInput" type="text" placeholder="Digite o nome do filme, série ou canal…" autocomplete="off">' +
+    '<div class="status" id="buscaStatus">Busca em filmes, séries e canais.</div><div id="buscaResultado"></div>';
+  var input = document.getElementById('buscaInput');
+  input.addEventListener('input', function(){
+    var termo = input.value.trim().toLowerCase();
+    var res = document.getElementById('buscaResultado');
+    if (termo.length < 2) { res.innerHTML = ''; return; }
+    Promise.all([carregar('filmes'), carregar('series'), carregar('live')]).then(function(){
+      var achados = dados.filmes.itens.concat(dados.series.itens, dados.live.itens)
+        .filter(function(i){ return i.nome.toLowerCase().indexOf(termo) >= 0; }).slice(0, 70);
+      document.getElementById('buscaStatus').textContent = achados.length + ' resultado(s)';
+      res.innerHTML = '<div class="grade">' + achados.map(function(i){ return cartao(i); }).join('') + '</div>';
+      ligarCartoes(res);
+    }).catch(telaErro);
+  });
+  setTimeout(function(){ input.focus(); }, 300);
+}
+
+function abrirItem(item){
+  if (item.tipo === 'live') { tocar(urlItem(item), item.nome, item); return; }
+  pilha.push({ tipo:'detalhe', item:item });
+  desenharDetalhe(item);
+}
+function desenharDetalhe(item){
+  pararIntervaloHero();
+  var c = document.getElementById('conteudo');
+  c.innerHTML = '<div class="status">Carregando detalhes…</div>';
+  var acao = item.tipo === 'series' ? 'get_series_info' : 'get_vod_info';
+  var extra = item.tipo === 'series' ? '&series_id=' + item.id : '&vod_id=' + item.id;
+  api(acao, extra).then(function(info){
+    var d = (info && (info.info || info.movie_data)) || {};
+    var fundo = (d.backdrop_path && d.backdrop_path[0]) || item.fundo || item.capa;
+    var desc = d.plot || d.description || '';
+    var meta = [item.tipo === 'series' ? 'Série' : 'Filme',
+      (d.releasedate || d.releaseDate || item.ano || '').slice(0, 4),
+      d.genre || '', d.duration || '', (d.rating || item.nota) ? '⭐ ' + (d.rating || item.nota) : '']
+      .filter(Boolean).join(' • ');
+    var html = '<div class="detalheHero" style="background-image:url(\'' + esc(fundo) + '\')">' +
+      '<div class="heroInfo"><div class="heroTitulo">' + esc(item.nome) + '</div>' +
+      '<div class="heroMeta">' + esc(meta) + '</div>' +
+      (desc ? '<div class="heroDesc">' + esc(desc) + '</div>' : '') +
+      '<div class="botoes">' +
+      (item.tipo === 'filmes' ? '<div class="botao focavel" tabindex="0" id="btnAssistir">▶ Assistir</div>' : '') +
+      '<div class="botao alt focavel" tabindex="0" id="btnLista">' +
+        (naLista(item) ? '✓ Na minha lista' : '+ Minha lista') + '</div>' +
+      '<div class="botao alt focavel" tabindex="0" id="btnVoltarDetalhe">← Voltar</div>' +
+      '</div></div></div><div id="temporadas"></div>';
+    c.innerHTML = html;
+    var assistir = document.getElementById('btnAssistir');
+    if (assistir) ligar(assistir, function(){ tocar(urlItem(item), item.nome, item); });
+    ligar(document.getElementById('btnLista'), function(){ alternarLista(item); desenharDetalhe(item); });
+    ligar(document.getElementById('btnVoltarDetalhe'), voltar);
+    if (item.tipo === 'series') desenharTemporadas(item, (info && info.episodes) || {});
+    focarPrimeiro();
+  }).catch(telaErro);
+}
+function desenharTemporadas(item, episodiosPorTemporada){
+  var caixa = document.getElementById('temporadas');
+  var temporadas = Object.keys(episodiosPorTemporada).sort(function(a, b){ return a - b; });
+  if (!temporadas.length) { caixa.innerHTML = '<div class="status">Nenhum episódio encontrado.</div>'; return; }
+  caixa.innerHTML = '<h2 class="secao">Episódios</h2><div class="temporadas">' +
+    temporadas.map(function(t, i){
+      return '<div class="chip focavel' + (i === 0 ? ' ativa' : '') + '" tabindex="0" data-temp="' + t +
+        '">Temporada ' + t + '</div>';
+    }).join('') + '</div><div id="listaEpisodios"></div>';
+  function mostrar(t){
+    var eps = episodiosPorTemporada[t] || [];
+    var el = document.getElementById('listaEpisodios');
+    el.innerHTML = eps.map(function(ep, i){
+      var nome = ep.title || ('Episódio ' + (ep.episode_num || i + 1));
+      return '<div class="episodio focavel" tabindex="0" data-ep="' + i + '"><span>▶ ' +
+        esc(nome) + '</span><span>' + esc((ep.info && ep.info.duration) || '') + '</span></div>';
+    }).join('');
+    ligarTodos(el, '.episodio', function(epEl){
+      var ep = eps[Number(epEl.getAttribute('data-ep'))];
+      tocar(urlItem(item, ep.id, ep.container_extension),
+            item.nome + ' — ' + (ep.title || 'Episódio'), item);
+    });
+  }
+  ligarTodos(caixa, '.chip', function(el){
+    caixa.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('ativa'); });
+    el.classList.add('ativa');
+    mostrar(el.getAttribute('data-temp'));
+  });
+  mostrar(temporadas[0]);
+}
+
+function telaErro(){
+  pararIntervaloHero();
+  document.getElementById('conteudo').innerHTML =
+    '<div class="centro"><h1>😢 Ops…</h1>' +
+    '<p>Não consegui falar com o servidor agora. Confere a internet da TV e tenta de novo.</p>' +
+    '<div class="botoes" style="justify-content:center">' +
+    '<div class="botao focavel" tabindex="0" id="btnTentar">🔄 Tentar de novo</div>' +
+    '<div class="botao alt focavel" tabindex="0" id="btnTrocarConta">Trocar conta</div></div></div>';
+  ligar(document.getElementById('btnTentar'), function(){ dados = { live:null, filmes:null, series:null }; irPara(pagina); });
+  ligar(document.getElementById('btnTrocarConta'), telaLogin);
+  focarPrimeiro();
+}
+function telaLogin(){
+  pararIntervaloHero();
+  document.getElementById('conteudo').innerHTML =
+    '<div class="centro"><h1>🎬 WS Play</h1>' +
+    '<p>Entra com o usuário e a senha da sua lista. Fica salvo só nesta TV, igual no módulo IPTV do painel.</p>' +
+    '<div class="campo"><label>Usuário</label><input id="loginUsuario" type="text" autocomplete="off"></div>' +
+    '<div class="campo"><label>Senha</label><input id="loginSenha" type="password" autocomplete="off"></div>' +
+    '<div class="botoes" style="justify-content:center"><div class="botao focavel" tabindex="0" id="btnEntrar">Entrar</div></div></div>';
+  ligar(document.getElementById('btnEntrar'), function(){
+    var u = document.getElementById('loginUsuario').value.trim();
+    var s = document.getElementById('loginSenha').value;
+    if (!u || !s) return;
+    login = { usuario: u, senha: s };
+    localStorage.setItem('iptvLogin', JSON.stringify(login));
+    dados = { live:null, filmes:null, series:null };
+    irPara('inicio');
+  });
+  setTimeout(function(){ document.getElementById('loginUsuario').focus(); }, 300);
+}
+
+function irPara(nome){
+  pararVideo();
+  pilha = [];
+  pagina = nome; catAtual = 'all'; limiteGrade = 140;
+  document.querySelectorAll('.menuItem').forEach(function(el){
+    el.classList.toggle('ativo', el.getAttribute('data-pagina') === nome);
+  });
+  if (!login) { telaLogin(); return; }
+  if (nome === 'inicio') telaInicio();
+  else if (nome === 'filmes') telaGrade('filmes', '🎬 Filmes');
+  else if (nome === 'series') telaGrade('series', '📺 Séries');
+  else if (nome === 'live') telaLive();
+  else if (nome === 'lista') telaLista();
+  else if (nome === 'buscar') telaBuscar();
+}
+function voltar(){
+  if (cheia) {
+    cheia = false;
+    var p = ponte(); if (p && p.iptvTelaCheia) p.iptvTelaCheia(false);
+    setTimeout(posicionarVideo, 250);
+    return;
+  }
+  var topo = pilha.pop();
+  if (!topo) return; // sem pilha: o Voltar do launcher fecha o mini app
+  pararVideo();
+  var anterior = pilha[pilha.length - 1];
+  if (anterior && anterior.tipo === 'detalhe') desenharDetalhe(anterior.item);
+  else irPara(pagina);
+}
+ligarTodos(document, '.menuItem', function(el){ irPara(el.getAttribute('data-pagina')); });
+irPara('inicio');
+</script></body></html>

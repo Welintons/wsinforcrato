@@ -18,6 +18,12 @@ app instalado roda offline. Excluir remove a cópia da TV.
   `config.json` (card/duração/som) e áudios normalizados altos. O APK tem
   só o motor (segundo plano, pop-up, tocar o som do pacote). Atualizar =
   subir a versão no catálogo; a TV baixa sozinha ou pela loja, sem APK novo.
+- `pacotes/ws-play/` — WS Play (v1.0): play IPTV estilo Cloud WEB refeito
+  por cima da lista Xtream (Início com destaques/Em alta/continuar,
+  filmes, séries com temporadas/episódios, ao vivo em três colunas com
+  EPG, minha lista e busca; categoria adulta oculta). Vídeo toca no
+  player nativo do launcher pela ponte; login salvo só na TV. Atualiza
+  pelo GitHub, sem compilar APK.
 - `campainha/` — nota antiga da campainha (histórico).
 - `adm/` — painel adm só no celular, estilo fofo com a Luna: tocar a
   campainha, escolher o som, mandar recado pra TV e ver se a TV está
