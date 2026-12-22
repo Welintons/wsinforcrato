@@ -305,7 +305,14 @@ function headers(extra){
 }
 async function api(path,opts){
   opts=opts||{};
-  const r=await fetch(SUPABASE_URL+path,{method:opts.method||"GET",headers:headers(opts.headers),body:opts.body?JSON.stringify(opts.body):undefined});
+  const fazer=()=>fetch(SUPABASE_URL+path,{method:opts.method||"GET",cache:"no-store",headers:headers(opts.headers),body:opts.body?JSON.stringify(opts.body):undefined});
+  let r=await fazer();
+  /* Sessao vencida nao pode derrubar a parte publica (loja/cantinho):
+     limpa a sessao morta e tenta de novo como visitante. */
+  if(r.status===401&&sessao&&sessao.access_token&&(opts.method||"GET")==="GET"){
+    salvarSessao(null);
+    r=await fazer();
+  }
   const txt=await r.text();
   let data=null; try{data=txt?JSON.parse(txt):null;}catch(e){data=txt;}
   if(!r.ok){const err=new Error((data&&(data.message||data.msg||data.error_description||data.error))||("Erro "+r.status));err.status=r.status;err.data=data;throw err;}
