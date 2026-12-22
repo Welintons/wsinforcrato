@@ -7,9 +7,11 @@ import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.AssetFileDescriptor;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
@@ -33,11 +35,14 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Serviço da campainha do Painel do Dante.
- * Consulta comandos pendentes no Supabase (tabela comandos_tv), toca o som
- * escolhido e mostra o card por cima de qualquer app. Manual: cada comando
- * do painel adm = um toque. Também manda o sinal de vida (status_tv) pro
- * painel adm saber se a TV está ligada. Só a chave publishable pública aqui.
+ * Motor nativo mínimo da campainha do Painel do Dante (v4.3).
+ * A campainha é MINI APP vindo do GitHub (mini-apps/pacotes/campainha/):
+ * som, card e comportamento moram no pacote instalado na TV e atualizam
+ * pela loja/automático, sem compilar APK. Aqui fica só o motor: consultar
+ * comandos no Supabase (comandos_tv), tocar o som que o pacote mandar e
+ * mostrar o card por cima de qualquer app. Manual: cada comando do painel
+ * adm = um toque. Também manda o sinal de vida (status_tv) pro painel adm
+ * saber se a TV está ligada. Só a chave publishable pública aqui.
  */
 public class CampainhaService extends Service {
     static final String SUPABASE_URL = "https://vaskkqtlqpljmbujyoaq.supabase.co";
@@ -45,6 +50,7 @@ public class CampainhaService extends Service {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private boolean rodando = false;
     private long ultimoSinal = 0;
+    private long ultimaAtualizacaoMiniApps = 0;
 
     @Override
     public IBinder onBind(Intent intent) { return null; }
@@ -83,6 +89,12 @@ public class CampainhaService extends Service {
             try { consultarComandos(); } catch (Exception ignored) {}
             try {
                 long agora = System.currentTimeMillis();
+                // Mini apps instalados (campainha inclusa) atualizam do
+                // GitHub sozinhos, de hora em hora, sem APK novo.
+                if (agora - ultimaAtualizacaoMiniApps > 3600000) {
+                    ultimaAtualizacaoMiniApps = agora;
+                    MiniApps.atualizarInstalados(this);
+                }
                 if (agora - ultimoSinal > 60000) {
                     ultimoSinal = agora;
                     mandarSinal();
@@ -128,13 +140,16 @@ public class CampainhaService extends Service {
     private void executar(String tipo, JSONObject dados) {
         if ("campainha".equals(tipo)) {
             // Campainha excluída na loja = desativada de verdade.
-            boolean ativa = getSharedPreferences("painel", MODE_PRIVATE)
-                    .getBoolean("campainhaAtiva", true);
-            if (!ativa) return;
-            String som = dados.optString("som", somEscolhido());
+            if (!MiniApps.campainhaAtiva(this)) return;
+            JSONObject config = configPacote(this);
+            String som = dados.optString("som",
+                    somEscolhido(config.optString("somPadrao", "dingdong")));
+            String titulo = config.optString("titulo", "🔔 Wellington tá lá fora!");
+            String texto = config.optString("texto", "Abre a porta pra ele 💙");
+            long duracao = config.optLong("duracaoMs", 9000);
             handler.post(() -> {
                 tocarSom(som);
-                mostrarCard("🔔 Wellington tá lá fora!", "Abre a porta pra ele 💙");
+                mostrarCard(titulo, texto, duracao);
             });
         } else if ("recado".equals(tipo)) {
             String texto = dados.optString("texto", "");
@@ -144,34 +159,121 @@ public class CampainhaService extends Service {
         }
     }
 
-    private String somEscolhido() {
+    private String somEscolhido(String padrao) {
         SharedPreferences p = getSharedPreferences("painel", MODE_PRIVATE);
-        return p.getString("campainhaSom", "dingdong");
+        return p.getString("campainhaSom", padrao);
+    }
+
+    /** Config do pacote da campainha instalado do GitHub (offline). */
+    static JSONObject configPacote(Context ctx) {
+        try {
+            java.io.File config = new java.io.File(
+                    MiniApps.pastaApp(ctx, "campainha"), "config.json");
+            if (config.exists()) return new JSONObject(MiniApps.lerArquivo(config));
+        } catch (Exception ignored) {}
+        return new JSONObject();
     }
 
     void tocarSom(String som) {
+        tocarSomAlto(this, som);
+    }
+
+    /**
+     * Toca a campainha ALTO: áudio normalizado do PACOTE (GitHub) + canal de
+     * alarme no volume máximo só durante o toque (restaura o volume anterior
+     * no fim) + foco de áudio transitório pra abaixar o que estiver tocando.
+     */
+    static void tocarSomAlto(android.content.Context ctx, String som) {
+        final AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
+        final int volumeAnterior = am != null
+                ? am.getStreamVolume(AudioManager.STREAM_ALARM) : -1;
+        final AudioFocusRequest[] foco = new AudioFocusRequest[1];
         try {
-            String nome = "voz-luna".equals(som) ? "voz-luna.mp3" : "dingdong.wav";
-            java.io.File arquivo = decodificarSom(this, nome);
+            java.io.File arquivo = arquivoDoSom(ctx, som);
+            if (arquivo == null) return; // pacote ainda não baixado: só o card
+            if (am != null) {
+                am.setStreamVolume(AudioManager.STREAM_ALARM,
+                        am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0);
+                if (Build.VERSION.SDK_INT >= 26) {
+                    foco[0] = new AudioFocusRequest.Builder(
+                            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                            .setAudioAttributes(new AudioAttributes.Builder()
+                                    .setUsage(AudioAttributes.USAGE_ALARM)
+                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                    .build())
+                            .build();
+                    am.requestAudioFocus(foco[0]);
+                } else {
+                    am.requestAudioFocus(null, AudioManager.STREAM_ALARM,
+                            AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+                }
+            }
             MediaPlayer mp = new MediaPlayer();
+            if (Build.VERSION.SDK_INT >= 21) {
+                mp.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build());
+            } else {
+                mp.setAudioStreamType(AudioManager.STREAM_ALARM);
+            }
+            mp.setVolume(1f, 1f);
             mp.setDataSource(arquivo.getAbsolutePath());
-            mp.setOnCompletionListener(MediaPlayer::release);
+            MediaPlayer.OnCompletionListener fim = player -> {
+                player.release();
+                restaurarVolume(am, volumeAnterior, foco[0]);
+            };
+            mp.setOnCompletionListener(fim);
+            mp.setOnErrorListener((player, what, extra) -> {
+                player.release();
+                restaurarVolume(am, volumeAnterior, foco[0]);
+                return true;
+            });
             mp.prepare();
             mp.start();
+        } catch (Exception ignored) {
+            restaurarVolume(am, volumeAnterior, foco[0]);
+        }
+    }
+
+    private static void restaurarVolume(AudioManager am, int volumeAnterior,
+                                        AudioFocusRequest foco) {
+        try {
+            if (am == null) return;
+            if (volumeAnterior >= 0) {
+                am.setStreamVolume(AudioManager.STREAM_ALARM, volumeAnterior, 0);
+            }
+            if (Build.VERSION.SDK_INT >= 26 && foco != null) {
+                am.abandonAudioFocusRequest(foco);
+            } else {
+                am.abandonAudioFocus(null);
+            }
         } catch (Exception ignored) {}
     }
 
-    /** Sons moram no APK como texto base64 (offline); decodifica pra cache. */
-    static java.io.File decodificarSom(android.content.Context ctx, String nome) throws Exception {
-        java.io.File destino = new java.io.File(ctx.getCacheDir(), nome);
-        if (!destino.exists()) {
-            StringBuilder sb = new StringBuilder();
-            try (BufferedReader r = new BufferedReader(new InputStreamReader(
-                    ctx.getAssets().open("sons/" + nome + ".b64"), StandardCharsets.UTF_8))) {
-                String linha;
-                while ((linha = r.readLine()) != null) sb.append(linha.trim());
-            }
-            byte[] dados = android.util.Base64.decode(sb.toString(), android.util.Base64.DEFAULT);
+    /**
+     * Som vem do pacote instalado (sons/*.b64 dentro de miniapps/campainha/);
+     * decodifica pra cache versionado pela versão do pacote, pra atualização
+     * do GitHub trocar o áudio sem APK novo e sem reusar cache antigo.
+     */
+    static java.io.File arquivoDoSom(Context ctx, String som) throws Exception {
+        JSONObject config = configPacote(ctx);
+        JSONObject sons = config.optJSONObject("sons");
+        String caminho = sons != null ? sons.optString(som, "") : "";
+        if (caminho.isEmpty() && sons != null) {
+            caminho = sons.optString(config.optString("somPadrao", "dingdong"), "");
+        }
+        if (caminho.isEmpty() || caminho.contains("..")) return null;
+        java.io.File origem = new java.io.File(
+                MiniApps.pastaApp(ctx, "campainha"), caminho);
+        if (!origem.exists()) return null;
+        String versao = config.optString("versao", "0");
+        String nomeCache = "campainha-" + versao + "-"
+                + origem.getName().replace(".b64", "");
+        java.io.File destino = new java.io.File(ctx.getCacheDir(), nomeCache);
+        if (!destino.exists() || destino.lastModified() < origem.lastModified()) {
+            String b64 = MiniApps.lerArquivo(origem).replaceAll("\\s", "");
+            byte[] dados = android.util.Base64.decode(b64, android.util.Base64.DEFAULT);
             try (java.io.FileOutputStream fos = new java.io.FileOutputStream(destino)) {
                 fos.write(dados);
             }
@@ -180,7 +282,9 @@ public class CampainhaService extends Service {
     }
 
     /** Card grande por cima de qualquer app (precisa permissão de sobreposição). */
-    void mostrarCard(String titulo, String texto) {
+    void mostrarCard(String titulo, String texto) { mostrarCard(titulo, texto, 9000); }
+
+    void mostrarCard(String titulo, String texto, long duracaoMs) {
         if (Build.VERSION.SDK_INT >= 23 && !Settings.canDrawOverlays(this)) return;
         try {
             WindowManager wm = (WindowManager) getSystemService(Context.WINDOW_SERVICE);
@@ -210,7 +314,7 @@ public class CampainhaService extends Service {
             wm.addView(caixa, lp);
             handler.postDelayed(() -> {
                 try { wm.removeView(caixa); } catch (Exception ignored) {}
-            }, 9000);
+            }, duracaoMs > 0 ? duracaoMs : 9000);
         } catch (Exception ignored) {}
     }
 
@@ -230,7 +334,7 @@ public class CampainhaService extends Service {
         HttpURLConnection c = conexao("/rest/v1/status_tv", "POST");
         c.setRequestProperty("Prefer", "resolution=merge-duplicates");
         c.setDoOutput(true);
-        String corpo = "{\"id\":1,\"versao\":\"4.1\",\"ultimo_sinal\":\"" + java.time.Instant.now().toString() + "\"}";
+        String corpo = "{\"id\":1,\"versao\":\"4.3\",\"ultimo_sinal\":\"" + java.time.Instant.now().toString() + "\"}";
         try (OutputStream os = c.getOutputStream()) {
             os.write(corpo.getBytes(StandardCharsets.UTF_8));
         }

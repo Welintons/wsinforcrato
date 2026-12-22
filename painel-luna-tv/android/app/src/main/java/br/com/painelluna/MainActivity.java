@@ -44,7 +44,7 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * Painel do Dante v4.1 — launcher Android TV do Wellington.
+ * Painel do Dante v4.3 — launcher Android TV do Wellington.
  * Tela inicial local (assets), módulos Apps/Agenda/Pé-de-Meia/Rádio/IPTV/
  * Mini Apps. IPTV toca em ExoPlayer nativo (mini player + tela cheia, parar
  * de verdade). Campainha roda em serviço (CampainhaService) com pop-up sobre
@@ -158,144 +158,25 @@ public class MainActivity extends Activity {
         }
 
 
-        // ---- Mini Apps de verdade: loja baixa do GitHub, copia pra dentro ----
-        private java.io.File pastaMiniApps() {
-            java.io.File d = new java.io.File(getFilesDir(), "miniapps");
-            if (!d.exists()) d.mkdirs();
-            return d;
-        }
-        private boolean idValido(String id) {
-            return id != null && id.matches("[a-z0-9][a-z0-9-]{0,40}");
-        }
-        private boolean campainhaAtiva() {
-            return getSharedPreferences("painel", MODE_PRIVATE)
-                    .getBoolean("campainhaAtiva", true);
-        }
-        /** Lista instalados: campainha nativa (se ativa) + pacotes copiados. */
+        // ---- Mini Apps de verdade: pacote do GitHub, copia pra dentro ----
+        // Motor em MiniApps.java: instalar/atualizar baixa do GitHub e copia
+        // pra dentro do launcher (offline depois); excluir apaga a cópia.
+        // Campainha também é pacote (som/card vêm do GitHub, sem APK novo).
         @JavascriptInterface
         public String miniListar() {
-            try {
-                JSONArray arr = new JSONArray();
-                if (campainhaAtiva()) {
-                    JSONObject c = new JSONObject();
-                    c.put("id", "campainha");
-                    c.put("nome", "Campainha");
-                    c.put("tipo", "nativo");
-                    arr.put(c);
-                }
-                java.io.File[] pastas = pastaMiniApps().listFiles();
-                if (pastas != null) {
-                    java.util.Arrays.sort(pastas);
-                    for (java.io.File pasta : pastas) {
-                        java.io.File meta = new java.io.File(pasta, "app.json");
-                        java.io.File html = new java.io.File(pasta, "index.html");
-                        if (!pasta.isDirectory() || !meta.exists() || !html.exists()) continue;
-                        try {
-                            JSONObject o = new JSONObject(lerArquivo(meta));
-                            o.put("id", pasta.getName());
-                            arr.put(o);
-                        } catch (Exception ignored) {}
-                    }
-                }
-                return arr.toString();
-            } catch (Exception e) {
-                return "[]";
-            }
+            return MiniApps.listar(MainActivity.this).toString();
         }
-        private String lerArquivo(java.io.File f) throws Exception {
-            StringBuilder sb = new StringBuilder();
-            try (java.io.BufferedReader r = new java.io.BufferedReader(
-                    new java.io.InputStreamReader(
-                            new java.io.FileInputStream(f),
-                            java.nio.charset.StandardCharsets.UTF_8))) {
-                String linha;
-                while ((linha = r.readLine()) != null) sb.append(linha).append('\n');
-            }
-            return sb.toString();
-        }
-        private void gravarArquivo(java.io.File f, String conteudo) throws Exception {
-            try (java.io.FileOutputStream fos = new java.io.FileOutputStream(f)) {
-                fos.write(conteudo.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            }
-        }
-        /**
-         * Instala de verdade: nativo ativa; pacote baixa o index.html do
-         * GitHub e copia pra dentro do launcher (roda offline depois).
-         */
         @JavascriptInterface
         public String miniInstalar(String id, String pacoteUrl, String metaJson) {
-            try {
-                if (!idValido(id)) return "erro";
-                if ("campainha".equals(id)) {
-                    getSharedPreferences("painel", MODE_PRIVATE).edit()
-                            .putBoolean("campainhaAtiva", true).apply();
-                    return "ok";
-                }
-                if (pacoteUrl == null || !pacoteUrl.startsWith(
-                        "https://welintons.github.io/wsinforcrato/mini-apps/")) return "erro";
-                java.net.HttpURLConnection c =
-                        (java.net.HttpURLConnection) new java.net.URL(pacoteUrl).openConnection();
-                c.setConnectTimeout(10000);
-                c.setReadTimeout(15000);
-                if (c.getResponseCode() != 200) return "erro";
-                StringBuilder sb = new StringBuilder();
-                try (java.io.BufferedReader r = new java.io.BufferedReader(
-                        new java.io.InputStreamReader(c.getInputStream(),
-                                java.nio.charset.StandardCharsets.UTF_8))) {
-                    String linha;
-                    while ((linha = r.readLine()) != null) {
-                        sb.append(linha).append('\n');
-                        if (sb.length() > 2_000_000) return "erro";
-                    }
-                }
-                String html = sb.toString();
-                if (!html.toLowerCase().contains("<html")) return "erro";
-                java.io.File pasta = new java.io.File(pastaMiniApps(), id);
-                if (!pasta.exists() && !pasta.mkdirs()) return "erro";
-                gravarArquivo(new java.io.File(pasta, "index.html"), html);
-                JSONObject meta = new JSONObject(metaJson == null ? "{}" : metaJson);
-                meta.put("id", id);
-                gravarArquivo(new java.io.File(pasta, "app.json"), meta.toString());
-                return "ok";
-            } catch (Exception e) {
-                return "erro";
-            }
+            return MiniApps.instalar(MainActivity.this, id, pacoteUrl, metaJson);
         }
-        /** Exclui de verdade: apaga a cópia interna (nativo desativa). */
         @JavascriptInterface
         public String miniExcluir(String id) {
-            try {
-                if (!idValido(id)) return "erro";
-                if ("campainha".equals(id)) {
-                    getSharedPreferences("painel", MODE_PRIVATE).edit()
-                            .putBoolean("campainhaAtiva", false).apply();
-                    return "ok";
-                }
-                java.io.File pasta = new java.io.File(pastaMiniApps(), id);
-                apagarRecursivo(pasta);
-                return pasta.exists() ? "erro" : "ok";
-            } catch (Exception e) {
-                return "erro";
-            }
+            return MiniApps.excluir(MainActivity.this, id);
         }
-        private void apagarRecursivo(java.io.File f) {
-            if (f == null || !f.exists()) return;
-            java.io.File[] filhos = f.listFiles();
-            if (filhos != null) for (java.io.File filho : filhos) apagarRecursivo(filho);
-            f.delete();
-        }
-        /** Abre o mini app instalado a partir da cópia interna (offline). */
         @JavascriptInterface
         public String miniAbrir(String id) {
-            try {
-                if (!idValido(id)) return "";
-                java.io.File html = new java.io.File(
-                        new java.io.File(pastaMiniApps(), id), "index.html");
-                if (!html.exists()) return "";
-                return lerArquivo(html);
-            } catch (Exception e) {
-                return "";
-            }
+            return MiniApps.abrir(MainActivity.this, id);
         }
 
         // ---- Campainha / wakelock / tela ----
@@ -325,17 +206,9 @@ public class MainActivity extends Activity {
     }
 
     private void tocarSomLocal() {
-        try {
-            SharedPreferences p = getSharedPreferences("painel", MODE_PRIVATE);
-            String som = p.getString("campainhaSom", "dingdong");
-            String nome = "voz-luna".equals(som) ? "voz-luna.mp3" : "dingdong.wav";
-            java.io.File arquivo = CampainhaService.decodificarSom(this, nome);
-            android.media.MediaPlayer mp = new android.media.MediaPlayer();
-            mp.setDataSource(arquivo.getAbsolutePath());
-            mp.setOnCompletionListener(android.media.MediaPlayer::release);
-            mp.prepare();
-            mp.start();
-        } catch (Exception ignored) {}
+        SharedPreferences p = getSharedPreferences("painel", MODE_PRIVATE);
+        String som = p.getString("campainhaSom", "dingdong");
+        CampainhaService.tocarSomAlto(this, som);
     }
 
     private void mostrarCardLocal() {
@@ -489,6 +362,9 @@ public class MainActivity extends Activity {
         setContentView(raiz);
         webView.requestFocus();
         webView.loadUrl("file:///android_asset/index.html");
+
+        // Mini apps instalados atualizam sozinhos do GitHub (sem APK novo)
+        new Thread(() -> MiniApps.atualizarInstalados(this)).start();
 
         // Campainha em segundo plano + sinal de vida pro painel adm
         try {

@@ -1,7 +1,7 @@
 plugins { id 'com.android.application' }
 
-// Ícones PNG moram no repo como texto base64 (icones-b64/*.b64), igual aos
-// sons da campainha; o build decodifica pros recursos de verdade.
+// Ícones PNG moram no repo como texto base64 (icones-b64/*.b64);
+// o build decodifica pros recursos de verdade.
 def iconesGerados = file("$buildDir/generated/res/icones")
 tasks.register('gerarIcones') {
     def origem = file('src/main/icones-b64')
@@ -34,10 +34,14 @@ android {
         applicationId 'br.com.painelluna'
         minSdk 21
         targetSdk 34
-        versionCode 9
-        versionName '4.1'
+        versionCode 11
+        versionName '4.3'
     }
     sourceSets { main { res.srcDirs = ['src/main/res', iconesGerados] } }
+    // v4.3: som da campainha NÃO mora mais no APK — vem do pacote do
+    // GitHub (mini-apps/pacotes/campainha/). Os .b64 antigos ficam no repo
+    // (nada é apagado), mas fora do APK.
+    packagingOptions { exclude 'assets/sons/**' }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17; encoding 'UTF-8'; coreLibraryDesugaringEnabled true }
 }

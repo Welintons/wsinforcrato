@@ -1,3 +1,27 @@
+# Painel do Dante v4.3
+
+## v4.3 — campainha vira mini app do GitHub (22/12/2026)
+
+- Wellington corrigiu: mini app — **incluindo a campainha** — vem
+  instalado/atualizável do GitHub, igual pacote da loja. Som baixo se
+  corrige atualizando o pacote, **sem compilar APK novo**.
+- **Campainha é pacote** em `mini-apps/pacotes/campainha/` (v2.0): página,
+  `config.json` (card, duração, som padrão) e os áudios já normalizados
+  altos (voz da Luna e ding-dong, `.b64`). No APK fica só o motor nativo
+  mínimo: segundo plano, pop-up sobre outros apps e tocar o som que o
+  pacote mandar (canal de alarme no volume máximo durante o toque).
+  Os `.b64` antigos continuam no repo, mas fora do APK.
+- **Atualização de verdade:** subir a versão no `mini-apps/loja/catalogo.json`
+  faz a loja mostrar **⬆ Atualizar**; além disso, mini apps já instalados
+  (campainha inclusa) atualizam sozinhos do GitHub ao abrir o launcher e de
+  hora em hora pelo serviço. Instalado roda offline; excluir apaga a cópia
+  e não reinstala sozinho. Atualização baixa tudo numa pasta temporária e
+  só troca se completar.
+- Migração: TV com a campainha antiga (v4.1) aparece como v1.0 legada e
+  baixa o pacote v2.0 sozinha na primeira abertura com internet.
+- Versão visível na tela: v4.3 (versionCode 11). Este é o último APK dessa
+  ponte; daqui pra frente campainha/mini apps atualizam pelo GitHub.
+
 # Painel do Dante v4.1
 
 Launcher Android TV do Wellington (antes Painel Luna TV; nome trocado em

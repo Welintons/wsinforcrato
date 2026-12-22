@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Campainha</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 90% at 15% 0%,#1d5fa8,#071c40 62%);color:#fff;padding:6vh 6vw}
+h1{font-size:6vh;margin:0 0 1vh}.sub{font-size:3vh;color:#bfe3ff;margin-bottom:5vh;line-height:1.4}
+.card{background:rgba(255,255,255,.11);border:2px solid rgba(255,255,255,.24);border-radius:28px;padding:4vh 4vw}
+.botao{display:block;width:100%;text-align:center;font-size:3.4vh;font-weight:bold;color:#fff;cursor:pointer;outline:none;
+ background:linear-gradient(180deg,#27b6f2,#009ddc);border:4px solid transparent;border-radius:999px;padding:2.6vh 2vw;margin-bottom:2.4vh}
+.botao:focus{border-color:#ffd166;transform:scale(1.03)}
+.botao.alt{background:rgba(255,255,255,.16)}
+#status{font-size:2.8vh;color:#9df0bb;min-height:4vh}
+.rodape{margin-top:4vh;font-size:2.4vh;color:#8fc3ec;line-height:1.5}
+</style></head><body>
+<h1>🔔 Campainha</h1>
+<div class="sub">Mini app instalado do GitHub (v2.0, som alto). Roda offline dentro do Painel do Dante; atualização vem pela loja, sem compilar APK novo.</div>
+<div class="card">
+  <div class="botao focavel" tabindex="0" data-som="dingdong">🔔 Som: ding-dong</div>
+  <div class="botao focavel" tabindex="0" data-som="voz-luna">🌙 Som: voz da Luna</div>
+  <div class="botao alt focavel" tabindex="0" id="testar">▶ Testar a campainha</div>
+  <div id="status"></div>
+</div>
+<div class="rodape">O Wellington toca pelo painel adm no celular e o aviso aparece por cima de qualquer app. Cada aperto = um toque.</div>
+<script>
+function ponte(){ return window.LunaTV || (window.parent && window.parent.LunaTV) || null; }
+function status(t){ document.getElementById('status').textContent = t; }
+document.querySelectorAll('[data-som]').forEach(function(el){
+  function escolher(){
+    var som = el.getAttribute('data-som');
+    try { localStorage.setItem('campainhaSom', som); } catch(e) {}
+    var p = ponte(); if (p && p.definirSomCampainha) p.definirSomCampainha(som);
+    status('Som escolhido: ' + som + ' 💙');
+  }
+  el.addEventListener('click', escolher);
+  el.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); escolher(); } });
+});
+var testar = document.getElementById('testar');
+function tocar(){ var p = ponte(); if (p && p.testarCampainha) { p.testarCampainha(); status('Tocando… 🔔'); } else status('Abre pelo Painel do Dante pra testar 😢'); }
+testar.addEventListener('click', tocar);
+testar.addEventListener('keydown', function(ev){ if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); tocar(); } });
+var primeiro = document.querySelector('.botao'); if (primeiro) primeiro.focus();
+</script></body></html>

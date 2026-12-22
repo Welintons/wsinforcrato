@@ -14,12 +14,18 @@ app instalado roda offline. Excluir remove a cópia da TV.
   guardada pra offline).
 - `pacotes/agenda-familia/` — Agenda da Família (tabela `agenda_tv`).
 - `pacotes/radio-cariri/` — Rádio do Cariri (catálogo da Rádio da Luna).
-- `campainha/` — Campainha nativa (já vem no APK; instalar na loja
-  ativa, excluir desativa o serviço dela).
+- `pacotes/campainha/` — Campainha como pacote do GitHub (v2.0): página,
+  `config.json` (card/duração/som) e áudios normalizados altos. O APK tem
+  só o motor (segundo plano, pop-up, tocar o som do pacote). Atualizar =
+  subir a versão no catálogo; a TV baixa sozinha ou pela loja, sem APK novo.
+- `campainha/` — nota antiga da campainha (histórico).
 - `adm/` — painel adm só no celular, estilo fofo com a Luna: tocar a
   campainha, escolher o som, mandar recado pra TV e ver se a TV está
   ligada (último sinal). https://welintons.github.io/wsinforcrato/mini-apps/adm/
 
 Cada mini app tem ícone desenhado e nome próprios, versão, descrição e
-permissão declarada no catálogo. Nada de mini app fictício na loja: só
+permissão declarada no catálogo. Pacote pode ter `arquivos` extras no
+catálogo (ex.: config e sons da campainha), baixados junto na instalação.
+Versão maior no catálogo = loja mostra Atualizar e os já instalados
+atualizam sozinhos do GitHub. Nada de mini app fictício na loja: só
 entra o que existe e funciona de verdade.
