@@ -149,6 +149,52 @@ public class MainActivity extends Activity {
             CampainhaService.definirVolumeCampainha(MainActivity.this, pct / 100f);
         }
 
+        /** Botão Chamar Wellington: notificação tela toda no celular dele. */
+        @JavascriptInterface
+        public void chamarWellington() {
+            Intent i = new Intent(MainActivity.this, CampainhaService.class);
+            i.putExtra("acao_local", "chamar_wellington");
+            try {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                else startService(i);
+            } catch (Exception e) {
+                Log.w(TAG, "chamarWellington falhou: " + e.getMessage());
+            }
+        }
+
+        /** Rádio na própria TV (botão Rádio da tela inicial). */
+        @JavascriptInterface
+        public void tocarRadio(String url, String nome) {
+            Intent i = new Intent(MainActivity.this, CampainhaService.class);
+            i.putExtra("acao_local", "radio_tocar");
+            i.putExtra("url", url);
+            i.putExtra("nome", nome);
+            try {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                else startService(i);
+            } catch (Exception e) {
+                Log.w(TAG, "tocarRadio falhou: " + e.getMessage());
+            }
+        }
+
+        @JavascriptInterface
+        public void pararRadio() {
+            Intent i = new Intent(MainActivity.this, CampainhaService.class);
+            i.putExtra("acao_local", "radio_parar");
+            try {
+                if (Build.VERSION.SDK_INT >= 26) startForegroundService(i);
+                else startService(i);
+            } catch (Exception e) {
+                Log.w(TAG, "pararRadio falhou: " + e.getMessage());
+            }
+        }
+
+        @JavascriptInterface
+        public String radioAtual() {
+            return getSharedPreferences("painel", MODE_PRIVATE)
+                    .getString("radioAtual", "");
+        }
+
         /** Papel de parede salvo na TV (comando papel_parede); "" = fundo padrão. */
         @JavascriptInterface
         public String obterPapelParede() {

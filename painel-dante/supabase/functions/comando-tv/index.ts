@@ -15,6 +15,7 @@ const TIPOS = new Set([
   "abrir_app",
   "foto",
   "papel_parede",
+  "chamada_celular",
 ]);
 
 const cors = {

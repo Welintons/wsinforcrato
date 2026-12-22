@@ -33,8 +33,8 @@ android {
         applicationId 'br.com.painelluna'
         minSdk 21
         targetSdk 34
-        versionCode 13
-        versionName '5.0'
+        versionCode 14
+        versionName '5.1'
     }
     sourceSets { main { res.srcDirs = ['src/main/res', iconesGerados] } }
     // v5.0 leve: assets vão direto (index.html + sons puros da campainha

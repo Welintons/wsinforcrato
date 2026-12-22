@@ -1,6 +1,8 @@
 package br.com.paineldante.adm;
 
 import android.app.Activity;
+import android.app.NotificationManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.net.Uri;
@@ -84,6 +86,39 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String obterNumero() {
             return prefs().getString("numero_ligar", "");
+        }
+
+        /** Abre a permissão de notificação em tela toda (Android 14+). */
+        @JavascriptInterface
+        public void abrirPermissaoTelaCheia() {
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 34) {
+                        Intent i = new Intent(
+                            "android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT",
+                            Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    } else {
+                        Toast.makeText(MainActivity.this,
+                            "Neste Android a tela toda já é liberada 💙",
+                            Toast.LENGTH_LONG).show();
+                    }
+                } catch (Exception e) {
+                    Toast.makeText(MainActivity.this,
+                        "Abra Configurações > Apps > Painel do Dante > Notificações",
+                        Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String statusChamada() {
+            boolean telaCheia = true;
+            if (Build.VERSION.SDK_INT >= 34) {
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                telaCheia = nm != null && nm.canUseFullScreenIntent();
+            }
+            return telaCheia ? "ok" : "sem_permissao";
         }
 
         @JavascriptInterface
@@ -186,6 +221,41 @@ public class MainActivity extends Activity {
             webView.restoreState(savedInstanceState);
         } else {
             webView.loadUrl("file:///android_asset/index.html");
+        }
+        iniciarEscutaChamada();
+        pedirPermissoesChamada();
+    }
+
+    /** Serviço que escuta o botão Chamar Wellington da TV. */
+    private void iniciarEscutaChamada() {
+        try {
+            Intent svc = new Intent(this, ChamadaService.class);
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(svc);
+            else startService(svc);
+        } catch (Exception ignored) { }
+    }
+
+    private void pedirPermissoesChamada() {
+        if (Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(
+                    new String[]{"android.permission.POST_NOTIFICATIONS"}, 2);
+        }
+        // Android 14+: tela toda precisa de liberação nas configurações.
+        // Pede uma vez, com explicação; depois fica o botão no painel.
+        if (Build.VERSION.SDK_INT >= 34
+                && !prefs().getBoolean("telaCheiaPedida", false)) {
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null && !nm.canUseFullScreenIntent()) {
+                prefs().edit().putBoolean("telaCheiaPedida", true).apply();
+                Toast.makeText(this,
+                    "Libere a notificação em tela toda pra chamada da TV 📞",
+                    Toast.LENGTH_LONG).show();
+                try {
+                    startActivity(new Intent(
+                        "android.settings.MANAGE_APP_USE_FULL_SCREEN_INTENT",
+                        Uri.parse("package:" + getPackageName())));
+                } catch (Exception ignored) { }
+            }
         }
     }
 

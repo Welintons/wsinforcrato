@@ -80,7 +80,7 @@ public class CampainhaService extends Service {
     static final String SUPABASE_URL = "https://vaskkqtlqpljmbujyoaq.supabase.co";
     // Chave publishable pública (a mesma do app web). Nenhuma chave secreta aqui.
     static final String SUPABASE_KEY = "sb_publishable_SzRyhnB5McL_HI9wakVxmA_TH6gtlrq";
-    static final String VERSAO = "5.0";
+    static final String VERSAO = "5.1";
     static final String ACAO_PAPEL_PAREDE = "br.com.painelluna.PAPEL_PAREDE";
     private static final long BATIMENTO_MS = 5 * 60 * 1000;
     private static final int MAX_DOWNLOAD_BYTES = 12 * 1024 * 1024;
@@ -105,6 +105,24 @@ public class CampainhaService extends Service {
     @Override
     public synchronized int onStartCommand(Intent intent, int flags, int startId) {
         iniciarForeground();
+        // Ações locais da tela inicial (botões Chamar Wellington / Rádio).
+        if (intent != null && intent.hasExtra("acao_local")) {
+            final String acao = intent.getStringExtra("acao_local");
+            final String url = intent.getStringExtra("url");
+            final String nome = intent.getStringExtra("nome");
+            // executor pode ainda não existir na primeira subida; o bloco
+            // abaixo cria, então agenda depois dele via handler.
+            handler.post(() -> {
+                if (executor == null) return;
+                if ("chamar_wellington".equals(acao)) {
+                    executor.execute(this::chamarWellington);
+                } else if ("radio_tocar".equals(acao) && url != null) {
+                    handler.post(() -> tocarRadio(url, nome == null ? "Rádio" : nome));
+                } else if ("radio_parar".equals(acao)) {
+                    handler.post(this::pararRadio);
+                }
+            });
+        }
         if (!iniciado) { // guarda de instância: restart não duplica laços
             iniciado = true;
             executor = Executors.newSingleThreadScheduledExecutor(r -> {
@@ -217,6 +235,9 @@ public class CampainhaService extends Service {
         long id = cmd.optLong("id", -1);
         if (id < 0 || idsTratados.contains(id) || idsDesconhecidos.contains(id)) return;
         String tipo = cmd.optString("tipo", "");
+        // Chamada pra tela toda do celular: quem executa é o painel adm,
+        // não a TV. Ignora aqui sem marcar executado (o celular marca).
+        if ("chamada_celular".equals(tipo)) { idsTratados.add(id); return; }
         JSONObject dados = cmd.optJSONObject("dados");
         if (dados == null) dados = new JSONObject();
         boolean executou;
@@ -278,14 +299,19 @@ public class CampainhaService extends Service {
                 return true;
             }
             case "radio": {
-                if (dados.optBoolean("parar", false)) {
+                // Aceita o formato do painel adm ({acao, stream}) e o
+                // formato direto ({url} / {parar:true}).
+                if (dados.optBoolean("parar", false)
+                        || "parar".equals(dados.optString("acao", ""))) {
                     handler.post(this::pararRadio);
                     return true;
                 }
                 String url = dados.optString("url", "").trim();
+                if (url.isEmpty()) url = dados.optString("stream", "").trim();
                 if (url.isEmpty()) return false;
                 String nome = dados.optString("nome", "Rádio");
-                handler.post(() -> tocarRadio(url, nome));
+                final String urlRadio = url;
+                handler.post(() -> tocarRadio(urlRadio, nome));
                 return true; // erro de stream vira notinha (onError logado)
             }
             case "abrir_app": {
@@ -459,6 +485,8 @@ public class CampainhaService extends Service {
     private void tocarRadio(String url, String nome) {
         pararRadio();
         radioNomeAtual = nome;
+        getSharedPreferences("painel", MODE_PRIVATE).edit()
+                .putString("radioAtual", nome).apply();
         MediaPlayer mp = new MediaPlayer();
         radioPlayer = mp;
         try {
@@ -501,7 +529,53 @@ public class CampainhaService extends Service {
             radioPlayer.release();
             radioPlayer = null;
             radioNomeAtual = null;
+            getSharedPreferences("painel", MODE_PRIVATE).edit()
+                    .putString("radioAtual", "").apply();
         }
+    }
+
+
+    // ---------------- Chamada pro celular (botão da tela inicial) ----------------
+
+    /**
+     * Botão "Chamar Wellington" do launcher: grava comando
+     * chamada_celular (Edge Function comando-tv; se recusar, insert
+     * direto, mesmo caminho que já funcionava) e o painel adm no
+     * celular mostra notificação em tela toda. Não mexe em nenhuma
+     * tabela do Pé-de-Meia.
+     */
+    private void chamarWellington() {
+        String dados = "{\"origem\":\"tv\",\"texto\":\"A TV tá te chamando!\"}";
+        boolean ok = false;
+        try {
+            HttpURLConnection c = conexao("/functions/v1/comando-tv", "POST");
+            c.setDoOutput(true);
+            try (OutputStream os = c.getOutputStream()) {
+                os.write(("{\"tipo\":\"chamada_celular\",\"dados\":" + dados + "}")
+                        .getBytes(StandardCharsets.UTF_8));
+            }
+            ok = c.getResponseCode() < 300;
+            if (!ok) Log.w(TAG, "comando-tv chamada: HTTP " + c.getResponseCode());
+        } catch (Exception e) {
+            Log.w(TAG, "comando-tv chamada falhou: " + e.getMessage());
+        }
+        if (!ok) {
+            try {
+                HttpURLConnection c = conexao("/rest/v1/comandos_tv", "POST");
+                c.setDoOutput(true);
+                try (OutputStream os = c.getOutputStream()) {
+                    os.write(("{\"tipo\":\"chamada_celular\",\"dados\":" + dados + "}")
+                            .getBytes(StandardCharsets.UTF_8));
+                }
+                ok = c.getResponseCode() < 300;
+            } catch (Exception e) {
+                Log.w(TAG, "Insert chamada falhou: " + e.getMessage());
+            }
+        }
+        final boolean enviado = ok;
+        handler.post(() -> mostrarNotinha("📞 Chamar Wellington",
+                enviado ? "Chamada enviada pro celular dele 💙"
+                        : "Não consegui chamar agora 😢", 8000));
     }
 
     // ---------------- Notinha / foto no canto superior direito ----------------
