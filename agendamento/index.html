@@ -104,7 +104,7 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
 </select>
 <label for="descricao">Descreva o problema</label>
 <textarea id="descricao" rows="4" maxlength="1000" placeholder="Conte o que está acontecendo…"></textarea>
-<div class="taxa">💰 <b>Taxa de visita: R$30.</b> Esse valor será <b>abatido do total</b> caso o orçamento do serviço seja aprovado.</div>
+<div class="taxa">💰 <b>Taxa de visita de R$30 para áreas mais distantes.</b> Esse valor será <b>abatido do total</b> caso o orçamento do serviço seja aprovado.</div>
 <button class="enviar" id="enviar" type="submit">Solicitar agendamento</button>
 <div class="msg" id="msg"></div>
 </form>
@@ -185,7 +185,7 @@ document.getElementById("form").addEventListener("submit",async e=>{
     else if(!r.ok){mostrar("Não foi possível enviar agora. Confira os dados ou chame no WhatsApp (88) 99437-7744.","erro");}
     else{
       const [a,m,d]=diaSel.split("-");
-      mostrar("✅ Agendamento recebido para "+d+"/"+m+" às "+horaSel+"! A WS Soluções vai confirmar com você pelo WhatsApp. Lembrando: a taxa de visita é de R$30 e será abatida do total se o orçamento for aprovado.","ok");
+      mostrar("✅ Agendamento recebido para "+d+"/"+m+" às "+horaSel+"! A WS Soluções vai confirmar com você pelo WhatsApp. Lembrando: para áreas mais distantes, a taxa de visita é de R$30 e será abatida do total se o orçamento for aprovado.","ok");
       e.target.reset(); horaSel=null; await carregarOcupados();
     }
   }catch(err){mostrar("Falha de conexão. Tente de novo ou chame no WhatsApp (88) 99437-7744.","erro");}
