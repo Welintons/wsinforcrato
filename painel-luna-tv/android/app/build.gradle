@@ -19,7 +19,17 @@ tasks.register('gerarIcones') {
         }
     }
 }
-tasks.named('preBuild') { dependsOn 'gerarIcones' }
+// Assets gerados: cópia de src/main/assets sem sons/ (campainha é pacote).
+def assetsGerados = file("$buildDir/generated/assets/painel")
+tasks.register('gerarAssets', Copy) {
+    from 'src/main/assets'
+    into assetsGerados
+    exclude 'sons/**'
+}
+tasks.named('preBuild') { dependsOn 'gerarIcones', 'gerarAssets' }
+tasks.configureEach {
+    if (name.startsWith('merge') && name.endsWith('Assets')) dependsOn 'gerarAssets'
+}
 // Recursos gerados precisam existir antes do merge/process de recursos.
 tasks.configureEach {
     if (name.startsWith('merge') && name.endsWith('Resources')) dependsOn 'gerarIcones'
@@ -40,8 +50,9 @@ android {
     sourceSets { main { res.srcDirs = ['src/main/res', iconesGerados] } }
     // v4.3: som da campainha NÃO mora mais no APK — vem do pacote do
     // GitHub (mini-apps/pacotes/campainha/). Os .b64 antigos ficam no repo
-    // (nada é apagado), mas fora do APK.
-    packagingOptions { exclude 'assets/sons/**' }
+    // (nada é apagado), mas fora do APK: assets vão de uma cópia gerada
+    // sem a pasta sons/ (tarefa gerarAssets abaixo).
+    sourceSets { main { assets.srcDirs = [assetsGerados] } }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17; encoding 'UTF-8'; coreLibraryDesugaringEnabled true }
 }
