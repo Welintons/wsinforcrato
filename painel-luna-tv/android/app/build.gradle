@@ -10,8 +10,10 @@ tasks.register('gerarIcones') {
     doLast {
         origem.listFiles().findAll { it.name.endsWith('.png.b64') }.each { arquivo ->
             def nome = arquivo.name.replace('.png.b64', '')
-            def partes = nome.split('-', 2)
-            def destino = new File(iconesGerados, "${partes[0]}/${partes[1]}.png")
+            // mipmap-mdpi-ic_launcher -> mipmap-mdpi/ic_launcher.png
+            // drawable-tv_banner       -> drawable/tv_banner.png
+            def m = nome =~ /^(mipmap-[^-]+|drawable)-(.+)$/
+            def destino = new File(iconesGerados, "${m[0][1]}/${m[0][2]}.png")
             destino.parentFile.mkdirs()
             destino.bytes = java.util.Base64.decoder.decode(arquivo.text.replaceAll(/\s/, ''))
         }
