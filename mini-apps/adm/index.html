@@ -49,7 +49,7 @@ input[type=file]{width:100%;padding:14px;border-radius:14px;border:1.5px dashed 
 .radio-btn small{display:block;font-weight:500;color:var(--muted);font-size:12.5px;margin-top:2px}
 label.rotulo{display:block;color:var(--navy);font-size:14.5px;font-weight:700;margin-bottom:8px}
 input[type=range]{width:100%;height:38px;accent-color:var(--azul);margin-bottom:12px}
-#fotoPreview{width:100%;border-radius:16px;margin-bottom:12px;display:none;border:1.5px solid #d7e9f7}
+#fotoPreview,#papelPreview{width:100%;border-radius:16px;margin-bottom:12px;display:none;border:1.5px solid #d7e9f7}
 .dica{color:var(--muted);font-size:13px;line-height:1.55;margin-top:6px;background:#f6fbff;border-radius:12px;padding:10px 12px}
 .rodape{text-align:center;color:var(--muted);font-size:13px;margin-top:18px;line-height:1.6}
 .rodape b{color:var(--navy)}
@@ -100,12 +100,20 @@ section.card[hidden]{display:none!important}
 <div id="msgApp" class="ok"></div>
 <div class="dica">Botões prontos e comando em tempo real; a TV atual ainda não abre app nativo por comando — funciona na compilação de amanhã.</div></section>
 
-<section class="card" data-tela="mais"><h2><span class="icone">🖼️</span>Foto temporária na TV<span class="badge amanha">⏳ exibe na compilação de amanhã</span></h2>
+<section class="card" data-tela="mais"><h2><span class="icone">🖼️</span>Foto temporária na TV</h2>
 <input type="file" id="fotoArquivo" accept="image/*">
 <img id="fotoPreview" alt="Foto escolhida">
 <button id="btnFoto">Enviar foto pra TV</button>
 <div id="msgFoto" class="ok"></div>
-<div class="dica">A foto é temporária: aparece na TV e sai do Supabase depois (limpeza automática em 1 dia). A TV atual ainda não exibe foto por comando.</div></section>
+<div class="dica">A foto é temporária: aparece na TV (Painel do Dante v5) e sai do Supabase depois (limpeza automática em 1 dia). Máximo 10 MB.</div></section>
+
+<section class="card" data-tela="mais"><h2><span class="icone">🌆</span>Papel de parede da TV</h2>
+<input type="file" id="papelArquivo" accept="image/*">
+<img id="papelPreview" alt="Papel de parede escolhido">
+<button id="btnPapel">Trocar o papel de parede</button>
+<button id="btnPapelPadrao" class="alt">Voltar pro papel padrão</button>
+<div id="msgPapel" class="ok"></div>
+<div class="dica">A TV (Painel do Dante v5) baixa a imagem e guarda nela; o papel anterior é apagado do Supabase ao trocar. Máximo 10 MB. Voltar pro papel padrão ainda não funciona na TV — por enquanto, troque por outra imagem.</div></section>
 
 <section class="card" data-tela="mais"><h2><span class="icone">⚙️</span>Configurações</h2>
 <label class="rotulo" for="volumeCampainha">🔊 Volume da campainha: <span id="volumeValor">70%</span></label>
@@ -218,7 +226,26 @@ document.getElementById('btnAbrirManual').onclick=function(){
   comando('abrir_app',{pacote:p},document.getElementById('msgApp'));
 };
 
-// ===== Foto temporária =====
+// ===== Foto temporária / papel de parede =====
+// Upload seguro via Edge Function upload-tv: o bucket é privado e a
+// chave pública não escreve nele; a função valida a imagem, sobe com
+// service role, gera URL assinada e grava o comando {url} que a TV v5
+// executa. Foto expira em 1 dia; papel não expira e o anterior é
+// apagado ao trocar. Sem insert direto nem upload direto no bucket.
+function enviarImagemTv(tipo,arquivo,el,textoOk){
+  if(arquivo.size>10*1024*1024){ el.textContent='Imagem grande demais (máximo 10 MB) 😢'; return; }
+  el.textContent='Enviando a imagem…';
+  fetch(SUPABASE_URL+'/functions/v1/upload-tv?tipo='+tipo,{
+    method:'POST',
+    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':arquivo.type||'application/octet-stream'},
+    body:arquivo
+  }).then(function(r){
+    if(r.ok){ el.textContent=textoOk; return; }
+    return r.json().catch(function(){ return {}; }).then(function(j){
+      el.textContent='Não consegui enviar: '+(j.erro||('erro '+r.status))+' 😢';
+    });
+  }).catch(function(){ el.textContent='Sem internet pra enviar 😢'; });
+}
 var fotoEscolhida=null;
 document.getElementById('fotoArquivo').onchange=function(e){
   fotoEscolhida=e.target.files[0]||null;
@@ -229,19 +256,29 @@ document.getElementById('fotoArquivo').onchange=function(e){
 document.getElementById('btnFoto').onclick=function(){
   var el=document.getElementById('msgFoto');
   if(!fotoEscolhida){ el.textContent='Escolha uma foto primeiro 🖼️'; return; }
-  el.textContent='Enviando a foto…';
-  var nome='foto-'+Date.now()+'-'+fotoEscolhida.name.replace(/[^\w.\-]/g,'_');
-  fetch(SUPABASE_URL+'/storage/v1/object/fotos-tv-temporarias/'+nome,{
-    method:'POST',
-    headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':fotoEscolhida.type||'image/jpeg'},
-    body:fotoEscolhida
-  }).then(function(r){
-    if(!r.ok) throw new Error('upload '+r.status);
-    comando('foto',{caminho:nome,bucket:'fotos-tv-temporarias'},el);
-  }).catch(function(){
-    el.textContent='O envio da foto ainda não está liberado no Supabase — fica pronto junto da compilação de amanhã ⏳';
-  });
+  enviarImagemTv('foto',fotoEscolhida,el,'Enviado! A foto aparece na TV 💙');
 };
+
+// ===== Papel de parede da TV =====
+var papelEscolhido=null;
+document.getElementById('papelArquivo').onchange=function(e){
+  papelEscolhido=e.target.files[0]||null;
+  var img=document.getElementById('papelPreview');
+  if(papelEscolhido){ img.src=URL.createObjectURL(papelEscolhido); img.style.display='block'; }
+  else img.style.display='none';
+};
+document.getElementById('btnPapel').onclick=function(){
+  var el=document.getElementById('msgPapel');
+  if(!papelEscolhido){ el.textContent='Escolha uma imagem primeiro 🌆'; return; }
+  enviarImagemTv('papel_parede',papelEscolhido,el,'Enviado! A TV troca o papel de parede 💙');
+};
+// O launcher v5 ainda não aceita "voltar pro padrão" (só comando com
+// url); o servidor recusa esse pedido, então nem enviamos.
+document.getElementById('btnPapelPadrao').onclick=function(){
+  document.getElementById('msgPapel').textContent=
+    'Voltar pro padrão ainda não funciona na TV — troca por outra imagem por enquanto 🌆';
+};
+
 
 var ultimoStatus=null;
 function mostrarStatus(row){

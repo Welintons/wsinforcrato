@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Nome provisorio: confirmar com o Wellington antes de compilar. -->
+    <string name="app_name">Painel do Dante</string>
+</resources>

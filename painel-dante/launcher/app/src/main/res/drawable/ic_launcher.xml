@@ -1,0 +1,36 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- Painel do Dante: icone e a Luna (cabelo prateado, orelhinhas e rabinho azuis, olhos azuis) -->
+    <path android:fillColor="#12275E"
+        android:pathData="M0,0h108v108h-108z"/>
+    <!-- orelhinhas azuis -->
+    <path android:fillColor="#009DDC"
+        android:pathData="M28,34 L22,12 L44,24 Z"/>
+    <path android:fillColor="#009DDC"
+        android:pathData="M80,34 L86,12 L64,24 Z"/>
+    <!-- cabelo prateado -->
+    <path android:fillColor="#E8EDF2"
+        android:pathData="M54,18 C34,18 24,34 25,56 C26,74 22,90 18,100 L34,100 C32,86 34,72 36,62 L72,62 C74,72 76,86 74,100 L90,100 C86,90 82,74 83,56 C84,34 74,18 54,18 Z"/>
+    <!-- rosto -->
+    <path android:fillColor="#FFE3D3"
+        android:pathData="M54,34 C42,34 35,44 35,56 C35,70 43,80 54,80 C65,80 73,70 73,56 C73,44 66,34 54,34 Z"/>
+    <!-- franja prateada -->
+    <path android:fillColor="#E8EDF2"
+        android:pathData="M35,52 C36,38 44,30 54,30 C64,30 72,38 73,52 C68,44 64,48 60,42 C56,48 52,42 48,48 C44,42 40,46 35,52 Z"/>
+    <!-- olhos azuis -->
+    <path android:fillColor="#0077C8"
+        android:pathData="M43,58 m-4.5,0 a4.5,6 0 1,0 9,0 a4.5,6 0 1,0 -9,0"/>
+    <path android:fillColor="#0077C8"
+        android:pathData="M65,58 m-4.5,0 a4.5,6 0 1,0 9,0 a4.5,6 0 1,0 -9,0"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M44.5,55.5 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M66.5,55.5 m-1.6,0 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0"/>
+    <!-- boquinha -->
+    <path android:strokeColor="#D96A7B" android:strokeWidth="2"
+        android:pathData="M49,70 Q54,74 59,70"/>
+    <!-- rabinho azul -->
+    <path android:strokeColor="#009DDC" android:strokeWidth="6"
+        android:pathData="M84,96 C96,92 98,78 90,72"/>
+</vector>

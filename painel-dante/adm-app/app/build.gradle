@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+
+// Painel adm do Painel do Dante como APK de celular (decisao do Wellington,
+// madrugada de 22/12/2026: "o painel ADM vai nascer APK").
+// Espelha o Gradle do launcher (AGP 8.5.2, compileSdk 34), sem leanback,
+// sem HOME, sem media3: e so WebView + ponte nativa minima, zero dependencia.
+android {
+    namespace 'br.com.paineldante.adm'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'br.com.paineldante.adm'
+        minSdk 21
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17; encoding 'UTF-8' }
+}

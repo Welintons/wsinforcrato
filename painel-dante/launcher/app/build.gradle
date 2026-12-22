@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' }
+
+// Ícones PNG moram no repo como texto base64 (icones-b64/*.b64);
+// o build decodifica pros recursos de verdade.
+def iconesGerados = file("$buildDir/generated/res/icones")
+tasks.register('gerarIcones') {
+    def origem = file('src/main/icones-b64')
+    inputs.dir(origem)
+    outputs.dir(iconesGerados)
+    doLast {
+        origem.listFiles().findAll { it.name.endsWith('.png.b64') }.each { arquivo ->
+            def nome = arquivo.name.replace('.png.b64', '')
+            // mipmap-mdpi-ic_launcher -> mipmap-mdpi/ic_launcher.png
+            // drawable-tv_banner       -> drawable/tv_banner.png
+            def m = nome =~ /^(mipmap-[^-]+|drawable)-(.+)$/
+            def destino = new File(iconesGerados, "${m[0][1]}/${m[0][2]}.png")
+            destino.parentFile.mkdirs()
+            destino.bytes = java.util.Base64.decoder.decode(arquivo.text.replaceAll(/\s/, ''))
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn 'gerarIcones' }
+tasks.configureEach {
+    if (name.startsWith('merge') && name.endsWith('Resources')) dependsOn 'gerarIcones'
+    if (name.startsWith('process') && name.endsWith('Resources')) dependsOn 'gerarIcones'
+    if (name.startsWith('package') && name.endsWith('Resources')) dependsOn 'gerarIcones'
+}
+
+android {
+    namespace 'br.com.painelluna'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'br.com.painelluna'
+        minSdk 21
+        targetSdk 34
+        versionCode 13
+        versionName '5.0'
+    }
+    sourceSets { main { res.srcDirs = ['src/main/res', iconesGerados] } }
+    // v5.0 leve: assets vão direto (index.html + sons puros da campainha
+    // interna em assets/sons/). Sem ExoPlayer/media3, sem mini apps,
+    // sem desugar (java.time saiu do código).
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17; encoding 'UTF-8' }
+}
+
+dependencies {
+}
