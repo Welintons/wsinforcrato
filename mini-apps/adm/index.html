@@ -31,6 +31,7 @@ select,input{width:100%;padding:14px;border-radius:16px;border:2px solid rgba(25
 <button id="btnRecado" class="alt">Mostrar na TV</button>
 <div id="msgRecado" class="ok"></div></div>
 <div class="rodape">Feito com carinho pela Luna 🌙</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 var SUPABASE_URL='https://vaskkqtlqpljmbujyoaq.supabase.co', SUPABASE_KEY='sb_publishable_SzRyhnB5McL_HI9wakVxmA_TH6gtlrq';
 function sb(caminho, metodo, corpo){
@@ -49,14 +50,26 @@ document.getElementById('btnRecado').onclick=function(){
   var t=document.getElementById('recado').value.trim(); if(!t)return;
   comando('recado',{texto:t},document.getElementById('msgRecado'));
 };
-function status(){
-  sb('/rest/v1/status_tv?select=ultimo_sinal,versao&id=eq.1','GET').then(function(r){return r.json();})
-  .then(function(rows){
-    var el=document.getElementById('statusTv');
-    if(!rows.length){el.textContent='TV ainda não mandou sinal.';return;}
-    var quando=new Date(rows[0].ultimo_sinal), seg=(Date.now()-quando.getTime())/1000;
-    el.innerHTML='<span class="pill">'+(seg<180?'🟢 TV ligada':'🔴 TV desligada ou sem sinal')+'</span><br>Último sinal: '+quando.toLocaleString('pt-BR')+' • Painel v'+(rows[0].versao||'?');
-  }).catch(function(){document.getElementById('statusTv').textContent='Sem conexão pra consultar 😢';});
+var ultimoStatus=null;
+function mostrarStatus(row){
+  ultimoStatus=row;
+  var el=document.getElementById('statusTv');
+  if(!row){el.textContent='TV ainda não mandou sinal.';return;}
+  var quando=new Date(row.ultimo_sinal), seg=(Date.now()-quando.getTime())/1000;
+  el.innerHTML='<span class="pill">'+(seg<180?'🟢 TV ligada':'🔴 TV desligada ou sem sinal')+'</span><br>Último sinal: '+quando.toLocaleString('pt-BR')+' • Painel v'+(row.versao||'?');
 }
-status(); setInterval(status,30000);
+// Leitura inicial uma vez; depois o Realtime avisa (sem polling).
+sb('/rest/v1/status_tv?select=ultimo_sinal,versao&id=eq.1','GET').then(function(r){return r.json();})
+.then(function(rows){ mostrarStatus(rows.length?rows[0]:null); })
+.catch(function(){document.getElementById('statusTv').textContent='Sem conexão pra consultar 😢';});
+try{
+  var cliente=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  cliente.channel('status-tv-adm')
+    .on('postgres_changes',{event:'*',schema:'public',table:'status_tv'},function(payload){
+      if(payload.new && payload.new.ultimo_sinal) mostrarStatus(payload.new);
+    })
+    .subscribe();
+}catch(e){}
+// Só redesenha a idade do sinal (sem rede), pra virar "desligada" sozinho.
+setInterval(function(){ if(ultimoStatus) mostrarStatus(ultimoStatus); },15000);
 </script></body></html>
