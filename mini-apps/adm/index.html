@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel ADM — Painel do Dante</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#0b1e3a;color:#fff;padding:20px}
+h1{font-size:24px;margin:0 0 4px}.sub{color:#9fc7e8;margin-bottom:18px}
+.card{background:#123056;border:1px solid #1e4a7a;border-radius:16px;padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:18px;color:#7fd0ff}
+button{background:#009ddc;color:#fff;border:0;border-radius:10px;padding:14px 18px;font-size:16px;width:100%;margin-bottom:10px}
+button.alt{background:#1e4a7a}select,input{width:100%;padding:12px;border-radius:10px;border:1px solid #1e4a7a;background:#0b1e3a;color:#fff;margin-bottom:10px;font-size:16px}
+.ok{color:#7fe8a8;font-size:14px}.erro{color:#ffb3b3;font-size:14px}
+</style></head><body>
+<h1>Painel ADM — Painel do Dante</h1>
+<div class="sub">Controle da TV pelo celular · Crato, CE</div>
+<div class="card"><h2>📺 TV</h2><div id="statusTv" class="ok">Consultando…</div></div>
+<div class="card"><h2>🔔 Campainha</h2>
+<select id="som"><option value="dingdong">Som: ding-dong clássico</option><option value="voz-luna">Som: voz da Luna</option></select>
+<button id="btnCampainha">Tocar campainha</button>
+<div id="msgCampainha" class="ok"></div></div>
+<div class="card"><h2>📝 Recado na TV</h2>
+<input id="recado" placeholder="Ex.: Janta pronta, vem comer!">
+<button id="btnRecado" class="alt">Mostrar na TV</button>
+<div id="msgRecado" class="ok"></div></div>
+<script>
+var SUPABASE_URL='https://vaskkqtlqpljmbujyoaq.supabase.co', SUPABASE_KEY='sb_publishable_SzRyhnB5McL_HI9wakVxmA_TH6gtlrq';
+function sb(caminho, metodo, corpo){
+  return fetch(SUPABASE_URL+caminho,{method:metodo,headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:corpo?JSON.stringify(corpo):undefined});
+}
+function comando(tipo,dados,el){
+  el.textContent='Enviando…';
+  sb('/rest/v1/comandos_tv','POST',{tipo:tipo,dados:dados}).then(function(r){
+    el.textContent=r.ok?'Enviado! A TV recebe em segundos.':'Erro ao enviar ('+r.status+')';
+  }).catch(function(){ el.textContent='Sem internet pra enviar.'; });
+}
+document.getElementById('btnCampainha').onclick=function(){
+  comando('campainha',{som:document.getElementById('som').value},document.getElementById('msgCampainha'));
+};
+document.getElementById('btnRecado').onclick=function(){
+  var t=document.getElementById('recado').value.trim(); if(!t)return;
+  comando('recado',{texto:t},document.getElementById('msgRecado'));
+};
+function status(){
+  sb('/rest/v1/status_tv?select=ultimo_sinal,versao&id=eq.1','GET').then(function(r){return r.json();})
+  .then(function(rows){
+    var el=document.getElementById('statusTv');
+    if(!rows.length){el.textContent='TV ainda não mandou sinal.';return;}
+    var quando=new Date(rows[0].ultimo_sinal), seg=(Date.now()-quando.getTime())/1000;
+    el.textContent=(seg<180?'🟢 TV ligada':'🔴 TV desligada ou sem sinal')+' • último sinal '+quando.toLocaleString('pt-BR')+' • v'+(rows[0].versao||'?');
+  }).catch(function(){document.getElementById('statusTv').textContent='Sem conexão pra consultar.';});
+}
+status(); setInterval(status,30000);
+</script></body></html>

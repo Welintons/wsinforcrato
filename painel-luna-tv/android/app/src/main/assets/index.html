@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel Luna TV</title>
+<title>Painel do Dante</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { width: 100%; height: 100%; }
@@ -152,13 +152,28 @@
   #modalCamera h2 { margin: 0 0 2vh; font-size: 3.2vh; color: #123056; }
   .versao { position: fixed; top: 1.4vh; left: 4vw; color: rgba(36,80,126,.75);
            font-size: 1.7vh; font-weight: bold; }
+
+  .linhaBotoes { display: flex; gap: 1vw; flex-wrap: wrap; margin: 1vh 0; }
+  .linhaBotoes .botao { flex: 0 1 auto; }
+  .chips { display: flex; gap: .6vw; flex-wrap: wrap; margin: 1vh 0; max-height: 16vh; overflow-y: auto; }
+  .chip { background: rgba(0,157,220,.12); border: 3px solid transparent; border-radius: 999px;
+          padding: .7vh 1.2vw; font-size: 2vh; font-weight: bold; color: #0d2a4d; }
+  .chip:focus, .chip.ativa { border-color: #009ddc; background: #fff; }
+  #iptvBusca { width: 100%; padding: 1.2vh 1vw; border-radius: 12px; border: 3px solid #bcd8ee;
+               font-size: 2.2vh; margin: 1vh 0; }
+  #iptvMini { position: fixed; right: 3vw; bottom: 3vh; width: 34vw; z-index: 5;
+              background: rgba(6,24,46,.95); border: 3px solid #009ddc; border-radius: 16px; padding: 1.2vh 1vw; }
+  #iptvVideoArea { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 10px; }
+  #iptvMiniTitulo { color: #fff; font-size: 2.1vh; font-weight: bold; margin: .8vh 0; }
+  .lojaVazia { text-align: center; padding: 3vh 2vw; }
+  .lojaVazia img { width: 26vh; height: 26vh; border-radius: 24px; }
 </style>
 </head>
 <body>
-<div class="versao">Painel Luna TV v3.3</div>
+<div class="versao">Painel do Dante v4.0</div>
 <header>
   <div>
-    <h1>Painel <span>Luna</span> TV</h1>
+    <h1>Painel do <span>Dante</span></h1>
     <div class="sub">Casa do Dante 💙 Crato e região</div>
   </div>
   <div id="relogio">
@@ -167,11 +182,6 @@
     <div id="clima">Clima de Crato: carregando…</div>
   </div>
 </header>
-
-<div id="cameraMini" class="focavel" tabindex="0">
-  <div id="cameraVideoArea"><span id="cameraEstado">📹 Câmera<br>configurar</span></div>
-  <div id="cameraRotulo">Câmera — OK pra configurar</div>
-</div>
 
 <section id="inteligenteCard">
   <h2>🧠 Área inteligente</h2>
@@ -198,11 +208,11 @@
   <div class="modulo focavel" tabindex="0" data-modulo="radio">
     <div class="icone">📻</div><div class="nome">Rádio</div><div class="detalhe" id="detalheRadio">Crato e Juazeiro ao vivo</div>
   </div>
-  <div class="modulo focavel" tabindex="0" data-modulo="camera">
-    <div class="icone">📹</div><div class="nome">Câmera</div><div class="detalhe" id="detalheCamera">configurar</div>
+  <div class="modulo focavel" tabindex="0" data-modulo="iptv">
+    <div class="icone">🎬</div><div class="nome">IPTV</div><div class="detalhe">canais, filmes e séries</div>
   </div>
-  <div class="modulo focavel" tabindex="0" data-modulo="anime">
-    <div class="icone">🎌</div><div class="nome">Anime</div><div class="detalhe">temporada atual</div>
+  <div class="modulo focavel" tabindex="0" data-modulo="miniapps">
+    <div class="icone">🧩</div><div class="nome">Mini Apps</div><div class="detalhe">loja e instalados</div>
   </div>
 </nav>
 
@@ -246,82 +256,86 @@
   </div>
 </div>
 
-<!-- Câmera: configuração -->
-<div class="overlay" id="overlay-camera">
-  <div class="cabecalho"><h2>📹 Câmera local</h2><div class="fecharDica">Voltar fecha</div></div>
+
+<!-- IPTV completo dentro do launcher -->
+<div class="overlay" id="overlay-iptv">
+  <div class="cabecalho"><h2>🎬 IPTV</h2><div class="fecharDica">Voltar fecha • segurar OK favorita</div></div>
   <div class="conteudo">
-    <div class="botao focavel" tabindex="0" id="btnBuscarCamera">🔍 Buscar câmeras na rede</div>
-    <div id="cameraBuscaStatus" class="linha"></div>
-    <div id="cameraAchadas"></div>
-    <h3>Configuração manual</h3>
-    <div class="camposLinha">
-      <div class="campo"><label>IP da câmera</label>
-        <input id="camIp" class="focavel" type="text" placeholder="192.168.0.10" autocomplete="off"></div>
-      <div class="campo"><label>Porta RTSP</label>
-        <input id="camPorta" class="focavel" type="text" placeholder="554" autocomplete="off"></div>
+    <div id="iptvLogin" style="display:none">
+      <div class="linha">Entre uma vez: usuário e senha ficam salvos só nesta TV.</div>
+      <div class="camposLinha">
+        <div class="campo"><label>Usuário</label><input id="iptvUsuario" class="focavel" type="text" autocomplete="off"></div>
+        <div class="campo"><label>Senha</label><input id="iptvSenha" class="focavel" type="password" autocomplete="off"></div>
+      </div>
+      <div class="botao focavel" tabindex="0" id="btnIptvEntrar">Entrar</div>
     </div>
-    <div class="camposLinha">
-      <div class="campo"><label>Usuário</label>
-        <input id="camUsuario" class="focavel" type="text" placeholder="admin" autocomplete="off"></div>
-      <div class="campo"><label>Senha</label>
-        <input id="camSenha" class="focavel" type="password" placeholder="senha da câmera" autocomplete="off"></div>
+    <div id="iptvPrincipal" style="display:none">
+      <div class="linhaBotoes" id="iptvAbas">
+        <div class="botao focavel" tabindex="0" data-aba="live">📺 Ao vivo</div>
+        <div class="botao focavel" tabindex="0" data-aba="movies">🎬 Filmes</div>
+        <div class="botao focavel" tabindex="0" data-aba="series">🍿 Séries</div>
+        <div class="botao focavel" tabindex="0" data-aba="favs">⭐ Favoritos</div>
+        <div class="botao focavel" tabindex="0" id="btnIptvContinuar" style="display:none">▶ Continuar assistindo</div>
+      </div>
+      <input id="iptvBusca" class="focavel" type="text" placeholder="Buscar…" autocomplete="off">
+      <div class="chips" id="iptvCategorias"></div>
+      <div class="linha" id="iptvStatus">Carregando…</div>
+      <div class="grade" id="iptvGrade"></div>
+      <div id="iptvEpisodios"></div>
     </div>
-    <h3>Qualidade / resolução do vídeo</h3>
-    <div class="opcaoStream focavel" tabindex="0" data-stream="0">🎬 Principal (stream 0)
-      <small>Imagem maior e mais detalhada. Pode não abrir em TV fraca.</small></div>
-    <div class="opcaoStream focavel" tabindex="0" data-stream="1">📺 Secundário (stream 1) — recomendado
-      <small>Vídeo leve, ideal pro mini player. É o que a maioria das TVs aguenta.</small></div>
-    <div class="opcaoStream focavel" tabindex="0" data-stream="2">🪶 Extra leve (stream 2)
-      <small>Só se a sua câmera tiver esse terceiro vídeo. O mais leve de todos.</small></div>
-    <div class="dicaCard">O mini player usa o vídeo leve. Em tela cheia, tenta a qualidade escolhida aqui.
-      Se a TV não aguentar, troco sozinha pro vídeo mais leve e aviso na tela.
-      Padrão RTSP fixo da sua câmera: rtsp://IP:554/user=USUÁRIO_password=SENHA_channel=0_stream=QUALIDADE&amp;onvif=0.sdp?real_stream</div>
-    <div id="cameraStatus"></div>
-    <div id="cameraDiagnostico"></div>
-    <div class="botao focavel" tabindex="0" id="btnTestarCamera">🧪 Testar conexão</div>
-    <div class="botao focavel" tabindex="0" id="btnSalvarCamera">💾 Salvar e conectar</div>
-    <div class="botao perigo focavel" tabindex="0" id="btnRemoverCamera">🗑 Remover câmera</div>
-    <div class="dicaCard">A configuração fica salva só nesta TV. Nada vai pro aplicativo nem pra internet.</div>
+    <div id="iptvErro" style="display:none;text-align:center;padding:4vh 2vw">
+      <div style="font-size:9vh">📡</div>
+      <h2 style="color:#123056">O servidor caiu ou não respondeu</h2>
+      <div class="linha">Sem tela feia: espera um pouquinho e tenta de novo.</div>
+      <div class="botao focavel" tabindex="0" id="btnIptvRecarregar2">🔄 Recarregar</div>
+    </div>
+  </div>
+  <div id="iptvMini" style="display:none">
+    <div id="iptvVideoArea"></div>
+    <div id="iptvMiniTitulo"></div>
+    <div class="linhaBotoes">
+      <div class="botao focavel" tabindex="0" id="btnIptvReload">🔄 Recarregar</div>
+      <div class="botao focavel" tabindex="0" id="btnIptvParar">⏹ Parar</div>
+      <div class="botao focavel" tabindex="0" id="btnIptvCheia">⛶ Tela cheia</div>
+    </div>
   </div>
 </div>
 
-<!-- Anime -->
-<div class="overlay" id="overlay-anime">
-  <div class="cabecalho"><h2>🎌 Notícias de anime</h2><div class="fecharDica">Voltar fecha</div></div>
-  <div class="conteudo"><div id="animes"><div class="linha">Carregando…</div></div></div>
+<!-- Mini Apps: instalados locais (offline) + loja em tela cheia -->
+<div class="overlay" id="overlay-miniapps">
+  <div class="cabecalho"><h2>🧩 Mini Apps</h2><div class="fecharDica">Voltar fecha • rodam offline, dentro do painel</div></div>
+  <div class="conteudo">
+    <div class="linhaBotoes">
+      <div class="botao focavel" tabindex="0" id="btnAbrirLoja">🛍 Loja de Mini Apps</div>
+      <div class="botao focavel" tabindex="0" id="btnWakelock">🔋 Wakelock: desligado</div>
+      <div class="botao focavel" tabindex="0" id="btnApagarTela">🌙 Apagar só a tela</div>
+    </div>
+    <h3>Instalados nesta TV</h3>
+    <div class="grade" id="miniInstalados"></div>
+    <div id="miniCampainha" style="display:none">
+      <h3>🔔 Campainha</h3>
+      <div class="linha">Quando o Wellington mandar do celular, a TV toca e mostra o aviso, mesmo com outro app aberto.</div>
+      <div class="linhaBotoes">
+        <div class="botao focavel" tabindex="0" data-som="dingdong">Som: ding-dong</div>
+        <div class="botao focavel" tabindex="0" data-som="voz-luna">Som: voz da Luna</div>
+        <div class="botao focavel" tabindex="0" id="btnTestarCampainha">▶ Testar</div>
+      </div>
+      <div class="linha" id="campainhaStatus"></div>
+    </div>
+  </div>
 </div>
 
-<!-- Modal: usuário/senha e depois a qualidade, da câmera encontrada na busca -->
-<div id="modalCamera">
-  <div class="caixaModal">
-    <div id="modalCameraPassoLogin">
-      <h2 id="modalCameraTitulo">📹 Câmera</h2>
-      <div class="campo"><label>Usuário</label>
-        <input id="modalCamUsuario" class="focavel" type="text" placeholder="admin" autocomplete="off"></div>
-      <div class="campo"><label>Senha</label>
-        <input id="modalCamSenha" class="focavel" type="password" placeholder="senha da câmera" autocomplete="off"></div>
-      <div class="botao focavel" tabindex="0" id="btnModalCameraConfirmar">Continuar ➜</div>
-      <div class="botao focavel" tabindex="0" id="btnModalCameraCancelar">Cancelar</div>
-      <div class="dicaCard">IP já veio da busca. Usuário e senha ficam salvos só nesta TV.</div>
-    </div>
-    <div id="modalCameraPassoStream" style="display:none">
-      <h2>🎬 Qual qualidade você quer?</h2>
-      <div class="opcaoStream focavel" tabindex="0" data-stream="0">🎬 Principal (stream 0)
-        <small>Imagem maior e mais detalhada. Pode não abrir em TV fraca.</small></div>
-      <div class="opcaoStream focavel" tabindex="0" data-stream="1">📺 Secundário (stream 1) — recomendado
-        <small>Vídeo leve, ideal pro mini player. É o que a maioria das TVs aguenta.</small></div>
-      <div class="opcaoStream focavel" tabindex="0" data-stream="2">🪶 Extra leve (stream 2)
-        <small>Só se a sua câmera tiver esse terceiro vídeo. O mais leve de todos.</small></div>
-      <div class="dicaCard">Aperte OK na qualidade: salvo e conecto. Se a TV não aguentar,
-        troco sozinha pro vídeo mais leve e aviso na tela.</div>
-      <div class="botao focavel" tabindex="0" id="btnModalCameraVoltarLogin">⬅ Voltar pro login</div>
-    </div>
+<!-- Loja: tela cheia dentro do launcher, local/offline -->
+<div class="overlay" id="overlay-loja">
+  <div class="cabecalho"><h2>🛍 Loja de Mini Apps</h2><div class="fecharDica">Voltar fecha a loja</div></div>
+  <div class="conteudo">
+    <div id="lojaConteudo"><div class="linha">Carregando catálogo…</div></div>
   </div>
 </div>
 
 <div id="modal">
   <div class="caixaModal">
-    <p>Sair do Painel Luna TV?</p>
+    <p>Sair do Painel do Dante?</p>
     <button id="btnFicar" class="focavel">Ficar</button>
     <button id="btnSair" class="focavel">Sair</button>
   </div>
@@ -388,6 +402,7 @@ function ligarAtivacao(el, fn, aoSegurar){
   var ultimo = 0, timer = null, segurou = false, ultimoKey = 0;
   function ativar(){
     var agora = Date.now();
+    if (agora < travaAte) return; // clique eco do OK que abriu o módulo
     if (agora - ultimo < 600) return;
     ultimo = agora;
     fn(el);
@@ -416,19 +431,22 @@ function ligarAtivacao(el, fn, aoSegurar){
 }
 
 // ---- Módulos / overlays ----
-var moduloAberto = null, ultimoBotaoModulo = null;
+var moduloAberto = null, ultimoBotaoModulo = null, travaAte = 0;
 function abrirModulo(nome, botao){
   fecharModulo(true);
+  travaAte = Date.now() + 900;
   moduloAberto = nome;
   ultimoBotaoModulo = botao || document.querySelector('.modulo[data-modulo="' + nome + '"]');
   var overlay = document.getElementById('overlay-' + nome);
   overlay.classList.add('aberto');
-  if (window.LunaTV && LunaTV.cameraMiniVisivel) LunaTV.cameraMiniVisivel(false);
   if (nome === 'pedemeia') carregarPe();
+  if (nome === 'iptv') abrirIptv();
+  if (nome === 'miniapps') desenharMiniApps();
+  if (nome === 'loja') abrirLoja();
   if (nome === 'radio' && !radioCarregada) { radioCarregada = true; carregarEstacoes(); }
   var alvo = overlay.querySelector('.estacao.tocando') ||
              overlay.querySelector('.focavel, .app, .estacao, input, select');
-  if (alvo) alvo.focus();
+  if (alvo) setTimeout(function(){ alvo.focus(); }, 350);
 }
 function fecharModulo(semFoco){
   if (!moduloAberto) return;
@@ -441,8 +459,6 @@ function fecharModulo(semFoco){
     document.getElementById('despensa').innerHTML = '<div class="linha">Carregando…</div>';
   }
   moduloAberto = null;
-  if (window.LunaTV && LunaTV.cameraMiniVisivel) LunaTV.cameraMiniVisivel(true);
-  posicionarCamera();
   if (!semFoco && ultimoBotaoModulo) ultimoBotaoModulo.focus();
 }
 document.querySelectorAll('.modulo').forEach(function(el){
@@ -493,7 +509,7 @@ function carregarPe(){
       document.getElementById('despensa').innerHTML = '<div class="linha alerta">Sem conexão</div>';
   });
 }
-setInterval(function(){ if (moduloAberto === 'pedemeia') carregarPe(); }, 30*1000);
+setInterval(function(){ if (moduloAberto === 'pedemeia') carregarPe(); }, 10*1000);
 
 // ---- Rádio da Luna: player interno, só os JSONs do repo Welintons/Radio ----
 var RADIO_BASE = 'https://welintons.github.io/Radio/';
@@ -622,25 +638,6 @@ function inteligente(){
 }
 inteligente(); setInterval(inteligente, 5*60*1000);
 
-// ---- Notícias de anime (Jikan/MyAnimeList, sem chave) ----
-function animes(){
-  fetch('https://api.jikan.moe/v4/seasons/now?limit=8')
-    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function(j){
-      var lista = (j.data || []).slice(0, 8);
-      document.getElementById('animes').innerHTML = lista.length ? lista.map(function(a){
-        var titulo = a.title_english || a.title || 'Anime';
-        var nota = a.score ? ' ⭐ ' + a.score : '';
-        return '<div class="linha">• ' + esc(titulo) + nota + '</div>';
-      }).join('') + '<div class="dicaCard">Em exibição nesta temporada</div>'
-      : '<div class="linha">Sem novidades agora</div>';
-    })
-    .catch(function(){
-      document.getElementById('animes').innerHTML =
-        '<div class="linha">Notícias de anime indisponíveis offline 🎌</div>';
-    });
-}
-animes(); setInterval(animes, 60*60*1000);
 
 // ---- Apps (moram dentro do botão Apps; favoritos também na tela inicial) ----
 var todosApps = [];
@@ -684,371 +681,16 @@ function desenharApps(){
 }
 desenharApps();
 
-// ---- Câmera local: só o padrão RTSP XMEye/XM do Wellington ----
-// rtsp://<IP>:554/user=<USUARIO>_password=<SENHA>_channel=0_stream=<0|1|2>&onvif=0.sdp?real_stream
-// stream 0 = principal (imagem maior), 1 = secundário (leve), 2 = extra leve (se a câmera tiver).
-// Config digitada na TV e salva só nela (localStorage). Nenhuma credencial no APK.
-var cameraConfig = null;
-try { cameraConfig = JSON.parse(localStorage.getItem('cameraConfig') || 'null'); } catch(e) {}
-var cameraCheia = false, cameraTocando = false;
-var cameraTentativa = null;   // {cfg, streamEscolhido, streamTentado, contexto, fallbackDe, aviso}
-var cameraTestando = false;   // true = só salva se conectar
-var cameraModalIp = null, cameraModalPorta = 554;
-var cameraStreamAtual = null; // stream que está tocando agora
-var cameraTentativaId = 0;    // ignora erro/sucesso de tentativa antiga
-var cameraStreamForm = 1;     // qualidade escolhida no formulário (padrão: leve)
-var NOMES_STREAM = ['principal (stream 0)', 'secundário leve (stream 1)', 'extra leve (stream 2)'];
-
-function streamValido(s){
-  s = parseInt(s, 10);
-  return (s === 0 || s === 1 || s === 2) ? s : 1;
-}
-function streamEscolhido(cfg){
-  // Config antiga (v3.2) não tinha escolha: começa pelo leve, que a TV aguenta.
-  return cfg && cfg.stream !== undefined && cfg.stream !== null ? streamValido(cfg.stream) : 1;
-}
-function streamMini(cfg){
-  // Mini player prefere o vídeo leve; tela cheia tenta o escolhido.
-  return Math.min(streamEscolhido(cfg), 1) === 0 ? 1 : streamEscolhido(cfg);
-}
-function urlCamera(cfg, stream){
-  if (!cfg || !cfg.ip) return null;
-  return 'rtsp://' + cfg.ip + ':' + (cfg.porta || 554) +
-    '/user=' + encodeURIComponent(cfg.usuario || '') +
-    '_password=' + encodeURIComponent(cfg.senha || '') +
-    '_channel=0_stream=' + streamValido(stream) + '&onvif=0.sdp?real_stream';
-}
-function urlCameraMascarada(cfg, stream){
-  var url = urlCamera(cfg, stream);
-  if (!url) return '';
-  return url.replace(/_password=[^_]*_channel=/, '_password=••••_channel=');
-}
-function diagnosticoCamera(texto){
-  var el = document.getElementById('cameraDiagnostico');
-  el.textContent = texto || '';
-  el.style.display = texto ? 'block' : 'none';
-}
-function posicionarCamera(){
-  if (!window.LunaTV || !LunaTV.cameraArea) return;
-  var r = document.getElementById('cameraVideoArea').getBoundingClientRect();
-  LunaTV.cameraArea(r.left, r.top, r.width, r.height, window.innerWidth, window.innerHeight);
-}
-function estadoCamera(texto, rotulo, detalhe){
-  document.getElementById('cameraEstado').innerHTML = texto;
-  if (rotulo) document.getElementById('cameraRotulo').textContent = rotulo;
-  if (detalhe) document.getElementById('detalheCamera').textContent = detalhe;
-}
-function marcarStreamForm(stream){
-  cameraStreamForm = streamValido(stream);
-  document.querySelectorAll('#overlay-camera .opcaoStream').forEach(function(el){
-    el.classList.toggle('selecionado',
-      parseInt(el.getAttribute('data-stream'), 10) === cameraStreamForm);
-  });
-}
-document.querySelectorAll('#overlay-camera .opcaoStream').forEach(function(el){
-  ligarAtivacao(el, function(){
-    marcarStreamForm(el.getAttribute('data-stream'));
-    document.getElementById('cameraStatus').textContent =
-      'Qualidade escolhida: ' + NOMES_STREAM[cameraStreamForm] +
-      '. Aperte Testar conexão ou Salvar e conectar.';
-  });
-});
-
-// contexto: 'mini' (leve), 'cheia' (escolhido) ou 'teste' (o que ele escolheu no formulário/modal)
-function conectarCamera(cfg, opcoes){
-  var alvo = cfg || cameraConfig;
-  opcoes = opcoes || {};
-  if (!alvo || !alvo.ip) {
-    estadoCamera('📹 Câmera<br>configurar', 'Câmera — OK pra configurar', 'configurar');
-    return;
-  }
-  var escolhido = opcoes.streamEscolhido !== undefined ?
-    streamValido(opcoes.streamEscolhido) : streamEscolhido(alvo);
-  var contexto = opcoes.contexto || (cameraCheia ? 'cheia' : 'mini');
-  var tentado = opcoes.stream !== undefined ? streamValido(opcoes.stream) :
-    (contexto === 'mini' ? streamMini({stream: escolhido}) : escolhido);
-  var url = urlCamera(alvo, tentado);
-  cameraTentativaId++;
-  cameraTentativa = {
-    id: cameraTentativaId, cfg: alvo, streamEscolhido: escolhido,
-    streamTentado: tentado, contexto: contexto,
-    fallbackDe: opcoes.fallbackDe !== undefined ? opcoes.fallbackDe : null,
-    aviso: opcoes.aviso || ''
-  };
-  cameraTocando = false;
-  estadoCamera('📹 Conectando…',
-    'Câmera ' + alvo.ip + ' — conectando ' + NOMES_STREAM[tentado] + '…', alvo.ip);
-  document.getElementById('cameraStatus').textContent =
-    (cameraTentativa.aviso ? cameraTentativa.aviso + ' ' : '') +
-    '⏳ Conectando na câmera ' + alvo.ip + ' no vídeo ' + NOMES_STREAM[tentado] + '…';
-  diagnosticoCamera((cameraTentativa.aviso ? cameraTentativa.aviso + '\n\n' : '') +
-    'URL tentada (senha escondida):\n' + urlCameraMascarada(alvo, tentado));
-  posicionarCamera();
-  if (window.LunaTV && LunaTV.cameraTocar) LunaTV.cameraTocar(url, cameraTentativaId);
-  else {
-    estadoCamera('📹 Câmera<br>só no app da TV', 'Câmera — abra pelo app na TV', alvo.ip);
-    document.getElementById('cameraStatus').textContent = '⚠️ O vídeo da câmera só toca no app instalado na TV.';
-  }
-}
-window.__cameraTocando = function(id){
-  if (id !== undefined && cameraTentativa && id !== cameraTentativa.id) return;
-  cameraTocando = true;
-  var t = cameraTentativa;
-  var aviso = '';
-  if (t) {
-    cameraStreamAtual = t.streamTentado;
-    // Salva a escolha que funcionou: se houve troca automática, o leve vira a
-    // escolha; no mini com principal escolhido, mantém a escolha pra tela cheia.
-    var salvar = {
-      ip: t.cfg.ip, porta: t.cfg.porta || 554,
-      usuario: t.cfg.usuario || '', senha: t.cfg.senha || '',
-      stream: (t.fallbackDe !== null || t.contexto !== 'mini') ?
-        t.streamTentado : t.streamEscolhido,
-      streamFuncionando: t.streamTentado
-    };
-    cameraConfig = salvar;
-    localStorage.setItem('cameraConfig', JSON.stringify(cameraConfig));
-    preencherFormularioCamera();
-    aviso = t.aviso || '';
-  }
-  cameraTestando = false;
-  estadoCamera('',
-    aviso ? '📹 Ao vivo no vídeo leve — a TV não aguentou o maior' :
-      '📹 Câmera ao vivo — OK tela cheia',
-    'ao vivo');
-  document.getElementById('cameraStatus').textContent =
-    (aviso ? aviso + ' ' : '') +
-    '✅ Câmera conectada e ao vivo no vídeo ' +
-    NOMES_STREAM[cameraStreamAtual === null ? 1 : cameraStreamAtual] + '.';
-  diagnosticoCamera((aviso ? aviso + '\n\n' : '') +
-    'URL conectada (senha escondida):\n' +
-    urlCameraMascarada(cameraConfig, cameraStreamAtual));
-  posicionarCamera();
-};
-function erroDeDecoder(motivo, detalhe, codigo){
-  var texto = ((motivo || '') + ' ' + (detalhe || '')).toLowerCase();
-  return codigo === 4001 || codigo === 4002 || codigo === 4003 || codigo === 4004 ||
-    texto.indexOf('decoder') >= 0 || texto.indexOf('exceeds_capabilities') >= 0 ||
-    texto.indexOf('exceeds capabilities') >= 0 || texto.indexOf('no_exceeds') >= 0 ||
-    texto.indexOf('format_supported=no') >= 0;
-}
-window.__cameraErro = function(motivo, detalhe, codigo, id){
-  if (id !== undefined && cameraTentativa && id !== cameraTentativa.id) return;
-  var t = cameraTentativa;
-  // A TV não aguentou esse vídeo: tenta o próximo mais leve sozinha.
-  if (t && erroDeDecoder(motivo, detalhe, codigo) && t.streamTentado < 2) {
-    var proximo = t.streamTentado + 1;
-    var aviso = '⚠️ A TV não aguentou o vídeo ' + NOMES_STREAM[t.streamTentado] +
-      ' (limitação do decodificador). Troquei pro ' + NOMES_STREAM[proximo] + '.';
-    conectarCamera(t.cfg, {
-      contexto: t.contexto, stream: proximo,
-      streamEscolhido: t.streamEscolhido, fallbackDe: t.streamTentado, aviso: aviso
-    });
-    return;
-  }
-  cameraTocando = false;
-  cameraTestando = false;
-  estadoCamera('⚠️ Câmera<br>sem conexão', 'Câmera — OK pra tentar de novo', 'sem conexão');
-  document.getElementById('cameraStatus').textContent =
-    '❌ Não conectou: ' + (motivo || 'erro desconhecido ao conectar na câmera.');
-  diagnosticoCamera('Motivo: ' + (motivo || 'erro desconhecido') +
-    '\n\nURL tentada (senha escondida):\n' +
-    urlCameraMascarada(t ? t.cfg : cameraConfig, t ? t.streamTentado : streamEscolhido(cameraConfig)) +
-    (detalhe ? '\n\nDetalhe técnico:\n' + detalhe : ''));
-};
-ligarAtivacao(document.getElementById('cameraMini'), function(){
-  if (!cameraConfig) { abrirModulo('camera'); return; }
-  if (!cameraTocando) { conectarCamera(null, {contexto: 'mini'}); return; }
-  cameraCheia = true;
-  if (window.LunaTV && LunaTV.cameraTelaCheia) LunaTV.cameraTelaCheia(true);
-  // Tela cheia tenta a qualidade escolhida (mini estava no leve).
-  if (cameraStreamAtual !== streamEscolhido(cameraConfig)) {
-    conectarCamera(null, {contexto: 'cheia'});
-  }
-});
-
-// Formulário de configuração manual
-function preencherFormularioCamera(){
-  if (!cameraConfig) { marcarStreamForm(cameraStreamForm); return; }
-  document.getElementById('camIp').value = cameraConfig.ip || '';
-  document.getElementById('camPorta').value = cameraConfig.porta || 554;
-  document.getElementById('camUsuario').value = cameraConfig.usuario || '';
-  document.getElementById('camSenha').value = cameraConfig.senha || '';
-  marcarStreamForm(streamEscolhido(cameraConfig));
-}
-preencherFormularioCamera();
-function lerFormularioCamera(){
-  var ip = document.getElementById('camIp').value.trim();
-  var status = document.getElementById('cameraStatus');
-  if (!ip) { status.textContent = '⚠️ Informe o IP da câmera (ou use a busca automática).'; return null; }
-  return {
-    ip: ip,
-    porta: parseInt(document.getElementById('camPorta').value, 10) || 554,
-    usuario: document.getElementById('camUsuario').value.trim(),
-    senha: document.getElementById('camSenha').value,
-    stream: cameraStreamForm
-  };
-}
-ligarAtivacao(document.getElementById('btnTestarCamera'), function(){
-  var cfg = lerFormularioCamera();
-  if (!cfg) return;
-  cameraTestando = true;
-  document.getElementById('cameraStatus').textContent =
-    '🧪 Testando conexão com ' + cfg.ip + ' no vídeo ' + NOMES_STREAM[cfg.stream] + '…';
-  conectarCamera(cfg, {contexto: 'teste', stream: cfg.stream, streamEscolhido: cfg.stream});
-});
-ligarAtivacao(document.getElementById('btnSalvarCamera'), function(){
-  var cfg = lerFormularioCamera();
-  if (!cfg) return;
-  cameraConfig = cfg;
-  localStorage.setItem('cameraConfig', JSON.stringify(cameraConfig));
-  document.getElementById('cameraStatus').textContent = 'Salvo nesta TV. Conectando…';
-  fecharModulo();
-  conectarCamera(cfg, {contexto: 'teste', stream: cfg.stream, streamEscolhido: cfg.stream});
-});
-ligarAtivacao(document.getElementById('btnRemoverCamera'), function(){
-  cameraConfig = null;
-  cameraTentativa = null;
-  cameraStreamAtual = null;
-  cameraTentativaId++;
-  localStorage.removeItem('cameraConfig');
-  if (window.LunaTV && LunaTV.cameraParar) LunaTV.cameraParar();
-  document.getElementById('cameraStatus').textContent = 'Câmera removida desta TV.';
-  diagnosticoCamera('');
-  estadoCamera('📹 Câmera<br>configurar', 'Câmera — OK pra configurar', 'configurar');
-});
-
-// Modal da câmera achada na busca: 1º usuário/senha, depois a qualidade
-function mostrarPassoModalCamera(stream){
-  document.getElementById('modalCameraPassoLogin').style.display = stream ? 'none' : 'block';
-  document.getElementById('modalCameraPassoStream').style.display = stream ? 'block' : 'none';
-}
-function abrirModalCamera(ip, porta){
-  cameraModalIp = ip;
-  cameraModalPorta = porta || 554;
-  document.getElementById('modalCameraTitulo').textContent = '📹 Câmera ' + ip;
-  document.getElementById('modalCamUsuario').value =
-    (cameraConfig && cameraConfig.ip === ip) ? (cameraConfig.usuario || '') : '';
-  document.getElementById('modalCamSenha').value =
-    (cameraConfig && cameraConfig.ip === ip) ? (cameraConfig.senha || '') : '';
-  mostrarPassoModalCamera(false);
-  document.getElementById('modalCamera').style.display = 'flex';
-  document.getElementById('modalCamUsuario').focus();
-}
-function fecharModalCamera(){
-  document.getElementById('modalCamera').style.display = 'none';
-  mostrarPassoModalCamera(false);
-  cameraModalIp = null;
-}
-ligarAtivacao(document.getElementById('btnModalCameraConfirmar'), function(){
-  if (!cameraModalIp) return;
-  // Login preenchido: agora ele escolhe a qualidade/resolução.
-  mostrarPassoModalCamera(true);
-  var recomendado = document.querySelector(
-    '#modalCameraPassoStream .opcaoStream[data-stream="1"]');
-  if (recomendado) recomendado.focus();
-});
-document.querySelectorAll('#modalCameraPassoStream .opcaoStream').forEach(function(el){
-  ligarAtivacao(el, function(){
-    if (!cameraModalIp) return;
-    var stream = streamValido(el.getAttribute('data-stream'));
-    var cfg = {
-      ip: cameraModalIp,
-      porta: cameraModalPorta || 554,
-      usuario: document.getElementById('modalCamUsuario').value.trim(),
-      senha: document.getElementById('modalCamSenha').value,
-      stream: stream
-    };
-    fecharModalCamera();
-    cameraConfig = cfg;
-    localStorage.setItem('cameraConfig', JSON.stringify(cameraConfig));
-    preencherFormularioCamera();
-    document.getElementById('cameraStatus').textContent = 'Salvo nesta TV. Conectando…';
-    fecharModulo(); // volta pra tela inicial: vídeo aparece no mini player
-    conectarCamera(cfg, {contexto: 'teste', stream: stream, streamEscolhido: stream});
-  });
-});
-ligarAtivacao(document.getElementById('btnModalCameraVoltarLogin'), function(){
-  mostrarPassoModalCamera(false);
-  document.getElementById('modalCamUsuario').focus();
-});
-ligarAtivacao(document.getElementById('btnModalCameraCancelar'), function(){
-  fecharModalCamera();
-  var primeira = document.querySelector('#cameraAchadas .achada');
-  if (primeira) primeira.focus();
-});
-
-// Busca automática na rede local: só procura porta RTSP 554 aberta
-ligarAtivacao(document.getElementById('btnBuscarCamera'), function(){
-  var status = document.getElementById('cameraBuscaStatus');
-  document.getElementById('cameraAchadas').innerHTML = '';
-  if (!window.LunaTV || !LunaTV.buscarCameras) {
-    status.textContent = 'Busca automática só funciona no app instalado na TV.';
-    return;
-  }
-  status.textContent = '🔍 Procurando câmeras na rede de casa… (pode levar alguns segundos)';
-  LunaTV.buscarCameras();
-});
-window.__camerasEncontradas = function(json){
-  var lista = [];
-  try { lista = JSON.parse(json || '[]'); } catch(e) {}
-  var status = document.getElementById('cameraBuscaStatus');
-  var caixa = document.getElementById('cameraAchadas');
-  if (!lista.length) {
-    status.textContent = 'Nenhuma câmera encontrada na rede (porta 554). Confira se ela está ligada e no mesmo Wi-Fi/cabo da TV, ou configure manualmente abaixo.';
-    caixa.innerHTML = '';
-    return;
-  }
-  status.textContent = 'Encontrei ' + lista.length + ' câmera(s). Aperte OK na sua:';
-  caixa.innerHTML = lista.map(function(c){
-    return '<div class="achada focavel" tabindex="0" data-ip="' + esc(c.ip) +
-           '"><span>📹 ' + esc(c.ip) + '</span><small>RTSP porta 554 • OK pra conectar</small></div>';
-  }).join('');
-  caixa.querySelectorAll('.achada').forEach(function(el){
-    ligarAtivacao(el, function(){
-      var ip = el.getAttribute('data-ip');
-      document.getElementById('camIp').value = ip;
-      document.getElementById('camPorta').value = 554;
-      abrirModalCamera(ip, 554);
-    });
-  });
-  var primeira = caixa.querySelector('.achada');
-  if (primeira) primeira.focus();
-};
-
-window.addEventListener('resize', posicionarCamera);
-setTimeout(function(){ posicionarCamera(); conectarCamera(); }, 400);
-
 // ---- Voltar / sair ----
 var modal = document.getElementById('modal');
 window.__voltar = function(){
-  if (document.getElementById('modalCamera').style.display === 'flex') {
-    if (document.getElementById('modalCameraPassoStream').style.display !== 'none') {
-      mostrarPassoModalCamera(false);
-      document.getElementById('modalCamUsuario').focus();
-      return;
-    }
-    fecharModalCamera();
-    var achada = document.querySelector('#cameraAchadas .achada');
-    if (achada) achada.focus();
-    return;
-  }
   if (modal.style.display === 'flex') {
     modal.style.display = 'none';
     var f = document.querySelector('.modulo'); if (f) f.focus();
     return;
   }
-  if (cameraCheia) {
-    cameraCheia = false;
-    if (window.LunaTV && LunaTV.cameraTelaCheia) LunaTV.cameraTelaCheia(false);
-    posicionarCamera();
-    document.getElementById('cameraMini').focus();
-    // Voltou pro mini: volta pro vídeo leve, se estava num maior.
-    if (cameraConfig && cameraStreamAtual !== streamMini(cameraConfig)) {
-      conectarCamera(null, {contexto: 'mini'});
-    }
-    return;
-  }
+  if (iptvCheia) { sairCheiaIptv(); return; }
+  if (moduloAberto === 'loja') { abrirModulo('miniapps'); return; }
   if (moduloAberto) { fecharModulo(); return; }
   modal.style.display = 'flex';
   document.getElementById('btnFicar').focus();
@@ -1068,9 +710,7 @@ document.addEventListener('keydown', function(ev){
   var dirs = {ArrowLeft:[-1,0], ArrowRight:[1,0], ArrowUp:[0,-1], ArrowDown:[0,1]};
   if (!dirs[ev.key]) return;
   var escopo = document;
-  var modalCam = document.getElementById('modalCamera');
-  if (modalCam.style.display === 'flex') escopo = modalCam;
-  else if (modal.style.display === 'flex') escopo = modal;
+  if (modal.style.display === 'flex') escopo = modal;
   else if (moduloAberto) escopo = document.getElementById('overlay-' + moduloAberto);
   var candidatos = Array.prototype.slice.call(
     escopo.querySelectorAll('.focavel')).filter(function(el){
@@ -1095,6 +735,303 @@ document.addEventListener('keydown', function(ev){
   });
   if (melhor) { melhor.focus(); melhor.scrollIntoView({block:'nearest'}); }
 });
+
+
+// ---- IPTV completo (Xtream): servidor embutido, login salvo só nesta TV ----
+var IPTV_SERVIDOR = 'http://astralmais.com';
+var iptvLogin = null;
+try { iptvLogin = JSON.parse(localStorage.getItem('iptvLogin') || 'null'); } catch(e) {}
+var iptvAba = 'live', iptvCat = 'all', iptvItens = [], iptvCats = [], iptvCheia = false;
+var iptvAtual = null; // {url, titulo}
+var iptvFavs = [];
+try { iptvFavs = JSON.parse(localStorage.getItem('iptvFavs') || '[]'); } catch(e) {}
+var ADULTO = /adult|\+18|xxx|porn/i;
+function iptvApi(action, extra){
+  var u = IPTV_SERVIDOR + '/player_api.php?username=' + encodeURIComponent(iptvLogin.usuario) +
+          '&password=' + encodeURIComponent(iptvLogin.senha);
+  if (action) u += '&action=' + action;
+  if (extra) u += extra;
+  return fetch(u).then(function(r){ if (!r.ok) throw new Error(r.status); return r.json(); });
+}
+function iptvErroTela(){
+  document.getElementById('iptvPrincipal').style.display = 'none';
+  document.getElementById('iptvLogin').style.display = 'none';
+  document.getElementById('iptvErro').style.display = 'block';
+  setTimeout(function(){ document.getElementById('btnIptvRecarregar2').focus(); }, 350);
+}
+function abrirIptv(){
+  if (!iptvLogin) {
+    document.getElementById('iptvLogin').style.display = 'block';
+    document.getElementById('iptvPrincipal').style.display = 'none';
+    document.getElementById('iptvErro').style.display = 'none';
+    setTimeout(function(){ document.getElementById('iptvUsuario').focus(); }, 350);
+    return;
+  }
+  document.getElementById('iptvLogin').style.display = 'none';
+  document.getElementById('iptvErro').style.display = 'none';
+  document.getElementById('iptvPrincipal').style.display = 'block';
+  var cont = null;
+  try { cont = JSON.parse(localStorage.getItem('iptvContinuar') || 'null'); } catch(e) {}
+  document.getElementById('btnIptvContinuar').style.display = cont ? '' : 'none';
+  carregarIptv();
+}
+ligarAtivacao(document.getElementById('btnIptvEntrar'), function(){
+  var u = document.getElementById('iptvUsuario').value.trim();
+  var s = document.getElementById('iptvSenha').value;
+  if (!u || !s) return;
+  iptvLogin = { usuario: u, senha: s };
+  localStorage.setItem('iptvLogin', JSON.stringify(iptvLogin));
+  abrirIptv();
+});
+document.querySelectorAll('#iptvAbas .botao[data-aba]').forEach(function(el){
+  ligarAtivacao(el, function(){
+    iptvAba = el.getAttribute('data-aba'); iptvCat = 'all';
+    document.getElementById('iptvEpisodios').innerHTML = '';
+    carregarIptv();
+  });
+});
+ligarAtivacao(document.getElementById('btnIptvContinuar'), function(){
+  try {
+    var cont = JSON.parse(localStorage.getItem('iptvContinuar') || 'null');
+    if (cont) tocarIptv(cont.url, cont.titulo);
+  } catch(e) {}
+});
+ligarAtivacao(document.getElementById('btnIptvRecarregar2'), function(){ abrirIptv(); });
+document.getElementById('iptvBusca').addEventListener('input', function(){ desenharIptv(); });
+
+function carregarIptv(){
+  var status = document.getElementById('iptvStatus');
+  if (iptvAba === 'favs') {
+    iptvCats = []; iptvItens = iptvFavs.slice();
+    status.textContent = iptvItens.length + ' favorito(s)';
+    desenharCategoriasIptv(); desenharIptv(); return;
+  }
+  status.textContent = 'Carregando…';
+  var catAction = { live:'get_live_categories', movies:'get_vod_categories', series:'get_series_categories' }[iptvAba];
+  var listAction = { live:'get_live_streams', movies:'get_vod_streams', series:'get_series' }[iptvAba];
+  Promise.all([iptvApi(catAction), iptvApi(listAction)]).then(function(res){
+    iptvCats = (res[0] || []).filter(function(c){ return !ADULTO.test(c.category_name || ''); });
+    iptvItens = (res[1] || []).filter(function(i){
+      return !ADULTO.test(i.name || '') && iptvCats.some(function(c){ return String(c.category_id) === String(i.category_id); });
+    }).map(function(i){
+      return { id: i.stream_id || i.series_id, nome: i.name, cat: String(i.category_id),
+               icone: i.stream_icon || i.cover || '', ext: i.container_extension || 'mp4', aba: iptvAba };
+    });
+    status.textContent = iptvItens.length + ' itens • categoria adulta oculta';
+    desenharCategoriasIptv(); desenharIptv();
+  }).catch(function(){ iptvErroTela(); });
+}
+function desenharCategoriasIptv(){
+  var caixa = document.getElementById('iptvCategorias');
+  var html = '<div class="chip focavel' + (iptvCat === 'all' ? ' ativa' : '') + '" tabindex="0" data-cat="all">Todos</div>';
+  html += iptvCats.map(function(c){
+    return '<div class="chip focavel' + (iptvCat === String(c.category_id) ? ' ativa' : '') +
+           '" tabindex="0" data-cat="' + esc(c.category_id) + '">' + esc(c.category_name) + '</div>';
+  }).join('');
+  caixa.innerHTML = html;
+  caixa.querySelectorAll('.chip').forEach(function(el){
+    ligarAtivacao(el, function(){
+      iptvCat = el.getAttribute('data-cat');
+      desenharCategoriasIptv(); desenharIptv();
+    });
+  });
+}
+function desenharIptv(){
+  var busca = (document.getElementById('iptvBusca').value || '').toLowerCase();
+  var visiveis = iptvItens.filter(function(i){
+    return (iptvCat === 'all' || i.cat === iptvCat) &&
+           (!busca || (i.nome || '').toLowerCase().indexOf(busca) >= 0);
+  }).slice(0, 120);
+  var grade = document.getElementById('iptvGrade');
+  grade.innerHTML = visiveis.length ? visiveis.map(function(i, idx){
+    var fav = iptvFavs.some(function(f){ return f.aba === i.aba && String(f.id) === String(i.id); });
+    return '<div class="app focavel" tabindex="0" data-idx="' + idx + '">' +
+      (i.icone ? '<img src="' + esc(i.icone) + '">' : '<div style="font-size:6.5vh">🎬</div>') +
+      '<div class="nome">' + esc(i.nome) + '</div>' + (fav ? '<div class="fav">★ favorito</div>' : '') + '</div>';
+  }).join('') : '<div class="linha">Nada aqui</div>';
+  grade.querySelectorAll('.app').forEach(function(el){
+    var item = visiveis[parseInt(el.getAttribute('data-idx'), 10)];
+    ligarAtivacao(el, function(){ abrirItemIptv(item); }, function(){
+      var i = iptvFavs.findIndex(function(f){ return f.aba === item.aba && String(f.id) === String(item.id); });
+      if (i >= 0) iptvFavs.splice(i, 1); else iptvFavs.push(item);
+      localStorage.setItem('iptvFavs', JSON.stringify(iptvFavs));
+      desenharIptv();
+    });
+  });
+}
+function urlIptv(item, episodioId, ext){
+  var base = IPTV_SERVIDOR + '/';
+  var cred = encodeURIComponent(iptvLogin.usuario) + '/' + encodeURIComponent(iptvLogin.senha) + '/';
+  if (item.aba === 'live') return base + 'live/' + cred + item.id + '.m3u8';
+  if (item.aba === 'movies') return base + 'movie/' + cred + item.id + '.' + (item.ext || 'mp4');
+  return base + 'series/' + cred + episodioId + '.' + (ext || 'mp4');
+}
+function abrirItemIptv(item){
+  if (item.aba === 'series') {
+    var caixa = document.getElementById('iptvEpisodios');
+    caixa.innerHTML = '<div class="linha">Carregando episódios…</div>';
+    iptvApi('get_series_info', '&series_id=' + item.id).then(function(info){
+      var eps = [];
+      var temporadas = info.episodes || {};
+      Object.keys(temporadas).forEach(function(t){
+        (temporadas[t] || []).forEach(function(ep){
+          eps.push({ id: ep.id, ext: ep.container_extension,
+                     nome: 'T' + t + ' E' + ep.episode_num + ' — ' + (ep.title || '') });
+        });
+      });
+      caixa.innerHTML = '<h3>' + esc(item.nome) + ' — episódios</h3>' + (eps.length ? eps.slice(0, 60).map(function(ep, idx){
+        return '<div class="estacao focavel" tabindex="0" data-ep="' + idx + '"><span>▶ ' + esc(ep.nome) + '</span></div>';
+      }).join('') : '<div class="linha">Sem episódios</div>');
+      caixa.querySelectorAll('.estacao').forEach(function(el){
+        var ep = eps[parseInt(el.getAttribute('data-ep'), 10)];
+        ligarAtivacao(el, function(){ tocarIptv(urlIptv(item, ep.id, ep.ext), item.nome + ' ' + ep.nome); });
+      });
+      var primeiroEp = caixa.querySelector('.estacao');
+      if (primeiroEp) primeiroEp.focus();
+    }).catch(function(){ iptvErroTela(); });
+    return;
+  }
+  tocarIptv(urlIptv(item), item.nome);
+}
+function tocarIptv(url, titulo){
+  iptvAtual = { url: url, titulo: titulo };
+  localStorage.setItem('iptvContinuar', JSON.stringify(iptvAtual));
+  document.getElementById('iptvMini').style.display = 'block';
+  document.getElementById('iptvMiniTitulo').textContent = '▶ ' + titulo;
+  posicionarIptv();
+  if (window.LunaTV && LunaTV.iptvTocar) LunaTV.iptvTocar(url);
+}
+function posicionarIptv(){
+  if (!window.LunaTV || !LunaTV.iptvArea) return;
+  var r = document.getElementById('iptvVideoArea').getBoundingClientRect();
+  LunaTV.iptvArea(r.left, r.top, r.width, r.height, window.innerWidth, window.innerHeight);
+}
+function pararIptv(){
+  iptvAtual = null; iptvCheia = false;
+  document.getElementById('iptvMini').style.display = 'none';
+  if (window.LunaTV && LunaTV.iptvParar) LunaTV.iptvParar(); // para de verdade, nada rodando escondido
+}
+function sairCheiaIptv(){
+  iptvCheia = false;
+  if (window.LunaTV && LunaTV.iptvTelaCheia) LunaTV.iptvTelaCheia(false);
+  posicionarIptv();
+}
+window.__iptvErro = function(){
+  pararIptv();
+  iptvErroTela();
+};
+ligarAtivacao(document.getElementById('btnIptvParar'), pararIptv);
+ligarAtivacao(document.getElementById('btnIptvReload'), function(){
+  if (iptvAtual) tocarIptv(iptvAtual.url, iptvAtual.titulo);
+});
+ligarAtivacao(document.getElementById('btnIptvCheia'), function(){
+  iptvCheia = true;
+  if (window.LunaTV && LunaTV.iptvTelaCheia) LunaTV.iptvTelaCheia(true);
+});
+
+// ---- Mini Apps locais (offline) + loja ----
+var LOJA_CATALOGO = 'https://welintons.github.io/wsinforcrato/mini-apps/loja/catalogo.json';
+var miniInstalados = ['campainha'];
+try {
+  var salvo = JSON.parse(localStorage.getItem('miniInstalados') || 'null');
+  if (salvo) miniInstalados = salvo;
+} catch(e) {}
+var MINI_CATALOGO_LOCAL = [
+  { id: 'campainha', nome: 'Campainha', icone: '🔔', descricao: 'Toca na TV quando o Wellington mandar do celular', permissao: 'pop-up sobre outros apps' }
+];
+function desenharMiniApps(){
+  var grade = document.getElementById('miniInstalados');
+  var itens = MINI_CATALOGO_LOCAL.filter(function(m){ return miniInstalados.indexOf(m.id) >= 0; });
+  grade.innerHTML = itens.length ? itens.map(function(m){
+    return '<div class="app focavel" tabindex="0" data-mini="' + m.id + '">' +
+      '<div style="font-size:6.5vh">' + m.icone + '</div><div class="nome">' + esc(m.nome) + '</div>' +
+      '<div class="fav">instalado • offline</div></div>';
+  }).join('') : '<div class="linha">Nenhum mini app instalado. Abre a loja!</div>';
+  grade.querySelectorAll('.app').forEach(function(el){
+    ligarAtivacao(el, function(){
+      if (el.getAttribute('data-mini') === 'campainha') {
+        var c = document.getElementById('miniCampainha');
+        c.style.display = c.style.display === 'none' ? 'block' : 'none';
+      }
+    });
+  });
+  atualizarBotaoWakelock();
+}
+ligarAtivacao(document.getElementById('btnAbrirLoja'), function(){ abrirModulo('loja'); });
+function abrirLoja(){
+  var caixa = document.getElementById('lojaConteudo');
+  caixa.innerHTML = '<div class="linha">Carregando catálogo…</div>';
+  if (!navigator.onLine) { lojaSemInternet(caixa); return; }
+  fetch(LOJA_CATALOGO, { cache: 'no-store' }).then(function(r){
+    if (!r.ok) throw new Error(r.status);
+    return r.json();
+  }).then(function(cat){
+    var apps = (cat && cat.apps) || [];
+    var todos = MINI_CATALOGO_LOCAL.concat(apps.filter(function(a){
+      return !MINI_CATALOGO_LOCAL.some(function(m){ return m.id === a.id; });
+    }));
+    if (!apps.length && !todos.length) { lojaVazia(caixa); return; }
+    caixa.innerHTML = '<div class="linha">Catálogo da loja' + (apps.length ? '' : ' (vazia por enquanto — só os que já vêm no painel)') + '</div>' +
+      '<div class="grade">' + todos.map(function(m){
+        var inst = miniInstalados.indexOf(m.id) >= 0;
+        return '<div class="app focavel" tabindex="0" data-loja="' + esc(m.id) + '">' +
+          '<div style="font-size:6.5vh">' + esc(m.icone || '🧩') + '</div>' +
+          '<div class="nome">' + esc(m.nome) + '</div>' +
+          '<div class="fav">' + (inst ? 'instalado • OK exclui' : 'OK instala') + '</div></div>';
+      }).join('') + '</div>';
+    caixa.querySelectorAll('.app').forEach(function(el){
+      ligarAtivacao(el, function(){
+        var id = el.getAttribute('data-loja');
+        var i = miniInstalados.indexOf(id);
+        if (i >= 0) miniInstalados.splice(i, 1); else miniInstalados.push(id);
+        localStorage.setItem('miniInstalados', JSON.stringify(miniInstalados));
+        abrirLoja();
+      });
+    });
+    var primeiroLoja = caixa.querySelector('.app');
+    if (primeiroLoja) setTimeout(function(){ primeiroLoja.focus(); }, 350);
+  }).catch(function(){ lojaSemInternet(caixa); });
+}
+function lojaVazia(caixa){
+  caixa.innerHTML = '<div class="lojaVazia"><img src="data:image/jpeg;base64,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">' +
+    '<h2 style="color:#123056">A loja tá vazia por enquanto</h2>' +
+    '<div class="linha">Logo logo tem mini app novo aqui.</div></div>';
+}
+function lojaSemInternet(caixa){
+  caixa.innerHTML = '<div class="lojaVazia"><img src="data:image/jpeg;base64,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">' +
+    '<h2 style="color:#123056">Tô sem internet… 😢</h2>' +
+    '<div class="linha">A loja precisa de internet pra buscar o catálogo. Os mini apps instalados continuam funcionando offline.</div></div>';
+}
+document.querySelectorAll('#miniCampainha [data-som]').forEach(function(el){
+  ligarAtivacao(el, function(){
+    var som = el.getAttribute('data-som');
+    localStorage.setItem('campainhaSom', som);
+    if (window.LunaTV && LunaTV.definirSomCampainha) LunaTV.definirSomCampainha(som);
+    document.getElementById('campainhaStatus').textContent = 'Som escolhido: ' + som;
+  });
+});
+ligarAtivacao(document.getElementById('btnTestarCampainha'), function(){
+  if (window.LunaTV && LunaTV.testarCampainha) LunaTV.testarCampainha();
+});
+
+// ---- Wakelock + apagar só a tela ----
+function atualizarBotaoWakelock(){
+  var ligado = localStorage.getItem('wakelock') === '1';
+  document.getElementById('btnWakelock').textContent = '🔋 Wakelock: ' + (ligado ? 'ligado' : 'desligado');
+}
+ligarAtivacao(document.getElementById('btnWakelock'), function(){
+  var ligado = localStorage.getItem('wakelock') !== '1';
+  localStorage.setItem('wakelock', ligado ? '1' : '0');
+  if (window.LunaTV && LunaTV.wakelock) LunaTV.wakelock(ligado);
+  atualizarBotaoWakelock();
+});
+ligarAtivacao(document.getElementById('btnApagarTela'), function(){
+  if (window.LunaTV && LunaTV.apagarTela) LunaTV.apagarTela();
+});
+if (localStorage.getItem('wakelock') === '1' && window.LunaTV && LunaTV.wakelock) LunaTV.wakelock(true);
+if (window.LunaTV && LunaTV.definirSomCampainha)
+  LunaTV.definirSomCampainha(localStorage.getItem('campainhaSom') || 'dingdong');
+
 
 var primeiro = document.querySelector('.modulo[data-modulo="apps"]');
 if (primeiro) primeiro.focus();

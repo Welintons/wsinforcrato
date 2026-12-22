@@ -1,7 +1,60 @@
+# Painel do Dante v4.0
+
+Launcher Android TV do Wellington (antes Painel Luna TV; nome trocado em
+21/12/2026). Ícone do app: a Luna — cabelo prateado, orelhinhas e rabinho
+azuis, olhos azuis (vetor em `res/drawable/ic_launcher.xml`).
+
+## v4.0 — IPTV, Mini Apps, campainha (21/12/2026)
+
+- **Bug do clique duplo corrigido:** o OK que abre um módulo não vale mais
+  dentro dele (trava de 900ms + foco inicial com atraso). Apertar OK em
+  Apps abre a grade e não abre mais o primeiro app sozinho.
+- **Barra de módulos:** Apps, Agenda, Pé-de-Meia, Rádio, **IPTV**,
+  **Mini Apps**. Fora: Anime, Câmera (inteira, com mini player), emergência.
+- **IPTV completo dentro do launcher:** canais ao vivo, filmes e séries
+  (Xtream), categorias com a adulta oculta, busca, favoritos (segurar OK),
+  continuar assistindo, episódios de série. Player nativo ExoPlayer em mini
+  player com **Recarregar**, **Parar de verdade** (solta o player, nada
+  rodando escondido) e tela cheia. Servidor caiu = tela bonita de reconexão.
+  Servidor embutido; usuário/senha digitados uma vez na TV e salvos só nela
+  (nada de credencial no APK nem no repositório público).
+- **Mini Apps locais/offline + loja em tela cheia** dentro do launcher.
+  Catálogo em `mini-apps/loja/catalogo.json` (por enquanto vazio); sem
+  internet a loja mostra a Luna triste dizendo que tá sem internet.
+  Instalar/excluir na loja, sem reinstalar o launcher.
+- **Campainha** (mini app já instalado): comando do painel adm no celular
+  (`mini-apps/adm/`) chega pelo Supabase (`comandos_tv`); serviço em segundo
+  plano toca o som (ding-dong/voz da Luna, dentro do APK) e mostra o card
+  "Wellington tá lá fora!" por cima de qualquer app. Manual, um toque por
+  aperto. Painel adm mostra TV ligada/desligada com a hora do último sinal
+  (`status_tv`). Permissões (notificação, sobreposição) pedidas na primeira
+  abertura.
+- **Pé-de-Meia tempo real só com o card aberto** (atualiza a cada 10s
+  aberto; fechado, nenhuma consulta).
+- **Interruptor de wakelock** e **apagar só a tela** pelo launcher (em Mini
+  Apps). O botão Power do controle pode derrubar o wakelock — testar na TV.
+- Versão visível na tela: v4.0 (versionCode 8). Build GitHub Actions,
+  release `painel-luna-tv-latest`. APK anterior (v3.3) guardado localmente
+  até o Wellington confirmar a v4.0 na TV.
+
 # Painel Luna TV v3.3
 
 Launcher Android TV do Wellington, personalizado no Dante (foto dele na praia de fundo,
 visual azul claro/branco). Uso exclusivo na TV dele.
+
+## Feedback pendente (2026-12-20 21:33, teste real na TV)
+
+Wellington pausou o desenvolvimento: a v3.3 é a última por agora ("Não vamos
+fazer apps agora"), retomar só quando ele pedir. Feedback guardado pra próxima
+versão, sem corrigir ainda:
+
+- **Bug da barra de Apps (duplo clique):** ao apertar OK em Apps, o modal de
+  aplicativos abre e em seguida o primeiro app da lista abre sozinho, como se
+  fosse um duplo clique — o mesmo OK que abre o modal continua valendo dentro
+  dele. Correção planejada: travar/ignorar o clique por um instante ao abrir
+  o modal (debounce de foco/clique), igual ao bug já corrigido no Pé-de-Meia.
+- **Câmera v3.3 em teste:** ele foi testar a escolha de qualidade/stream leve
+  logo depois desse feedback; resultado ainda não confirmado.
 
 ## v3.3 — escolha de qualidade da câmera + troca automática pro leve
 
