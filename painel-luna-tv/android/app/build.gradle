@@ -2,18 +2,18 @@ plugins { id 'com.android.application' }
 
 // Ícones PNG moram no repo como texto base64 (icones-b64/*.b64), igual aos
 // sons da campainha; o build decodifica pros recursos de verdade.
-def iconesGerados = layout.buildDirectory.dir('generated/res/icones')
+def iconesGerados = file("$buildDir/generated/res/icones")
 tasks.register('gerarIcones') {
-    def origem = layout.projectDirectory.dir('src/main/icones-b64')
+    def origem = file('src/main/icones-b64')
     inputs.dir(origem)
     outputs.dir(iconesGerados)
     doLast {
-        origem.asFile.listFiles().findAll { it.name.endsWith('.png.b64') }.each { arquivo ->
+        origem.listFiles().findAll { it.name.endsWith('.png.b64') }.each { arquivo ->
             def nome = arquivo.name.replace('.png.b64', '')
             def partes = nome.split('-', 2)
-            def destino = iconesGerados.get().file("${partes[0]}/${partes[1]}.png").asFile
+            def destino = new File(iconesGerados, "${partes[0]}/${partes[1]}.png")
             destino.parentFile.mkdirs()
-            destino.bytes = Base64.decoder.decode(arquivo.text.replaceAll(/\s/, ''))
+            destino.bytes = java.util.Base64.decoder.decode(arquivo.text.replaceAll(/\s/, ''))
         }
     }
 }
