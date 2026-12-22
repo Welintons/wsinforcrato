@@ -27,6 +27,8 @@ h2{margin:0 0 6px;color:var(--navy);font-size:1.15rem}.hint{color:var(--muted);f
 label{display:block;font-weight:600;color:var(--navy);margin:14px 0 6px;font-size:.95rem}
 input,select,textarea{width:100%;padding:12px;border:2px solid #d5e6f2;border-radius:12px;font:inherit;background:#fff}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue)}
+.taxa{background:#eaf5fc;border:2px solid var(--blue);color:var(--navy);border-radius:12px;padding:14px 16px;font-size:1rem;margin-top:20px;line-height:1.45}
+.taxa b{font-size:1.08rem}
 .aviso{background:#fff7e8;border:1px solid #f2d5a0;color:#7c4a03;border-radius:12px;padding:12px 14px;font-size:.93rem;margin-top:14px;display:none}
 button.enviar{width:100%;margin-top:20px;background:var(--blue);color:#fff;border:0;border-radius:14px;padding:16px;font-size:1.05rem;font-weight:700;cursor:pointer}
 button.enviar:disabled{opacity:.55;cursor:wait}
@@ -102,7 +104,8 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
 </select>
 <label for="descricao">Descreva o problema</label>
 <textarea id="descricao" rows="4" maxlength="1000" placeholder="Conte o que está acontecendo…"></textarea>
-<button class="enviar" id="enviar" type="submit">Confirmar agendamento</button>
+<div class="taxa">💰 <b>Taxa de visita: R$30.</b> Esse valor será <b>abatido do total</b> caso o orçamento do serviço seja aprovado.</div>
+<button class="enviar" id="enviar" type="submit">Solicitar agendamento</button>
 <div class="msg" id="msg"></div>
 </form>
 </section>
@@ -146,7 +149,8 @@ function montarHorarios(){
   for(let h=7;h<=20;h++){
     const hora=String(h).padStart(2,"0")+":00";
     const fora=h<9||h>=17;
-    const ocupado=ocupados.has(diaSel+" "+hora);
+    let ocupado=false;
+    for(let k=-2;k<2;k++){const hh=String(h+k).padStart(2,"0")+":00"; if(ocupados.has(diaSel+" "+hh)){ocupado=true;break;}}
     const passou=diaSel===iso(agora)&&h<=agora.getHours();
     const b=document.createElement("button"); b.type="button";
     b.className="slot"+((ocupado||passou)?" ocupado":"");
@@ -156,7 +160,7 @@ function montarHorarios(){
       document.getElementById("avisoFora").style.display=fora?"block":"none";};
     box.appendChild(b);
   }
-  document.getElementById("hintHorarios").textContent="Horários de 1 hora. Toque em um horário livre.";
+  document.getElementById("hintHorarios").textContent="Atendimento de 2 horas, com tempo de deslocamento reservado antes. Toque em um horário livre.";
 }
 document.getElementById("form").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -171,7 +175,7 @@ document.getElementById("form").addEventListener("submit",async e=>{
     endereco:document.getElementById("endereco").value.trim(),
     servico:document.getElementById("servico").value,
     descricao:document.getElementById("descricao").value.trim(),
-    data:diaSel, hora_inicio:horaSel
+    data:diaSel, hora_inicio:horaSel, duracao_min:120
   };
   try{
     const r=await fetch(SUPABASE_URL+"/rest/v1/agendamentos",{method:"POST",
@@ -180,11 +184,11 @@ document.getElementById("form").addEventListener("submit",async e=>{
     else if(!r.ok){mostrar("Não foi possível enviar agora. Confira os dados ou chame no WhatsApp (88) 99437-7744.","erro");}
     else{
       const [a,m,d]=diaSel.split("-");
-      mostrar("✅ Agendamento recebido para "+d+"/"+m+" às "+horaSel+"! A WS Soluções vai confirmar com você pelo WhatsApp.","ok");
+      mostrar("✅ Agendamento recebido para "+d+"/"+m+" às "+horaSel+"! A WS Soluções vai confirmar com você pelo WhatsApp. Lembrando: a taxa de visita é de R$30 e será abatida do total se o orçamento for aprovado.","ok");
       e.target.reset(); horaSel=null; await carregarOcupados();
     }
   }catch(err){mostrar("Falha de conexão. Tente de novo ou chame no WhatsApp (88) 99437-7744.","erro");}
-  btn.disabled=false; btn.textContent="Confirmar agendamento";
+  btn.disabled=false; btn.textContent="Solicitar agendamento";
 });
 carregarOcupados();
 </script>
