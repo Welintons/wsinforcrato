@@ -191,6 +191,17 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> { tocarSomLocal(); mostrarCardLocal(); });
         }
 
+        /** Volume independente da campainha (0-100), salvo nesta TV. */
+        @JavascriptInterface
+        public int obterVolumeCampainha() {
+            return Math.round(CampainhaService.volumeCampainha(MainActivity.this) * 100f);
+        }
+
+        @JavascriptInterface
+        public void definirVolumeCampainha(int pct) {
+            CampainhaService.definirVolumeCampainha(MainActivity.this, pct / 100f);
+        }
+
         @JavascriptInterface
         public void wakelock(boolean ligado) {
             runOnUiThread(() -> definirWakelock(ligado));
@@ -208,7 +219,7 @@ public class MainActivity extends Activity {
     private void tocarSomLocal() {
         SharedPreferences p = getSharedPreferences("painel", MODE_PRIVATE);
         String som = p.getString("campainhaSom", "dingdong");
-        CampainhaService.tocarSomAlto(this, som);
+        CampainhaService.tocarSomCampainha(this, som);
     }
 
     private void mostrarCardLocal() {

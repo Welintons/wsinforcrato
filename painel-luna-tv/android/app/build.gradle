@@ -44,8 +44,8 @@ android {
         applicationId 'br.com.painelluna'
         minSdk 21
         targetSdk 34
-        versionCode 11
-        versionName '4.3'
+        versionCode 12
+        versionName '4.4'
     }
     sourceSets { main { res.srcDirs = ['src/main/res', iconesGerados] } }
     // v4.3: som da campainha NÃO mora mais no APK — vem do pacote do

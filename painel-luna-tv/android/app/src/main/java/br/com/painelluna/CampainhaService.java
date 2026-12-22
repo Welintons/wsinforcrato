@@ -35,7 +35,7 @@ import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Motor nativo mínimo da campainha do Painel do Dante (v4.3).
+ * Motor nativo mínimo da campainha do Painel do Dante (v4.4).
  * A campainha é MINI APP vindo do GitHub (mini-apps/pacotes/campainha/):
  * som, card e comportamento moram no pacote instalado na TV e atualizam
  * pela loja/automático, sem compilar APK. Aqui fica só o motor: consultar
@@ -175,74 +175,92 @@ public class CampainhaService extends Service {
     }
 
     void tocarSom(String som) {
-        tocarSomAlto(this, som);
+        tocarSomCampainha(this, som);
     }
 
     /**
-     * Toca a campainha ALTO: áudio normalizado do PACOTE (GitHub) + canal de
-     * alarme no volume máximo só durante o toque (restaura o volume anterior
-     * no fim) + foco de áudio transitório pra abaixar o que estiver tocando.
+     * Volume independente da campainha (0..1), ajustado pelo Wellington na
+     * página do mini app e salvo NESTA TV. Sem ajuste salvo, vale o
+     * "volume" do config do pacote (GitHub) como padrão.
      */
-    static void tocarSomAlto(android.content.Context ctx, String som) {
+    static float volumeCampainha(Context ctx) {
+        SharedPreferences p = ctx.getSharedPreferences("painel", MODE_PRIVATE);
+        float v = p.getFloat("campainhaVolume", -1f);
+        if (v < 0f) {
+            v = (float) configPacote(ctx).optDouble("volume", 0.7);
+        }
+        if (v < 0f) v = 0f;
+        if (v > 1f) v = 1f;
+        return v;
+    }
+
+    static void definirVolumeCampainha(Context ctx, float volume) {
+        float v = Math.max(0f, Math.min(1f, volume));
+        ctx.getSharedPreferences("painel", MODE_PRIVATE).edit()
+                .putFloat("campainhaVolume", v).apply();
+    }
+
+    /**
+     * Toca a campainha no canal de NOTIFICAÇÃO (decisão do Wellington,
+     * v4.4): volume legal, SEM mexer no volume geral da TV nem no de
+     * mídia — nada de setStreamVolume. O nível é o volume independente
+     * do mini app (controle na página, salvo na TV) sobre o canal de
+     * notificação do jeito que a TV já estiver. Foco transitório só
+     * abaixa o que estiver tocando durante o toque.
+     */
+    static void tocarSomCampainha(android.content.Context ctx, String som) {
         final AudioManager am = (AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE);
-        final int volumeAnterior = am != null
-                ? am.getStreamVolume(AudioManager.STREAM_ALARM) : -1;
         final AudioFocusRequest[] foco = new AudioFocusRequest[1];
         try {
             java.io.File arquivo = arquivoDoSom(ctx, som);
             if (arquivo == null) return; // pacote ainda não baixado: só o card
             if (am != null) {
-                am.setStreamVolume(AudioManager.STREAM_ALARM,
-                        am.getStreamMaxVolume(AudioManager.STREAM_ALARM), 0);
                 if (Build.VERSION.SDK_INT >= 26) {
                     foco[0] = new AudioFocusRequest.Builder(
                             AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
                             .setAudioAttributes(new AudioAttributes.Builder()
-                                    .setUsage(AudioAttributes.USAGE_ALARM)
+                                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                                     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                                     .build())
                             .build();
                     am.requestAudioFocus(foco[0]);
                 } else {
-                    am.requestAudioFocus(null, AudioManager.STREAM_ALARM,
+                    am.requestAudioFocus(null, AudioManager.STREAM_NOTIFICATION,
                             AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
                 }
             }
             MediaPlayer mp = new MediaPlayer();
             if (Build.VERSION.SDK_INT >= 21) {
                 mp.setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
                         .build());
             } else {
-                mp.setAudioStreamType(AudioManager.STREAM_ALARM);
+                mp.setAudioStreamType(AudioManager.STREAM_NOTIFICATION);
             }
-            mp.setVolume(1f, 1f);
+            float volume = volumeCampainha(ctx);
+            mp.setVolume(volume, volume);
             mp.setDataSource(arquivo.getAbsolutePath());
             MediaPlayer.OnCompletionListener fim = player -> {
                 player.release();
-                restaurarVolume(am, volumeAnterior, foco[0]);
+                liberarFoco(am, foco[0]);
             };
             mp.setOnCompletionListener(fim);
             mp.setOnErrorListener((player, what, extra) -> {
                 player.release();
-                restaurarVolume(am, volumeAnterior, foco[0]);
+                liberarFoco(am, foco[0]);
                 return true;
             });
             mp.prepare();
             mp.start();
         } catch (Exception ignored) {
-            restaurarVolume(am, volumeAnterior, foco[0]);
+            liberarFoco(am, foco[0]);
         }
     }
 
-    private static void restaurarVolume(AudioManager am, int volumeAnterior,
-                                        AudioFocusRequest foco) {
+    private static void liberarFoco(AudioManager am, AudioFocusRequest foco) {
         try {
             if (am == null) return;
-            if (volumeAnterior >= 0) {
-                am.setStreamVolume(AudioManager.STREAM_ALARM, volumeAnterior, 0);
-            }
             if (Build.VERSION.SDK_INT >= 26 && foco != null) {
                 am.abandonAudioFocusRequest(foco);
             } else {

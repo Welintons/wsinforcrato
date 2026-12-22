@@ -1,4 +1,19 @@
-# Painel do Dante v4.3
+# Painel do Dante v4.4
+
+## v4.4 — volume independente da campainha (22/12/2026)
+
+- Wellington decidiu: o mini app da campainha tem **controle de volume
+  independente** na página dele (barra + botões −/+, D-pad ◀ ▶ ajusta,
+  foco dourado), salvo nesta TV e valendo só pra campainha.
+- **Canal de NOTIFICAÇÃO**: o motor não força mais canal de alarme no
+  máximo nem mexe no volume geral da TV ou no de mídia (nada de
+  `setStreamVolume`). O nível é o volume independente sobre o canal de
+  notificação do jeito que a TV já estiver.
+- Pacote da campainha **v2.2** (página com o controle; `volume` do
+  `config.json` = padrão 0.7 quando ainda não há ajuste salvo na TV).
+  Ajuste fino futuro continua pelo pacote no GitHub, sem compilar.
+- Versão visível na tela: v4.4 (versionCode 12). APK v4.3 guardado
+  localmente até o Wellington confirmar a v4.4 na TV.
 
 ## v4.3 — campainha vira mini app do GitHub (22/12/2026)
 
