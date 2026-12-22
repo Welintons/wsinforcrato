@@ -165,6 +165,26 @@ body.menu-aberto{overflow:hidden}
 input[type=file]{background:#eef5fb}
 .aval-form{margin-top:12px;border-top:1px solid var(--line);padding-top:6px}
 @media(min-width:640px){.hero{padding:44px 40px 38px}.hero h2{font-size:2.9rem}.hero-ctas{flex-direction:row}.hero-ctas .bigbtn{flex:1}.passos{grid-template-columns:repeat(3,1fr)}.passo{flex-direction:column}}
+
+/* Tokens e estados (ChatGPT, aprovado 22/12/2026) */
+:root{--radius-sm:12px;--radius-md:16px;--radius-lg:22px;--space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--space-6:32px;--shadow-card:0 6px 20px rgba(10,37,71,.06);--content-width:1120px;--muted:#4d637c}
+.wrap{max-width:min(var(--content-width),820px)}
+.card,.item,.empty,.cat,.aparelho,.trabalho,.avaliacao{border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
+/* vidro como detalhe: conteúdo claro sólido; botões principais/hero mantêm vidro */
+.card.glass,.item.glass,.empty.glass,.cat.glass{backdrop-filter:none;-webkit-backdrop-filter:none}
+.btn,.bigbtn,.agendar,.cat>button,.tabs button{transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
+.btn:hover,.bigbtn:hover,.agendar:hover{transform:translateY(-1px)}
+.btn:active,.bigbtn:active,.agendar:active{transform:translateY(0)}
+.btn:focus-visible,.bigbtn:focus-visible,.agendar:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid rgba(0,157,220,.45);outline-offset:2px}
+input,select,textarea{border-radius:var(--radius-sm);min-height:48px}
+input:disabled,select:disabled,textarea:disabled,.btn:disabled{opacity:.55;cursor:not-allowed}
+.os-etapas{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.os-etapas span{padding:4px 9px;border-radius:999px;background:#eef5fb;color:var(--muted);font-size:.8rem;font-weight:700}
+.os-etapas span.feita{background:#e6f7ef;color:#075c3d}
+.os-etapas span.atual{background:var(--navy2);color:#fff}
+@media(max-width:767px){.wrap{padding-left:14px;padding-right:14px}.hero{padding:28px 20px 24px}section{margin-top:36px}}
+@media(min-width:1100px){.wrap{max-width:920px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
@@ -367,6 +387,8 @@ input[type=file]{background:#eef5fb}
       </div>
       <h3 id="meusOrcamentosTitulo" style="margin:20px 0 10px">Meus orçamentos</h3>
       <div id="meusOrcamentos"><div class="empty glass"><p>Carregando…</p></div></div>
+      <h3 id="minhasOrdensTitulo" style="margin:20px 0 10px">Minhas ordens de serviço</h3>
+      <div id="minhasOrdens"><div class="empty glass"><p>Carregando…</p></div></div>
       <h3 id="meusServicosTitulo" style="margin:20px 0 10px">Meus serviços e garantias</h3>
       <div id="meusServicos"><div class="empty glass"><p>Carregando…</p></div></div>
       <h3 id="meusAgendamentosTitulo" style="margin:20px 0 10px">Meus agendamentos</h3>
@@ -498,7 +520,7 @@ const CATALOGO=[
 function montarCatalogo(){
   $("catalogo").innerHTML=CATALOGO.map((c,i)=>
     '<div class="cat glass'+(i===0?" open":"")+'"><button type="button" aria-expanded="'+(i===0)+'">'+esc(c.categoria)+'<span>'+(i===0?"−":"+")+'</span></button><ul>'+
-    c.itens.map(item=>'<li><span>'+esc(item)+'</span><a class="agendar" data-agendar="'+esc(item)+'" href="../agendamento/?servico='+encodeURIComponent(item)+'">Agendar</a></li>').join("")+
+    c.itens.map(item=>'<li><span>'+esc(item)+'</span><a class="agendar" data-agendar="'+esc(item)+'" href="../agendamento/?servico='+encodeURIComponent(item)+'&categoria='+encodeURIComponent(c.categoria)+'">Agendar</a></li>').join("")+
     "</ul></div>").join("");
   document.querySelectorAll(".cat>button").forEach(b=>b.addEventListener("click",()=>{
     const box=b.parentElement, aberto=box.classList.toggle("open");
@@ -693,6 +715,7 @@ async function carregarAreaCliente(){
   try{const _rows=await rest("perfis_clientes","select=*&id=eq."+encodeURIComponent(uid));if(_rows&&_rows.length)perfil=_rows[0];}catch(e){}
   mostrarIndicacao();
   carregarMeusOrcamentos(uid);
+  carregarMinhasOrdens();
   $("olaCliente").textContent="Olá"+(perfil&&perfil.nome?", "+perfil.nome.split(" ")[0]:"")+"!";
   $("dadosCliente").textContent=[perfil&&perfil.whatsapp,perfil&&perfil.endereco,perfil&&perfil.bairro].filter(Boolean).join(" • ");
   if(perfil){if(!$("msgNome").value)$("msgNome").value=perfil.nome||"";if(!$("msgWhats").value)$("msgWhats").value=perfil.whatsapp||"";}
@@ -767,6 +790,36 @@ async function carregarAreaCliente(){
 
 
 
+
+/* ---------- ordens de serviço do cliente (só campos seguros via RPC) ---------- */
+async function carregarMinhasOrdens(){
+  const box=$("minhasOrdens");if(!box)return;
+  const etapas=[["aberta","Recebida"],["em_avaliacao","Em avaliação"],["aguardando_aprovacao","Aguardando aprovação"],
+    ["aprovada","Aprovada"],["em_execucao","Em execução"],["concluida","Concluída"]];
+  const rotulos={aberta:"Recebida",em_avaliacao:"Em avaliação",aguardando_aprovacao:"Aguardando aprovação",
+    aprovada:"Aprovada",em_execucao:"Em execução",concluida:"Concluída",garantia:"Em garantia",cancelada:"Cancelada"};
+  try{
+    const rows=await api("/rest/v1/rpc/minhas_ordens_servico",{method:"POST",body:{}})||[];
+    if(!rows.length){box.innerHTML='<div class="empty glass"><p>Nenhuma ordem de serviço ainda. Quando a WS abrir uma pra você, o andamento aparece aqui.</p></div>';return;}
+    box.innerHTML=rows.map(o=>{
+      const idx=etapas.findIndex(e=>e[0]===o.status);
+      const linha=o.status==="garantia"||o.status==="cancelada"?"":
+        '<div class="os-etapas">'+etapas.map((e,i)=>'<span class="'+(i<idx?"feita":i===idx?"atual":"")+'">'+e[1]+"</span>").join("")+"</div>";
+      return '<div class="item glass"><b>OS #'+esc(o.numero)+" — "+esc(o.servico||"Serviço")+"</b><small>"+
+        [esc(o.categoria||""),o.valor!=null?moeda(o.valor):"",o.garantia_ate?"Garantia até "+dataBR(o.garantia_ate):""].filter(Boolean).join(" • ")+
+        '</small><div style="margin-top:8px"><span class="badge '+(o.status==="concluida"?"ok":o.status==="cancelada"?"bad":"warn")+'">'+esc(rotulos[o.status]||o.status)+"</span></div>"+
+        linha+
+        (o.problema_relatado?'<small style="margin-top:8px"><b>Problema relatado:</b> '+esc(o.problema_relatado)+"</small>":"")+
+        (o.diagnostico_confirmado?'<small><b>Diagnóstico confirmado:</b> '+esc(o.diagnostico_confirmado)+"</small>":"")+
+        (o.teste_final?'<small><b>Teste final:</b> '+esc(o.teste_final)+"</small>":"")+
+        (o.garantia_texto?'<small><b>Garantia:</b> '+esc(o.garantia_texto)+"</small>":"")+
+        "</div>";
+    }).join("");
+  }catch(e){
+    box.innerHTML='<div class="empty glass"><p>Não consegui carregar suas ordens agora. Tente recarregar a página.</p></div>';
+  }
+}
+
 /* ---------- mensagem direta ---------- */
 $("formMensagem").addEventListener("submit",async e=>{
   e.preventDefault();
@@ -807,7 +860,7 @@ async function carregarMinhasMensagens(uid){
 
 
 /* ---------- tela inicial x area do cliente (hash, mostrar/esconder) ---------- */
-const HASHES_AREA=["area-cliente","indicacaoTitulo","meusOrcamentosTitulo","meusServicosTitulo",
+const HASHES_AREA=["area-cliente","indicacaoTitulo","meusOrcamentosTitulo","minhasOrdensTitulo","meusServicosTitulo",
   "meusAgendamentosTitulo","minhasReservasTitulo","minhasMensagensTitulo"];
 function aplicarRota(){
   const h=location.hash.replace("#","");
@@ -1064,6 +1117,7 @@ function atualizarMenu(){
       '<div class="menu-links">'+
       '<a href="#area-cliente" data-menu>👤 Área do cliente</a>'+
       '<a class="sub" href="#meusOrcamentosTitulo" data-menu>Meus orçamentos</a>'+
+      '<a class="sub" href="#minhasOrdensTitulo" data-menu>Ordens de serviço</a>'+
       '<a class="sub" href="#meusServicosTitulo" data-menu>Histórico e garantias</a>'+
       '<a class="sub" href="#indicacaoTitulo" data-menu>Indique e ganhe pontos</a>'+
       '<a class="sub" href="#meusAgendamentosTitulo" data-menu>Meus agendamentos</a>'+
