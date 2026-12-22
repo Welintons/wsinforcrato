@@ -929,8 +929,9 @@ $("meusOrcamentos").addEventListener("click",async e=>{
 });
 async function carregarMinhasIndicacoes(){
   const box=$("minhasIndicacoes"); if(!box||!sessao||!sessao.user)return;
-  try{const rows=await api("/rest/v1/indicacoes_pontos?select=*&order=criado_em.desc")||[];
-    box.innerHTML=rows.length?rows.map(r=>'<div class="item glass"><b>'+(r.indicador_id===sessao.user.id?"Você indicou um cliente — 500 pontos":"Você foi indicado — 200 pontos de boas-vindas")+'</b><small>Status: '+esc(r.status==="pendente"?"aguardando aprovação da WS":r.status)+"</small></div>").join(""):"";
+  try{const rows=await api("/rest/v1/rpc/minhas_indicacoes",{method:"POST",body:{}})||[];
+    const fmt=d=>new Date(d).toLocaleDateString("pt-BR");
+    box.innerHTML=(rows.length?'<p class="note" style="margin:0 0 8px"><b>Meus indicados</b></p>'+rows.map(r=>'<div class="item glass"><b>'+esc(r.primeiro_nome)+'</b><small>'+(r.papel==="indicou"?"Você indicou":"Indicou você")+' • '+r.pontos+' pontos • '+(r.status==="pendente"?"aguardando aprovação da WS":r.status==="aprovada"?"aprovado e creditado":"recusado")+' • '+fmt(r.criado_em)+"</small></div>").join(""):'<p class="note" style="margin:0">Você ainda não tem indicados.</p>');
   }catch(e){box.innerHTML="";}
 }
 function mostrarIndicacao(){ carregarMinhasIndicacoes();
