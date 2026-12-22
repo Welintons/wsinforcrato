@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#123a6b"/>
+      <stop offset="1" stop-color="#0a2547"/>
+    </linearGradient>
+    <linearGradient id="ws" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#009ddc"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="4"/>
+  <text x="256" y="300" font-family="Arial, Helvetica, sans-serif" font-size="190" font-weight="800" font-style="italic" fill="url(#ws)" text-anchor="middle">WS</text>
+  <text x="256" y="378" font-family="Arial, Helvetica, sans-serif" font-size="44" font-weight="700" letter-spacing="6" fill="#7fd0f5" text-anchor="middle">SOLUÇÕES</text>
+</svg>
