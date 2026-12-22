@@ -1,8 +1,32 @@
-# Painel do Dante v4.0
+# Painel do Dante v4.1
 
 Launcher Android TV do Wellington (antes Painel Luna TV; nome trocado em
-21/12/2026). Ícone do app: a Luna — cabelo prateado, orelhinhas e rabinho
-azuis, olhos azuis (vetor em `res/drawable/ic_launcher.xml`).
+21/12/2026). Ícone do app: a Luna fofinha aprovada por ele em 21/12
+(arte gerada, PNG em todas as densidades + banner de TV; no repo os PNGs
+moram como texto base64 em `android/app/src/main/icones-b64/` e o build
+decodifica — o vetor antigo não é mais usado).
+
+## v4.1 — redesign fofo, loja de verdade, sem modais (21/12/2026)
+
+- **Design refeito com calma, estilo fofo pra tudo:** tela inicial com a
+  Luna de avatar, relógio em cartão de vidro, módulos com ícones 3D
+  desenhados (Apps, Agenda, Pé-de-Meia, Rádio, IPTV, Mini Apps), foco
+  dourado bem visível de longe. Painel adm do celular no mesmo estilo.
+- **Nada de modal:** Apps, Agenda, Pé-de-Meia, Rádio, IPTV, Mini Apps,
+  loja, mini app aberto e até a tela de sair são páginas em tela cheia
+  dentro do launcher.
+- **Rádio animado:** disco girando, equalizador dançando e notinhas
+  flutuando enquanto toca.
+- **Loja de verdade, não simulação:** catálogo real em
+  `mini-apps/loja/catalogo.json` (4 mini apps reais: Campainha nativa,
+  Clima do Crato, Agenda da Família, Rádio do Cariri — pacotes em
+  `mini-apps/pacotes/`). Instalar baixa o pacote do GitHub e copia pra
+  dentro do launcher (armazenamento interno); instalado roda offline em
+  página cheia. Excluir apaga a cópia (campainha nativa desativa de
+  verdade). Sem internet: Luna triste "Tô sem internet…" com tentar de
+  novo; instalados seguem offline.
+- Versão visível na tela: v4.1 (versionCode 9). APK anterior v4.0
+  guardado localmente até o Wellington confirmar a v4.1 na TV.
 
 ## v4.0 — IPTV, Mini Apps, campainha (21/12/2026)
 

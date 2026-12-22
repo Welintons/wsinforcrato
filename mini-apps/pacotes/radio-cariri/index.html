@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rádio do Cariri</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;background:radial-gradient(120% 120% at 20% 0%,#1d5fa8,#071c40 60%);color:#fff;padding:5vh 5vw}
+h1{font-size:5vh;margin-bottom:1vh}.sub{color:#bfe3ff;font-size:2.6vh;margin-bottom:3vh}
+#atual{font-size:3.4vh;font-weight:bold;color:#ffe1a8;margin-bottom:3vh}
+.estacao{display:flex;justify-content:space-between;align-items:center;background:rgba(255,255,255,.12);
+ border:3px solid transparent;border-radius:22px;padding:2.4vh 3vw;margin-bottom:1.8vh;font-size:3.2vh;cursor:pointer;outline:none}
+.estacao small{color:#bfe3ff;font-size:2.5vh}
+.estacao:focus{border-color:#ffd166;transform:scale(1.02);background:rgba(255,255,255,.22)}
+.estacao.tocando{background:rgba(0,157,220,.45);font-weight:bold}
+.vazio{font-size:3.2vh;text-align:center;padding:4vh}
+</style></head><body>
+<h1>📻 Rádio do Cariri</h1><div class="sub">Estações de Crato e Juazeiro • OK toca/pausa</div>
+<div id="atual">Escolha uma estação 🎶</div><div id="lista"><div class="vazio">Sintonizando o catálogo…</div></div>
+<audio id="audio" preload="none"></audio>
+<script>
+var BASE='https://welintons.github.io/Radio/', audio=document.getElementById('audio'), atual=null;
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+fetch(BASE+'radios/manifest.json').then(function(r){return r.json();}).then(function(m){
+  return Promise.all(m.radios.map(function(c){return fetch(BASE+c).then(function(r){return r.json();}).catch(function(){return null;});}));
+}).then(function(itens){
+  var est=itens.filter(function(r){return r&&r.ativa!==false&&r.stream;});
+  var lista=document.getElementById('lista');
+  lista.innerHTML=est.length?est.map(function(r){
+    return '<div class="estacao" tabindex="0" data-stream="'+esc(r.stream)+'" data-nome="'+esc(r.nome)+'"><span>▶ '+esc(r.nome)+'</span><small>'+esc([r.frequencia,r.cidade].filter(Boolean).join(' · '))+'</small></div>';
+  }).join(''):'<div class="vazio">Nenhuma estação no catálogo</div>';
+  lista.querySelectorAll('.estacao').forEach(function(el){
+    function tocar(){
+      var stream=el.getAttribute('data-stream'), nome=el.getAttribute('data-nome');
+      if(atual===stream&&!audio.paused){audio.pause();document.getElementById('atual').textContent='⏸ Pausado: '+nome;el.classList.remove('tocando');return;}
+      atual=stream; if(audio.src!==stream)audio.src=stream;
+      document.getElementById('atual').textContent='Sintonizando '+nome+'…';
+      lista.querySelectorAll('.estacao').forEach(function(e){e.classList.remove('tocando');});
+      audio.play().then(function(){document.getElementById('atual').textContent='🎶 Tocando: '+nome;el.classList.add('tocando');})
+      .catch(function(){document.getElementById('atual').textContent='⚠️ '+nome+' não respondeu agora';});
+    }
+    el.addEventListener('click',tocar);
+    el.addEventListener('keydown',function(ev){if(ev.key==='Enter'){ev.preventDefault();tocar();}});
+  });
+  var primeira=lista.querySelector('.estacao'); if(primeira)primeira.focus();
+}).catch(function(){document.getElementById('lista').innerHTML='<div class="vazio">Sem internet pra buscar as estações 😢</div>';});
+</script></body></html>

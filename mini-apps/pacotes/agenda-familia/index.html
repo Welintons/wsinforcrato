@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agenda da Família</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;background:radial-gradient(120% 120% at 20% 0%,#1d5fa8,#071c40 60%);color:#fff;padding:5vh 5vw}
+h1{font-size:5vh;margin-bottom:1vh}.sub{color:#bfe3ff;font-size:2.6vh;margin-bottom:4vh}
+.item{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:24px;padding:2.6vh 3vw;margin-bottom:2vh;box-shadow:0 14px 32px rgba(0,0,0,.3)}
+.quando{color:#ffe1a8;font-size:2.8vh;font-weight:bold}.titulo{font-size:3.6vh;font-weight:bold;margin:.6vh 0}.local{color:#bfe3ff;font-size:2.6vh}
+.vazio{font-size:3.4vh;background:rgba(255,255,255,.12);border-radius:24px;padding:4vh;text-align:center}
+button{margin-top:2vh;font-size:3vh;font-weight:bold;border:4px solid transparent;border-radius:999px;padding:1.8vh 3vw;background:#009ddc;color:#fff;cursor:pointer;outline:none}
+button:focus{border-color:#ffd166;transform:scale(1.06)}
+</style></head><body>
+<h1>📅 Agenda da Família</h1><div class="sub">Próximos compromissos • mini app do Painel do Dante</div>
+<div id="lista"><div class="vazio">Carregando…</div></div>
+<button id="btn" autofocus>Atualizar</button>
+<script>
+var URL_SB='https://vaskkqtlqpljmbujyoaq.supabase.co', CHAVE='sb_publishable_SzRyhnB5McL_HI9wakVxmA_TH6gtlrq';
+function esc(s){return String(s||'').replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function hoje(){var p={};new Intl.DateTimeFormat('en-US',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value;});return p.year+'-'+p.month+'-'+p.day;}
+function desenhar(rows,aviso){
+  var el=document.getElementById('lista');
+  if(!rows.length){el.innerHTML='<div class="vazio">Nenhum compromisso por aqui ✅'+(aviso?'<br><small>'+esc(aviso)+'</small>':'')+'</div>';return;}
+  el.innerHTML=rows.map(function(r){
+    var d=String(r.data||'').slice(0,10).split('-').reverse().join('/');
+    return '<div class="item"><div class="quando">'+d+(r.hora?' às '+esc(r.hora):'')+'</div><div class="titulo">'+esc(r.titulo)+'</div>'+(r.local?'<div class="local">📍 '+esc(r.local)+'</div>':'')+'</div>';
+  }).join('')+(aviso?'<div class="vazio">'+esc(aviso)+'</div>':'');
+}
+function carregar(){
+  fetch(URL_SB+'/rest/v1/agenda_tv?select=titulo,data,hora,local&data=gte.'+hoje()+'&order=data.asc,hora.asc&limit=10',
+    {headers:{apikey:CHAVE,Authorization:'Bearer '+CHAVE}})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json();})
+  .then(function(rows){try{localStorage.setItem('agendaCache',JSON.stringify(rows));}catch(e){}desenhar(rows,'');})
+  .catch(function(){
+    try{var rows=JSON.parse(localStorage.getItem('agendaCache')||'null');if(rows){desenhar(rows,'Sem internet: última agenda guardada');return;}}catch(e){}
+    desenhar([],'Sem internet pra buscar a agenda 😢');
+  });
+}
+document.getElementById('btn').onclick=carregar;carregar();
+</script></body></html>

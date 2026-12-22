@@ -1,4 +1,24 @@
 plugins { id 'com.android.application' }
+
+// Ícones PNG moram no repo como texto base64 (icones-b64/*.b64), igual aos
+// sons da campainha; o build decodifica pros recursos de verdade.
+def iconesGerados = layout.buildDirectory.dir('generated/res/icones')
+tasks.register('gerarIcones') {
+    def origem = layout.projectDirectory.dir('src/main/icones-b64')
+    inputs.dir(origem)
+    outputs.dir(iconesGerados)
+    doLast {
+        origem.asFile.listFiles().findAll { it.name.endsWith('.png.b64') }.each { arquivo ->
+            def nome = arquivo.name.replace('.png.b64', '')
+            def partes = nome.split('-', 2)
+            def destino = iconesGerados.get().file("${partes[0]}/${partes[1]}.png").asFile
+            destino.parentFile.mkdirs()
+            destino.bytes = Base64.decoder.decode(arquivo.text.replaceAll(/\s/, ''))
+        }
+    }
+}
+tasks.named('preBuild') { dependsOn 'gerarIcones' }
+
 android {
     namespace 'br.com.painelluna'
     compileSdk 34
@@ -6,9 +26,10 @@ android {
         applicationId 'br.com.painelluna'
         minSdk 21
         targetSdk 34
-        versionCode 8
-        versionName '4.0'
+        versionCode 9
+        versionName '4.1'
     }
+    sourceSets { main { res.srcDirs = ['src/main/res', iconesGerados] } }
     buildTypes { release { minifyEnabled false } }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17; encoding 'UTF-8'; coreLibraryDesugaringEnabled true }
 }

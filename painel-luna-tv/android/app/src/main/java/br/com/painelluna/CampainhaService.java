@@ -127,6 +127,10 @@ public class CampainhaService extends Service {
 
     private void executar(String tipo, JSONObject dados) {
         if ("campainha".equals(tipo)) {
+            // Campainha excluída na loja = desativada de verdade.
+            boolean ativa = getSharedPreferences("painel", MODE_PRIVATE)
+                    .getBoolean("campainhaAtiva", true);
+            if (!ativa) return;
             String som = dados.optString("som", somEscolhido());
             handler.post(() -> {
                 tocarSom(som);
@@ -226,7 +230,7 @@ public class CampainhaService extends Service {
         HttpURLConnection c = conexao("/rest/v1/status_tv", "POST");
         c.setRequestProperty("Prefer", "resolution=merge-duplicates");
         c.setDoOutput(true);
-        String corpo = "{\"id\":1,\"versao\":\"4.0\",\"ultimo_sinal\":\"" + java.time.Instant.now().toString() + "\"}";
+        String corpo = "{\"id\":1,\"versao\":\"4.1\",\"ultimo_sinal\":\"" + java.time.Instant.now().toString() + "\"}";
         try (OutputStream os = c.getOutputStream()) {
             os.write(corpo.getBytes(StandardCharsets.UTF_8));
         }

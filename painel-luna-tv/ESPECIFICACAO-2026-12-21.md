@@ -1,6 +1,6 @@
 # Painel do Dante — especificação combinada em 21/12/2026
 
-Estado: **construído na v4.0 em 21/12/2026 à noite, a pedido do Wellington ("arrochar o nó"). Pendente teste na TV real.**
+Estado: **v4.0 construída em 21/12/2026 à noite; v4.1 na mesma noite com redesign fofo completo (launcher, loja, painel adm, ícones desenhados, ícone Luna fofinha aprovada), loja de verdade buscando catálogo/pacotes do GitHub, nada de modal (tudo página em tela cheia), rádio animado. Pendente teste na TV real.**
 Ícone do app: a Luna (cabelo prateado, orelhinhas e rabinho azuis, olhos azuis).
 Nome: **Painel do Dante** (21/12: tirar "Luna" do nome do painel).
 Base: manter o que já funciona no painel atual (**agenda com próximo compromisso na tela**, clima do Crato, Rádio da Luna, modo descanso etc.) e corrigir o clique duplo do botão Apps.

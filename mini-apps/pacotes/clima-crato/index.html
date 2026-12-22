@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clima do Crato</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Arial,Helvetica,sans-serif}
+body{min-height:100vh;background:radial-gradient(120% 120% at 20% 0%,#1d5fa8,#071c40 60%);color:#fff;padding:5vh 5vw}
+h1{font-size:5vh;margin-bottom:1vh}.sub{color:#bfe3ff;font-size:2.6vh;margin-bottom:4vh}
+.card{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.25);border-radius:28px;padding:4vh 4vw;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.temp{font-size:16vh;font-weight:bold;line-height:1}.desc{font-size:4vh;color:#ffe1a8;margin:1vh 0 3vh}
+.linha{font-size:3vh;padding:.8vh 0;color:#eaf6ff}
+button{margin-top:4vh;font-size:3vh;font-weight:bold;border:4px solid transparent;border-radius:999px;padding:1.8vh 3vw;background:#009ddc;color:#fff;cursor:pointer;outline:none}
+button:focus{border-color:#ffd166;transform:scale(1.06)}
+</style></head><body>
+<h1>☀️ Clima do Crato</h1><div class="sub">Crato, Ceará • mini app do Painel do Dante</div>
+<div class="card"><div class="temp" id="temp">--°</div><div class="desc" id="desc">Carregando…</div>
+<div class="linha" id="extra"></div><div class="linha" id="quando"></div></div>
+<button id="btn" autofocus>Atualizar</button>
+<script>
+function mostrar(j,quando){
+  var c=j.current, cod=c.weather_code;
+  var desc=cod===0?'Céu limpinho ☀️':cod<=3?'Parcialmente nublado ⛅':cod<=48?'Neblina 🌫️':cod<=67?'Chuva 🌧️':cod<=82?'Pancadas de chuva 🌦️':'Tempo instável 🌩️';
+  document.getElementById('temp').textContent=Math.round(c.temperature_2m)+'°C';
+  document.getElementById('desc').textContent=desc;
+  document.getElementById('extra').textContent='Sensação de '+Math.round(c.apparent_temperature)+'°C • umidade '+c.relative_humidity_2m+'% • vento '+Math.round(c.wind_speed_10m)+' km/h';
+  document.getElementById('quando').textContent=quando||'';
+}
+function carregar(){
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=-7.2342&longitude=-39.4097&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&timezone=America%2FSao_Paulo')
+  .then(function(r){return r.json();}).then(function(j){
+    try{localStorage.setItem('climaCache',JSON.stringify(j));}catch(e){}
+    mostrar(j,'Atualizado agora 💙');
+  }).catch(function(){
+    try{var j=JSON.parse(localStorage.getItem('climaCache')||'null');if(j){mostrar(j,'Sem internet: mostrando a última leitura guardada');return;}}catch(e){}
+    document.getElementById('desc').textContent='Sem internet pra buscar o clima 😢';
+  });
+}
+document.getElementById('btn').onclick=carregar;carregar();
+</script></body></html>
