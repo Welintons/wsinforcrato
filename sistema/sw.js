@@ -1,5 +1,5 @@
 /* WS Soluções — service worker simples: rede primeiro, cache como reserva. */
-const CACHE = "ws-sistema-v3";
+const CACHE = "ws-sistema-v4";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(
