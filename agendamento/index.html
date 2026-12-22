@@ -180,7 +180,8 @@ document.getElementById("form").addEventListener("submit",async e=>{
   try{
     const r=await fetch(SUPABASE_URL+"/rest/v1/agendamentos",{method:"POST",
       headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify(payload)});
-    if(r.status===409){mostrar("Esse horário acabou de ser ocupado. Escolha outro horário, por favor.","erro");await carregarOcupados();}
+    const respTxt=r.ok?"":await r.text();
+    if(r.status===409||respTxt.includes("conflito")){mostrar("Esse horário está ocupado (atendimento ou deslocamento). Escolha outro horário, por favor.","erro");await carregarOcupados();}
     else if(!r.ok){mostrar("Não foi possível enviar agora. Confira os dados ou chame no WhatsApp (88) 99437-7744.","erro");}
     else{
       const [a,m,d]=diaSel.split("-");
