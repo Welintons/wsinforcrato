@@ -37,6 +37,17 @@ button.enviar:disabled{opacity:.55;cursor:wait}
 .msg.erro{background:#fdecec;border:1px solid #f3b8b8;color:#8a1f1f;display:block}
 footer{text-align:center;color:var(--muted);font-size:.92rem;padding:0 16px 34px}
 footer a{color:var(--navy);font-weight:600;text-decoration:none}
+
+:root{--radius-sm:12px;--radius-md:16px;--radius-lg:22px;--space-2:8px;--space-3:12px;--space-4:16px;--space-5:24px;--shadow-card:0 2px 10px rgba(18,48,86,.10);--content-width:1120px}
+main{max-width:min(var(--content-width),760px)}
+.card{border-radius:var(--radius-lg);box-shadow:var(--shadow-card)}
+input,select,textarea{border-radius:var(--radius-sm);min-height:48px}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(0,157,220,.35);border-color:var(--blue)}
+button:focus-visible,a:focus-visible{outline:3px solid rgba(0,157,220,.5);outline-offset:2px}
+button.enviar{transition:transform .14s ease}button.enviar:hover{transform:translateY(-1px)}
+.guiado{background:#eaf5fc;border:1px solid #b9d9ef;border-radius:var(--radius-md);padding:16px;margin-top:16px}
+.guiado b{color:var(--navy)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
@@ -71,12 +82,13 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
 <option value="">Selecione o serviço…</option>
 <optgroup label="Câmeras, segurança e comunicação">
 <option>Câmeras Wi-Fi — instalação e configuração</option>
-<option>Câmeras com DVR/NVR (CFTV)</option>
+<option>Câmeras com DVR/NVR — instalação e configuração</option>
+<option>Configuração de câmeras fornecidas pelo cliente (mediante avaliação)</option>
 <option>Interfone — instalação e manutenção</option>
 </optgroup>
 <optgroup label="Elétrica residencial">
 <option>Tomadas e interruptores</option>
-<option>Novos pontos elétricos / fiação</option>
+<option>Novos pontos elétricos / fiação (mediante avaliação)</option>
 <option>Chuveiro elétrico</option>
 <option>Quadro elétrico</option>
 <option>Sensores, temporizadores e minuterias</option>
@@ -89,21 +101,26 @@ footer a{color:var(--navy);font-weight:600;text-decoration:none}
 <option>Pequenos reparos e instalações domésticas</option>
 </optgroup>
 <optgroup label="Eletrodomésticos">
-<option>Micro-ondas</option>
-<option>Máquina de lavar / tanquinho</option>
-<option>Air fryer</option>
-<option>Ventilador</option>
-<option>Fogão</option>
+<option>Micro-ondas — diagnóstico e manutenção</option>
+<option>Máquina de lavar / tanquinho — diagnóstico e manutenção</option>
+<option>Air fryer — diagnóstico e manutenção</option>
+<option>Ventilador — manutenção</option>
+<option>Fogão — diagnóstico e manutenção</option>
 </optgroup>
 <optgroup label="Informática, redes e Smart TV">
 <option>Formatação de computador/notebook</option>
 <option>Manutenção de computador/notebook</option>
 <option>Rede Wi-Fi / roteador</option>
 <option>Smart TV — configuração</option>
+<option>Backup de dados (unidade íntegra)</option>
 </optgroup>
 </select>
+<div id="perguntasGuiadas"></div>
 <label for="descricao">Descreva o problema</label>
 <textarea id="descricao" rows="4" maxlength="1000" placeholder="Conte o que está acontecendo…"></textarea>
+<label for="fotoProblema">Foto do problema (opcional)</label>
+<input id="fotoProblema" type="file" accept="image/*">
+<p class="hint">A foto vai só pra WS Soluções, não fica pública. Até 5 MB — reduzimos automaticamente se precisar.</p>
 <div class="taxa">💰 <b>Taxa de visita de R$30 para áreas mais distantes.</b> Esse valor será <b>abatido do total</b> caso o orçamento do serviço seja aprovado.</div>
 <button class="enviar" id="enviar" type="submit">Solicitar agendamento</button>
 <div class="msg" id="msg"></div>
@@ -162,6 +179,95 @@ function montarHorarios(){
   }
   document.getElementById("hintHorarios").textContent="Atendimento de 2 horas, com tempo de deslocamento reservado antes. Toque em um horário livre.";
 }
+
+/* ---------- escolha guiada (catálogo Notion, sem promessa de diagnóstico) ---------- */
+const PERGUNTAS_GUIADAS={
+ "Câmeras, segurança e comunicação":[
+   ["Quantidade de pontos/câmeras","Ex.: 2 câmeras","text"],
+   ["Você já tem o equipamento?","Sim / não / parte dele","text"],
+   ["Tem internet Wi-Fi no local?","Sim / não / não sei","text"],
+   ["Local da instalação","Ex.: frente da casa, garagem","text"]],
+ "Elétrica residencial":[
+   ["Cômodo ou local do serviço","Ex.: cozinha, banheiro, quadro","text"],
+   ["Você já tem o material?","Ex.: tomada, chuveiro, disjuntor","text"],
+   ["Está caindo energia, com cheiro ou faísca?","Conte o que acontece","text"]],
+ "Instalações residenciais":[
+   ["Medida aproximada","Ex.: parede de 3 m, móvel de 6 portas","text"],
+   ["Tipo de parede ou material","Ex.: alvenaria, drywall, madeira","text"],
+   ["Você já tem o produto e as peças?","Sim / não / falta algo","text"]],
+ "Eletrodomésticos":[
+   ["Marca","Ex.: Brastemp, Consul, Panasonic","text"],
+   ["Modelo","Está na etiqueta do aparelho","text"],
+   ["Sintoma principal","Ex.: liga mas não esquenta","text"],
+   ["Ele liga? Faz barulho, cheiro ou vazamento?","Conte o que percebe","text"]],
+ "Informática, redes e Smart TV":[
+   ["Aparelho","Ex.: notebook, roteador, Smart TV","text"],
+   ["Marca e modelo","Se souber","text"],
+   ["Sintoma principal","Ex.: Wi-Fi cai no quarto","text"],
+   ["Tem arquivo importante pra salvar?","Sim / não / não sei","text"]]
+};
+function categoriaDoServico(){
+  const sel=document.getElementById("servico"),opt=sel.options[sel.selectedIndex];
+  const grupo=opt&&opt.parentElement&&opt.parentElement.tagName==="OPTGROUP"?opt.parentElement.label:"";
+  return grupo||"";
+}
+function montarPerguntasGuiadas(){
+  const box=document.getElementById("perguntasGuiadas"),cat=categoriaDoServico();
+  const perguntas=PERGUNTAS_GUIADAS[cat]||[];
+  if(!perguntas.length){box.innerHTML="";return;}
+  box.innerHTML='<div class="guiado"><b>Pra WS chegar preparada</b>'+
+    '<p class="hint">Responda o que souber — é opcional e não é diagnóstico. A confirmação é feita na avaliação.</p>'+
+    perguntas.map((p,i)=>'<label for="guiada-'+i+'">'+p[0]+'</label>'+
+      '<input id="guiada-'+i+'" data-pergunta="'+p[0].replace(/"/g,"&quot;")+'" maxlength="300" placeholder="'+p[1].replace(/"/g,"&quot;")+'">').join("")+
+    "</div>";
+}
+function coletarDetalhesGuiados(){
+  const detalhes={};
+  document.querySelectorAll("[data-pergunta]").forEach(inp=>{
+    const v=inp.value.trim();if(v)detalhes[inp.dataset.pergunta]=v;
+  });
+  return detalhes;
+}
+async function comprimirFotoAgendamento(file){
+  if(!file||!/^image\//.test(file.type||""))throw new Error("O arquivo precisa ser uma imagem.");
+  let bmp=null;
+  if(window.createImageBitmap){try{bmp=await createImageBitmap(file);}catch(e){}}
+  if(!bmp)bmp=await new Promise((res,rej)=>{const u=URL.createObjectURL(file),img=new Image();
+    img.onload=()=>{URL.revokeObjectURL(u);res(img);};img.onerror=rej;img.src=u;});
+  const escala=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+  const canvas=document.createElement("canvas");
+  canvas.width=Math.max(1,Math.round(bmp.width*escala));canvas.height=Math.max(1,Math.round(bmp.height*escala));
+  canvas.getContext("2d").drawImage(bmp,0,0,canvas.width,canvas.height);
+  const blob=await new Promise(res=>canvas.toBlob(res,"image/jpeg",0.82));
+  if(!blob||blob.size>5*1024*1024)throw new Error("Foto passou de 5 MB mesmo reduzindo. Tente outra ou mande sem foto.");
+  return blob;
+}
+async function enviarFotoAgendamento(file){
+  const blob=await comprimirFotoAgendamento(file);
+  const nome=(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random().toString(36).slice(2))+".jpg";
+  const r=await fetch(SUPABASE_URL+"/storage/v1/object/fotos-problema/"+nome,{method:"POST",
+    headers:{apikey:SUPABASE_ANON,Authorization:"Bearer "+SUPABASE_ANON,"Content-Type":"image/jpeg","x-upsert":"false"},body:blob});
+  if(!r.ok)throw new Error("Não consegui enviar a foto agora. Tente de novo ou agende sem foto e mande pelo WhatsApp.");
+  return nome;
+}
+document.getElementById("servico").addEventListener("change",montarPerguntasGuiadas);
+(function prefillServico(){
+  const q=new URLSearchParams(location.search);
+  const servico=(q.get("servico")||"").toLowerCase();
+  if(servico){
+    const sel=document.getElementById("servico");
+    const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const alvo=norm(servico);
+    let melhor=null;
+    [...sel.options].forEach(o=>{
+      const v=norm(o.value||o.text);
+      if(v&&(alvo.includes(v)||v.includes(alvo.split(" — ")[0])))melhor=o;
+    });
+    if(melhor)sel.value=melhor.value||melhor.text;
+  }
+  montarPerguntasGuiadas();
+})();
+
 document.getElementById("form").addEventListener("submit",async e=>{
   e.preventDefault();
   const msg=document.getElementById("msg"), btn=document.getElementById("enviar");
@@ -174,10 +280,14 @@ document.getElementById("form").addEventListener("submit",async e=>{
     bairro:document.getElementById("bairro").value.trim(),
     endereco:document.getElementById("endereco").value.trim(),
     servico:document.getElementById("servico").value,
+    categoria:categoriaDoServico(),
+    detalhes_guiados:coletarDetalhesGuiados(),
     descricao:document.getElementById("descricao").value.trim(),
     data:diaSel, hora_inicio:horaSel, duracao_min:120
   };
   try{
+    const foto=document.getElementById("fotoProblema").files[0];
+    if(foto){btn.textContent="Enviando foto…";payload.foto_url=await enviarFotoAgendamento(foto);btn.textContent="Enviando…";}
     const r=await fetch(SUPABASE_URL+"/rest/v1/agendamentos",{method:"POST",
       headers:{...headers,Prefer:"return=minimal"},body:JSON.stringify(payload)});
     const respTxt=r.ok?"":await r.text();
@@ -186,9 +296,9 @@ document.getElementById("form").addEventListener("submit",async e=>{
     else{
       const [a,m,d]=diaSel.split("-");
       mostrar("✅ Agendamento recebido para "+d+"/"+m+" às "+horaSel+"! A WS Soluções vai confirmar com você pelo WhatsApp. Lembrando: para áreas mais distantes, a taxa de visita é de R$30 e será abatida do total se o orçamento for aprovado.","ok");
-      e.target.reset(); horaSel=null; await carregarOcupados();
+      e.target.reset(); horaSel=null; montarPerguntasGuiadas(); await carregarOcupados();
     }
-  }catch(err){mostrar("Falha de conexão. Tente de novo ou chame no WhatsApp (88) 99437-7744.","erro");}
+  }catch(err){mostrar(err&&err.message?err.message:"Falha de conexão. Tente de novo ou chame no WhatsApp (88) 99437-7744.","erro");}
   btn.disabled=false; btn.textContent="Solicitar agendamento";
 });
 carregarOcupados();
