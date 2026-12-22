@@ -18,6 +18,12 @@ tasks.register('gerarIcones') {
     }
 }
 tasks.named('preBuild') { dependsOn 'gerarIcones' }
+// Recursos gerados precisam existir antes do merge/process de recursos.
+tasks.configureEach {
+    if (name.startsWith('merge') && name.endsWith('Resources')) dependsOn 'gerarIcones'
+    if (name.startsWith('process') && name.endsWith('Resources')) dependsOn 'gerarIcones'
+    if (name.startsWith('package') && name.endsWith('Resources')) dependsOn 'gerarIcones'
+}
 
 android {
     namespace 'br.com.painelluna'
