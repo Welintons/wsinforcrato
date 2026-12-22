@@ -355,7 +355,7 @@ input[type=file]{background:#eef5fb}
       </div>
       <h3 id="indicacaoTitulo" style="margin:20px 0 10px">Indique a WS e ganhe pontos</h3>
       <div class="card glass">
-        <p class="note" style="margin-top:0">Compartilhe seu link com quem precisa de um serviço. Quando a pessoa criar conta pelo seu link e fechar serviço, você ganha pontos.</p>
+        <p class="note" style="margin-top:0">Compartilhe seu link: quando a pessoa criar conta pelo seu link e fechar serviço, você ganha <b>500 pontos</b> e ela ganha <b>200 pontos</b> de boas-vindas. Os pontos só são creditados após a aprovação da WS.</p>
         <p style="margin:10px 0 2px">Seu código de indicação<br><span class="indicacao-codigo" id="indicacaoCodigo">—</span></p>
         <label for="indicacaoLink">Seu link de indicação</label>
         <input id="indicacaoLink" readonly value="">
@@ -363,7 +363,7 @@ input[type=file]{background:#eef5fb}
           <a class="btn whats" id="btnCompartilharIndicacao" target="_blank" rel="noopener" href="https://wa.me/?text=">Compartilhar no WhatsApp</a>
           <button class="btn" type="button" id="btnCopiarIndicacao">Copiar link</button>
         </div>
-        <div class="msg" id="indicacaoMsg"></div>
+        <div id="minhasIndicacoes" style="margin-top:12px"></div><div class="msg" id="indicacaoMsg"></div>
       </div>
       <h3 id="meusOrcamentosTitulo" style="margin:20px 0 10px">Meus orçamentos</h3>
       <div id="meusOrcamentos"><div class="empty glass"><p>Carregando…</p></div></div>
@@ -927,7 +927,13 @@ $("meusOrcamentos").addEventListener("click",async e=>{
     btn.disabled=false;
   }
 });
-function mostrarIndicacao(){
+async function carregarMinhasIndicacoes(){
+  const box=$("minhasIndicacoes"); if(!box||!sessao||!sessao.user)return;
+  try{const rows=await api("/rest/v1/indicacoes_pontos?select=*&order=criado_em.desc")||[];
+    box.innerHTML=rows.length?rows.map(r=>'<div class="item glass"><b>'+(r.indicador_id===sessao.user.id?"Você indicou um cliente — 500 pontos":"Você foi indicado — 200 pontos de boas-vindas")+'</b><small>Status: '+esc(r.status==="pendente"?"aguardando aprovação da WS":r.status)+"</small></div>").join(""):"";
+  }catch(e){box.innerHTML="";}
+}
+function mostrarIndicacao(){ carregarMinhasIndicacoes();
   const cod=perfil&&perfil.codigo_indicacao;
   const elCod=$("indicacaoCodigo"), elLink=$("indicacaoLink"),
         elShare=$("btnCompartilharIndicacao"), elCopiar=$("btnCopiarIndicacao");
@@ -1168,11 +1174,11 @@ function assinarMinhasMensagens(){
   if(pararRtMensagens){pararRtMensagens();pararRtMensagens=null;}
   if(sessao&&sessao.user&&sessao.access_token){
     pararRtMensagens=assinarRealtime("minha-area",
-      ["mensagens_cliente","servicos_cliente","avaliacoes"]
-        .map(t=>({event:"*",schema:"public",table:t,filter:"cliente_id=eq."+sessao.user.id})),
+      ["mensagens_cliente","servicos_cliente","avaliacoes"].map(t=>({event:"*",schema:"public",table:t,filter:"cliente_id=eq."+sessao.user.id})).concat([{event:"*",schema:"public",table:"indicacoes_pontos"}]),
       sessao.access_token,d=>{
         if(!sessao||!sessao.user)return;
-        if(d.table==="mensagens_cliente")carregarMinhasMensagens(sessao.user.id);
+        if(d.table==="indicacoes_pontos")carregarMinhasIndicacoes();
+        else if(d.table==="mensagens_cliente")carregarMinhasMensagens(sessao.user.id);
         else carregarAreaCliente();
       });
   }
@@ -1192,7 +1198,7 @@ atualizarConta();
 if(indicacaoPendente&&!(sessao&&sessao.access_token)){
   trocarTab(false);
   const aviso=$("indicacaoAviso");
-  aviso.textContent="Você chegou por indicação de um cliente da WS. Crie sua conta pra indicação valer.";
+  aviso.textContent="Você chegou por indicação de um cliente da WS. Crie sua conta: fechando serviço, você ganha 200 pontos de boas-vindas e quem indicou ganha 500, após aprovação da WS.";
   aviso.classList.remove("hidden");
   if(location.hash!=="#area-cliente")location.hash="area-cliente";
 }
