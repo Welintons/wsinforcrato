@@ -219,6 +219,26 @@ body.menu-aberto{overflow:hidden}
       <div id="meusAgendamentos"><div class="empty glass"><p>Carregando…</p></div></div>
       <h3 id="minhasReservasTitulo" style="margin:20px 0 10px">Minhas reservas na loja</h3>
       <div id="minhasReservas"><div class="empty glass"><p>Carregando…</p></div></div>
+      <h3 id="minhasMensagensTitulo" style="margin:20px 0 10px">Minhas mensagens</h3>
+      <div id="minhasMensagens"><div class="empty glass"><p>Carregando…</p></div></div>
+    </div>
+  </section>
+
+  <section id="mensagem">
+    <h2>Mensagem direta</h2>
+    <p class="sub">Mande sua dúvida pra WS por aqui. A gente recebe na hora e responde — se você tiver conta, a resposta aparece na sua área.</p>
+    <div class="card glass">
+      <form id="formMensagem">
+        <label for="msgNome">Seu nome</label>
+        <input id="msgNome" autocomplete="name" maxlength="120" required>
+        <label for="msgWhats">WhatsApp (com DDD)</label>
+        <input id="msgWhats" inputmode="tel" autocomplete="tel" placeholder="(88) 99999-9999" required>
+        <label for="msgTexto">Mensagem</label>
+        <textarea id="msgTexto" rows="4" maxlength="2000" placeholder="Escreva sua dúvida ou pedido…" required></textarea>
+        <div style="height:16px"></div>
+        <button class="btn primary" type="submit" style="width:100%">Enviar mensagem</button>
+        <div class="msg" id="mensagemMsg"></div>
+      </form>
     </div>
   </section>
 
@@ -515,6 +535,8 @@ async function carregarAreaCliente(){
   const uid=sessao.user.id;
   $("olaCliente").textContent="Olá"+(perfil&&perfil.nome?", "+perfil.nome.split(" ")[0]:"")+"!";
   $("dadosCliente").textContent=[perfil&&perfil.whatsapp,perfil&&perfil.endereco,perfil&&perfil.bairro].filter(Boolean).join(" • ");
+  if(perfil){if(!$("msgNome").value)$("msgNome").value=perfil.nome||"";if(!$("msgWhats").value)$("msgWhats").value=perfil.whatsapp||"";}
+  carregarMinhasMensagens(uid);
   try{
     const movs=await rest("pontos_movimentos","select=*&cliente_id=eq."+encodeURIComponent(uid));
     const saldo=(movs||[]).reduce((s,m)=>s+(Number(m.pontos)||0),0);
@@ -563,6 +585,41 @@ async function carregarAreaCliente(){
 }
 
 
+
+/* ---------- mensagem direta ---------- */
+$("formMensagem").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const nome=$("msgNome").value.trim(), whats=$("msgWhats").value.trim(), texto=$("msgTexto").value.trim();
+  if(digitos(whats).length<10){mostrarMsg($("mensagemMsg"),"Confira o WhatsApp com DDD, por favor.","erro");return;}
+  const btn=e.target.querySelector("button[type=submit]"); btn.disabled=true; btn.textContent="Enviando…";
+  try{
+    await api("/rest/v1/mensagens_cliente",{method:"POST",headers:{Prefer:"return=minimal"},body:{
+      cliente_id:(sessao&&sessao.user&&sessao.user.id)||null,
+      nome:nome,whatsapp:whats,mensagem:texto}});
+    $("msgTexto").value="";
+    mostrarMsg($("mensagemMsg"),"✅ Mensagem enviada! A WS já foi avisada e responde por aqui"+(sessao?" na sua área.":" ou no seu WhatsApp. Crie sua conta para acompanhar a resposta aqui no site."),"ok");
+    registrar("mensagem_direta",null);
+    if(sessao)carregarAreaCliente();
+  }catch(err){
+    mostrarMsg($("mensagemMsg"),"Não consegui enviar agora. Chame no WhatsApp (88) 99437-7744 que a gente te atende.","erro");
+  }
+  btn.disabled=false; btn.textContent="Enviar mensagem";
+});
+async function carregarMinhasMensagens(uid){
+  const box=$("minhasMensagens"); if(!box)return;
+  try{
+    const rows=await rest("mensagens_cliente","select=*&cliente_id=eq."+encodeURIComponent(uid)+"&order=criado_em.desc");
+    box.innerHTML=(rows&&rows.length)?rows.map(m=>
+      '<div class="item glass"><b>Você:</b><small>'+esc(m.mensagem)+'</small>'+
+      (m.resposta?'<div style="margin-top:10px"><b>WS Soluções:</b><small>'+esc(m.resposta)+'</small></div>'
+                  :'<div style="margin-top:8px"><span class="badge warn">Aguardando resposta</span></div>')+
+      '</div>').join("")
+      :'<div class="empty glass"><p>Nenhuma mensagem ainda. Use a Mensagem direta aqui do site.</p></div>';
+  }catch(e){
+    box.innerHTML='<div class="empty glass"><p>Não consegui carregar suas mensagens agora.</p></div>';
+  }
+}
+
 /* ---------- menu hambúrguer ---------- */
 function abrirMenu(){
   $("menuLateral").classList.add("aberto");
@@ -594,8 +651,10 @@ function atualizarMenu(){
       '<a class="sub" href="#meusServicosTitulo" data-menu>Histórico e garantias</a>'+
       '<a class="sub" href="#meusAgendamentosTitulo" data-menu>Meus agendamentos</a>'+
       '<a class="sub" href="#minhasReservasTitulo" data-menu>Minhas reservas</a>'+
+      '<a class="sub" href="#minhasMensagensTitulo" data-menu>Minhas mensagens</a>'+
       '<a href="../agendamento/" data-menu data-agendar="menu">📅 Agendar atendimento</a>'+
       '<a href="#loja" data-menu>🛍️ Loja de aparelhos</a>'+
+      '<a href="#mensagem" data-menu>💬 Mensagem direta</a>'+
       '<a href="#servicos" data-menu>🔧 Serviços</a>'+
       '<a href="#cantinho" data-menu>🌙 Cantinho da Luna</a>'+
       '<a href="https://wa.me/'+WHATS_WS+'" target="_blank" rel="noopener" data-menu>💬 WhatsApp</a>'+
@@ -612,6 +671,7 @@ function atualizarMenu(){
       '<button type="button" id="menuCadastrar">✨ Criar conta</button>'+
       '<a href="../agendamento/" data-menu data-agendar="menu">📅 Agendar atendimento</a>'+
       '<a href="#loja" data-menu>🛍️ Loja de aparelhos</a>'+
+      '<a href="#mensagem" data-menu>💬 Mensagem direta</a>'+
       '<a href="#servicos" data-menu>🔧 Serviços</a>'+
       '<a href="#cantinho" data-menu>🌙 Cantinho da Luna</a>'+
       '<a href="https://wa.me/'+WHATS_WS+'?text='+encodeURIComponent("Olá, WS Soluções! Quero um atendimento.")+'" target="_blank" rel="noopener" data-menu>💬 WhatsApp</a>'+
