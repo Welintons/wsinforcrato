@@ -1,5 +1,5 @@
 /* WS Soluções — service worker simples: rede primeiro, cache como reserva. */
-const CACHE = "ws-sistema-v6-teste-design";
+const CACHE = "ws-sistema-v7-telas-app";
 self.addEventListener("install", (e) => { self.skipWaiting(); });
 self.addEventListener("activate", (e) => {
   e.waitUntil(

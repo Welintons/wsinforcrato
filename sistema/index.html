@@ -256,6 +256,93 @@ dialog{border-radius:28px}
 @media(prefers-reduced-motion:reduce){.hero,section{animation:none}}
 /* seções vazias recolhidas (loja/galeria/avaliações/cantinho sem conteúdo) */
 section.secao-vazia{display:none}
+
+/* menu hambúrguer redesenhado (teste 23/12/2026): limpo, agrupado, cara de app */
+.menu-overlay{background:rgba(6,24,46,.45);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.menu-lateral{width:min(88vw,350px);padding:14px 14px calc(18px + env(safe-area-inset-bottom));border-radius:0 30px 30px 0;
+  background:linear-gradient(180deg,#eaf6fd 0%,#f7fbfe 220px,#fff 100%);color:var(--ink);
+  border-right:1px solid rgba(0,157,220,.18);box-shadow:24px 0 54px -18px rgba(10,37,71,.5);backdrop-filter:none;-webkit-backdrop-filter:none}
+.menu-topo{margin:2px 2px 14px}
+.menu-logo{width:48px;height:48px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;
+  background:linear-gradient(140deg,#00a8e8,#0a2547);color:#fff;font-weight:900;letter-spacing:.02em;
+  box-shadow:0 12px 24px -10px rgba(0,105,175,.7)}
+.menu-topo b{color:var(--navy);font-size:1.12rem}
+.menu-topo small{color:var(--muted)}
+.menu-fechar{width:42px;height:42px;border-radius:15px;border:1px solid rgba(0,157,220,.2);background:#fff;color:var(--navy);
+  box-shadow:0 8px 18px -10px rgba(10,37,71,.4)}
+.menu-hero{position:relative;overflow:hidden;border-radius:24px;padding:18px;color:#fff;margin-bottom:14px;
+  background:linear-gradient(140deg,#009ddc 0%,#123a6b 55%,#0a2547 100%);box-shadow:0 20px 38px -18px rgba(0,105,175,.65)}
+.menu-hero::after{content:"";position:absolute;width:170px;height:170px;right:-70px;top:-90px;border-radius:50%;
+  background:radial-gradient(circle,rgba(127,208,245,.55),rgba(127,208,245,0) 70%);pointer-events:none}
+.menu-hero>*{position:relative;z-index:1}
+.menu-hero .ola{font-size:.78rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--sky)}
+.menu-hero b{display:block;font-size:1.28rem;line-height:1.2;margin-top:3px}
+.menu-hero small{display:block;color:#d7e9f8;line-height:1.45;margin-top:4px}
+.menu-pontos-chip{display:inline-flex;align-items:center;gap:7px;margin-top:13px;padding:8px 13px;border-radius:999px;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.45);font-weight:800;color:#fff}
+.menu-pontos-chip small{margin:0;color:#cfe6f7;font-weight:600}
+.menu-acoes{display:grid;grid-template-columns:1.25fr 1fr;gap:10px;margin-bottom:6px}
+.menu-acao{display:flex;flex-direction:column;gap:8px;padding:16px 15px;border-radius:22px;text-decoration:none;
+  font-weight:850;line-height:1.15;color:#fff;border:0;cursor:pointer;font:inherit;text-align:left}
+.menu-acao small{font-weight:600;opacity:.88;line-height:1.3}
+.menu-acao svg{width:26px;height:26px}
+.menu-acao.agendar{background:linear-gradient(140deg,#00a8e8,#0069af);box-shadow:0 16px 30px -14px rgba(0,105,175,.8)}
+.menu-acao.whats{background:linear-gradient(140deg,#25d366,#128c4b);box-shadow:0 16px 30px -14px rgba(18,140,70,.75)}
+.menu-acao.entrar{background:linear-gradient(140deg,#00a8e8,#0069af);box-shadow:0 16px 30px -14px rgba(0,105,175,.8)}
+.menu-acao.criar{background:#fff;color:var(--navy);border:1px solid rgba(0,157,220,.22);box-shadow:0 12px 26px -18px rgba(10,37,71,.35)}
+.menu-acao.criar small{color:var(--muted)}
+.menu-grupo{margin-top:18px}
+.menu-grupo>h3{margin:0 4px 9px;font-size:.74rem;font-weight:850;letter-spacing:.13em;text-transform:uppercase;color:#7d94ad}
+.menu-lista{background:#fff;border:1px solid rgba(0,157,220,.14);border-radius:22px;overflow:hidden;
+  box-shadow:0 14px 30px -22px rgba(10,37,71,.35)}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;padding:14px 15px;text-decoration:none;color:var(--ink);
+  font:inherit;font-weight:750;text-align:left;background:#fff;border:0;cursor:pointer}
+.menu-item+.menu-item{border-top:1px solid #eef4fa}
+.menu-item:active{background:#eef7fd}
+.menu-ico{width:38px;height:38px;border-radius:13px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+  background:#e8f4fc;color:var(--navy2)}
+.menu-ico svg{width:20px;height:20px}
+.menu-ico.verde{background:#e6f7ef;color:#128c4b}.menu-ico.ambar{background:#fdf3e0;color:#b7791f}
+.menu-ico.rosa{background:#fdeef4;color:#c2437e}.menu-ico.roxo{background:#efeafd;color:#6a4fc4}
+.menu-item .txt{flex:1;min-width:0}.menu-item .txt small{display:block;color:var(--muted);font-weight:600;margin-top:1px}
+.menu-item .chev{color:#b3c6da;font-size:1.15rem;font-weight:800}
+.menu-grade{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.menu-chip{display:flex;align-items:center;gap:9px;padding:13px 12px;border-radius:18px;background:#fff;text-decoration:none;
+  color:var(--navy);font-weight:750;font-size:.92rem;line-height:1.25;border:1px solid rgba(0,157,220,.14);
+  box-shadow:0 10px 24px -20px rgba(10,37,71,.4)}
+.menu-chip .menu-ico{width:34px;height:34px;border-radius:11px}
+.menu-rodape{margin-top:20px;display:flex;gap:9px}
+.menu-rodape button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border-radius:17px;
+  font:inherit;font-weight:800;cursor:pointer;background:#fff;color:var(--navy);border:1px solid rgba(0,157,220,.18)}
+.menu-rodape button.sair{color:#c0392b;border-color:#f3d2d2;background:#fff7f7}
+.menu-rodape svg{width:19px;height:19px}
+
+.menu-hero-botoes{display:flex;gap:9px;margin-top:15px}
+.menu-hero-botoes button{flex:1;padding:13px;border-radius:16px;font:inherit;font-weight:850;cursor:pointer}
+.menu-hero-botoes .entrar{background:#fff;color:var(--navy);border:0;box-shadow:0 12px 24px -12px rgba(0,0,0,.45)}
+.menu-hero-botoes .criar{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.55)}
+
+/* telas separadas estilo app (teste 23/12/2026): cada botão da barra inferior abre sua tela */
+.view{display:none}
+.view.ativa{display:block;animation:wsViewIn .28s ease-out}
+@keyframes wsViewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view>section:first-child{margin-top:18px}
+.tela-topo{margin:18px 2px 4px}
+.tela-topo .eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.72rem;font-weight:800;color:var(--blue);margin:0 0 6px}
+.tela-topo h2{font-size:1.75rem;margin:0 0 8px;color:var(--navy);letter-spacing:-.015em}
+.tela-topo p{color:var(--muted);margin:0;line-height:1.55}
+.agendar-frame-wrap{margin-top:16px;border-radius:26px;overflow:hidden;background:#fff;border:1px solid rgba(0,157,220,.16);
+  box-shadow:0 16px 36px -20px rgba(10,37,71,.4)}
+.agendar-frame{width:100%;height:calc(100dvh - 300px);min-height:560px;border:0;display:block;background:#fff}
+.contato-grade{display:grid;gap:12px;margin-top:18px}
+.contato-card{display:flex;align-items:center;gap:15px;padding:19px;border-radius:24px;text-decoration:none;color:#fff}
+.contato-card b{display:block;font-size:1.12rem}
+.contato-card small{opacity:.9;line-height:1.4;display:block;margin-top:2px}
+.contato-card svg{width:30px;height:30px;flex:0 0 auto}
+.contato-card .chev{margin-left:auto;font-size:1.3rem;font-weight:800;opacity:.85}
+.contato-card.whats{background:linear-gradient(140deg,#25d366,#128c4b);box-shadow:0 18px 34px -16px rgba(18,140,70,.7)}
+.contato-card.insta{background:linear-gradient(140deg,#009ddc,#123a6b);box-shadow:0 18px 34px -16px rgba(0,105,175,.65)}
+@media(prefers-reduced-motion:reduce){.view.ativa{animation:none}}
 </style>
 </head>
 <body>
@@ -393,6 +480,26 @@ section.secao-vazia{display:none}
 
   </div><!-- /paginaInicial -->
 
+  <div class="view" id="view-agendar">
+    <div class="tela-topo"><p class="eyebrow">Agende pelo site</p><h2>Agendar atendimento</h2>
+    <p>Escolha o serviço, o dia e o horário livre. Sem cadastro, em menos de um minuto.</p></div>
+    <div class="agendar-frame-wrap"><iframe class="agendar-frame" id="agendarFrame" title="Agendamento WS Soluções" loading="lazy"></iframe></div>
+    <p class="note" style="margin-top:14px">Não carregou? <a href="https://welintons.github.io/wsinforcrato/agendamento/" target="_blank" rel="noopener">Abrir o agendamento em outra tela</a> ou chamar no WhatsApp <a href="https://wa.me/5588994377744">(88) 99437-7744</a>.</p>
+  </div>
+
+  <div class="view" id="view-contato">
+    <div class="tela-topo"><p class="eyebrow">Fale com a WS</p><h2>Contato</h2>
+    <p>Atendimento das 9h às 17h, em Crato e região. Chame do jeito que preferir:</p></div>
+    <div class="contato-grade">
+      <a class="contato-card whats" href="https://wa.me/5588994377744?text=Ol%C3%A1%2C%20WS%20Solu%C3%A7%C3%B5es!%20Quero%20um%20atendimento." target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>
+        <span><b>WhatsApp</b><small>(88) 99437-7744 • resposta mais rápida</small></span><span class="chev">›</span></a>
+      <a class="contato-card insta" href="https://instagram.com/ws.solucoes.crato" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg>
+        <span><b>Instagram</b><small>@ws.solucoes.crato • trabalhos e novidades</small></span><span class="chev">›</span></a>
+    </div>
+  </div>
+
   <section id="area-cliente" class="hidden" style="margin-top:6px">
     <a class="voltar" href="#inicio">← Voltar para a inicial</a>
     <p class="eyebrow" style="margin-top:18px">Área do cliente</p>
@@ -480,6 +587,7 @@ section.secao-vazia{display:none}
 <div class="menu-overlay" id="menuOverlay"></div>
 <nav class="menu-lateral" id="menuLateral" aria-label="Menu do cliente" aria-hidden="true">
   <div class="menu-topo">
+    <div class="menu-logo" aria-hidden="true">WS</div>
     <div><b>WS Soluções</b><small>Crato • CE</small></div>
     <button class="menu-fechar" id="btnFecharMenu" type="button" aria-label="Fechar menu">✕</button>
   </div>
@@ -489,8 +597,8 @@ section.secao-vazia{display:none}
 <div class="bottombar"><nav class="appnav" aria-label="Navegação do app">
   <a href="#inicio" data-nav="inicio" class="ativo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Início</a>
   <a href="#servicos" data-nav="servicos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>Serviços</a>
-  <a class="agendar-nav" href="../agendamento/" data-agendar="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agendar</a>
-  <a class="whats-nav" href="https://wa.me/5588994377744?text=Ol%C3%A1%2C%20WS%20Solu%C3%A7%C3%B5es!%20Quero%20um%20atendimento." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.3C10.5 16.3 7.7 13.5 7.2 9c-.2-1.5.8-2.7 2.3-3l1 2.5-1.5 1z"/></svg>WhatsApp</a>
+  <a class="agendar-nav" href="#agendar" data-nav="agendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agendar</a>
+  <a class="whats-nav" href="#contato" data-nav="contato"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-16.6 4.6L3 21l4.5-1.3A9 9 0 0 1 21 12z"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.3 1.5-1.5 2.5-3 2.3C10.5 16.3 7.7 13.5 7.2 9c-.2-1.5.8-2.7 2.3-3l1 2.5-1.5 1z"/></svg>Contato</a>
   <a href="#area-cliente" data-nav="area-cliente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>Cliente</a>
 </nav></div>
 
@@ -934,21 +1042,69 @@ async function carregarMinhasMensagens(uid){
 }
 
 
-/* ---------- tela inicial x area do cliente (hash, mostrar/esconder) ---------- */
+/* ---------- telas separadas estilo app (hash, uma tela por vez) ---------- */
 const HASHES_AREA=["area-cliente","indicacaoTitulo","meusOrcamentosTitulo","minhasOrdensTitulo","meusServicosTitulo",
   "meusAgendamentosTitulo","minhasReservasTitulo","minhasMensagensTitulo"];
+const URL_AGENDAMENTO="../agendamento/";
+let agendarQuery="";
+function montarTelas(){
+  const pai=$("paginaInicial"); if(!pai||pai.dataset.telas)return; pai.dataset.telas="1";
+  const mover=(id,view)=>{const el=document.getElementById(id); if(el)view.appendChild(el);};
+  const criar=nome=>{const v=document.createElement("div");v.className="view";v.id="view-"+nome;pai.appendChild(v);return v;};
+  const vInicio=criar("inicio"), vServicos=criar("servicos"), vContato=$("view-contato"), vAgendar=$("view-agendar");
+  pai.appendChild(vAgendar); pai.appendChild(vContato);
+  ["inicio"].forEach(id=>mover(id,vInicio));
+  const trust=pai.querySelector(".trust"); if(trust)vInicio.appendChild(trust);
+  ["como-funciona","orcamento-transparente","galeria","avaliacoes","cantinho"].forEach(id=>mover(id,vInicio));
+  const cta=pai.querySelector(".final-cta"); if(cta)vInicio.appendChild(cta);
+  const foot=pai.querySelector("footer"); if(foot)vInicio.appendChild(foot);
+  ["servicos","loja"].forEach(id=>mover(id,vServicos));
+  mover("mensagem",vContato);
+}
+function telaDoHash(h){
+  if(HASHES_AREA.indexOf(h)>=0)return "cliente";
+  if(h==="servicos"||h==="loja")return "servicos";
+  if(h==="agendar")return "agendar";
+  if(h==="contato"||h==="mensagem")return "contato";
+  return "inicio";
+}
 function aplicarRota(){
+  montarTelas();
   const h=location.hash.replace("#","");
-  const naArea=HASHES_AREA.indexOf(h)>=0;
-  $("paginaInicial").classList.toggle("hidden",naArea);
-  $("area-cliente").classList.toggle("hidden",!naArea);
-  if(naArea&&sessao&&sessao.access_token)carregarAreaCliente();
-  if(h&&h!=="area-cliente"){
+  const tela=telaDoHash(h);
+  ["inicio","servicos","agendar","contato"].forEach(n=>{
+    const v=$("view-"+n); if(v)v.classList.toggle("ativa",n===tela);
+  });
+  $("paginaInicial").classList.toggle("hidden",tela==="cliente");
+  $("area-cliente").classList.toggle("hidden",tela!=="cliente");
+  document.querySelectorAll(".appnav a[data-nav]").forEach(a=>{
+    const nav=a.getAttribute("data-nav");
+    a.classList.toggle("ativo",nav===tela||(tela==="cliente"&&nav==="area-cliente"));
+  });
+  if(tela==="cliente"&&sessao&&sessao.access_token)carregarAreaCliente();
+  if(tela==="agendar"){
+    const frame=$("agendarFrame"), alvo=URL_AGENDAMENTO+agendarQuery;
+    if(frame&&frame.getAttribute("src")!==alvo)frame.setAttribute("src",alvo);
+  }
+  const rolarPara=["galeria","avaliacoes","cantinho","loja","mensagem"].indexOf(h)>=0||HASHES_AREA.indexOf(h)>=0&&h!=="area-cliente";
+  if(rolarPara){
     const alvo=document.getElementById(h);
-    if(alvo)setTimeout(()=>alvo.scrollIntoView({behavior:"smooth"}),40);
-  }else if(naArea||h==="inicio"){window.scrollTo({top:0,behavior:"smooth"});}
+    if(alvo)setTimeout(()=>alvo.scrollIntoView({behavior:"smooth"}),60);
+  }else{
+    window.scrollTo({top:0,behavior:"instant"});
+    setTimeout(()=>window.scrollTo({top:0,behavior:"instant"}),60);
+  }
 }
 window.addEventListener("hashchange",aplicarRota);
+/* qualquer botão Agendar abre a tela de agendamento dentro do app */
+document.addEventListener("click",e=>{
+  const a=e.target.closest("a[data-agendar]"); if(!a)return;
+  e.preventDefault();
+  const href=a.getAttribute("href")||"";
+  const q=href.indexOf("?")>=0?href.slice(href.indexOf("?")):"";
+  agendarQuery=q;
+  if(location.hash==="#agendar")aplicarRota(); else location.hash="agendar";
+});
 
 /* ---------- publico: galeria, avaliacoes, google ---------- */
 const estrelas=n=>{const v=Math.max(0,Math.min(5,Number(n)||0));
@@ -1186,48 +1342,61 @@ function atualizarMenu(){
     const whats=(perfil&&perfil.whatsapp)?perfil.whatsapp:"";
     const pontos=saldoMenu==null?"—":saldoMenu.toLocaleString("pt-BR")+" pontos";
     box.innerHTML=
-      '<div class="menu-cliente glass"><b>'+esc(nome)+'</b>'+
-      (whats?'<small>WhatsApp '+esc(whats)+'</small>':"")+
-      '<div class="menu-pontos">'+esc(pontos)+'</div><small>1.000 pontos = R$10 de desconto</small></div>'+
-      '<div class="menu-links">'+
-      '<a href="#area-cliente" data-menu>👤 Área do cliente</a>'+
-      '<a class="sub" href="#meusOrcamentosTitulo" data-menu>Meus orçamentos</a>'+
-      '<a class="sub" href="#minhasOrdensTitulo" data-menu>Ordens de serviço</a>'+
-      '<a class="sub" href="#meusServicosTitulo" data-menu>Histórico e garantias</a>'+
-      '<a class="sub" href="#indicacaoTitulo" data-menu>Indique e ganhe pontos</a>'+
-      '<a class="sub" href="#meusAgendamentosTitulo" data-menu>Meus agendamentos</a>'+
-      '<a class="sub" href="#minhasReservasTitulo" data-menu>Minhas reservas</a>'+
-      '<a class="sub" href="#minhasMensagensTitulo" data-menu>Minhas mensagens</a>'+
-      '<a href="../agendamento/" data-menu data-agendar="menu">📅 Agendar atendimento</a>'+
-      '<a href="#loja" data-menu>🛍️ Loja de aparelhos</a>'+
-      '<a href="#galeria" data-menu>📷 Trabalhos recentes</a>'+
-      '<a href="#avaliacoes" data-menu>⭐ Avaliações</a>'+
-      '<a href="#mensagem" data-menu>💬 Mensagem direta</a>'+
-      '<a href="#servicos" data-menu>🔧 Serviços</a>'+
-      '<a href="#cantinho" data-menu>🌙 Cantinho da Luna</a>'+
-      '<a href="https://wa.me/'+WHATS_WS+'" target="_blank" rel="noopener" data-menu>💬 WhatsApp</a>'+
-      '<button type="button" id="menuInstalar">📲 Instalar app</button>'+
-      '<button type="button" id="menuSair">🚪 Sair</button>'+
-      '</div>';
+      '<div class="menu-hero"><span class="ola">Olá de novo</span><b>'+esc(nome)+'</b>' +
+      (whats?'<small>WhatsApp '+esc(whats)+'</small>':"") +
+      '<span class="menu-pontos-chip">★ '+esc(pontos)+'<small>1.000 = R$10 off</small></span></div>' +
+      '<div class="menu-acoes">' +
+      '<a class="menu-acao agendar" href="#agendar" data-menu data-agendar="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agendar<small>Escolha o melhor horário</small></a>' +
+      '<a class="menu-acao whats" href="https://wa.me/'+WHATS_WS+'" target="_blank" rel="noopener" data-menu><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>WhatsApp<small>Falar agora</small></a>' +
+      '</div>'+
+      '<div class="menu-grupo"><h3>Minha conta</h3><div class="menu-lista">' +
+      '<a class="menu-item" href="#area-cliente" data-menu><span class="menu-ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span><span class="txt">Área do cliente<small>Serviços, garantias e pontos</small></span><span class="chev">›</span></a>'+
+      '</div><div class="menu-grade" style="margin-top:9px">' +
+      '<a class="menu-chip" href="#meusAgendamentosTitulo" data-menu><span class="menu-ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span>Agendamentos</a>'+
+      '<a class="menu-chip" href="#minhasOrdensTitulo" data-menu><span class="menu-ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span>Ordens de serviço</a>'+
+      '<a class="menu-chip" href="#meusOrcamentosTitulo" data-menu><span class="menu-ico ambar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h6M9 17h6"/></svg></span>Orçamentos</a>'+
+      '<a class="menu-chip" href="#meusServicosTitulo" data-menu><span class="menu-ico verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>Histórico e garantias</a>'+
+      '<a class="menu-chip" href="#minhasReservasTitulo" data-menu><span class="menu-ico verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 13h-11z"/><path d="M8.5 11V6a3.5 3.5 0 0 1 7 0v5"/></svg></span>Reservas</a>'+
+      '<a class="menu-chip" href="#minhasMensagensTitulo" data-menu><span class="menu-ico rosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>Mensagens</a>'+
+      '</div></div>' +
+      '<div class="menu-grupo"><div class="menu-lista">' +
+      '<a class="menu-item" href="#indicacaoTitulo" data-menu><span class="menu-ico ambar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4"/><path d="M5 12v9h14v-9M12 8v13M12 8s-4 0-4-3 4-2 4 3zM12 8s4 0 4-3-4-2-4 3z"/></svg></span><span class="txt">Indique e ganhe pontos<small>500 pontos por indicação fechada</small></span><span class="chev">›</span></a>'+
+      '</div></div>' +
+      '<div class="menu-grupo"><h3>Explorar</h3><div class="menu-lista">'+
+      '<a class="menu-item" href="#servicos" data-menu><span class="menu-ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span class="txt">Serviços<small>Tudo que a WS faz por você</small></span><span class="chev">›</span></a>'+
+      '<a class="menu-item" href="#loja" data-menu><span class="menu-ico verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 13h-11z"/><path d="M8.5 11V6a3.5 3.5 0 0 1 7 0v5"/></svg></span><span class="txt">Loja de aparelhos<small>Aparelhos testados</small></span><span class="chev">›</span></a>'+
+      '<a class="menu-item" href="#galeria" data-menu><span class="menu-ico roxo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg></span><span class="txt">Trabalhos recentes<small>Serviços reais da WS</small></span><span class="chev">›</span></a>'+
+      '<a class="menu-item" href="#avaliacoes" data-menu><span class="menu-ico ambar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></span><span class="txt">Avaliações<small>O que os clientes dizem</small></span><span class="chev">›</span></a>'+
+      '</div></div>'+
+      '<div class="menu-grupo"><h3>Falar com a WS</h3><div class="menu-lista">'+
+      '<a class="menu-item" href="#mensagem" data-menu><span class="menu-ico verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="txt">Mensagem direta<small>Resposta no horário comercial</small></span><span class="chev">›</span></a>'+
+      '<a class="menu-item" href="#cantinho" data-menu><span class="menu-ico rosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span><span class="txt">Cantinho da Luna<small>Dicas e novidades</small></span><span class="chev">›</span></a>'+
+      '</div></div>'+
+      '<div class="menu-rodape"><button type="button" id="menuInstalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>Instalar app</button>' +
+      '<button type="button" class="sair" id="menuSair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Sair</button></div>';
     const sair=$("menuSair");
     if(sair)sair.addEventListener("click",()=>{fecharMenu();$("btnSair").click();});
   }else{
     box.innerHTML=
-      '<div class="menu-cliente glass"><b>Olá!</b><small>Entre para acompanhar seus serviços, garantias e pontos.</small></div>'+
-      '<div class="menu-links">'+
-      '<a href="#area-cliente" data-menu>👤 Área do cliente</a>'+
-      '<button type="button" id="menuEntrar">Entrar</button>'+
-      '<button type="button" id="menuCadastrar">✨ Criar conta</button>'+
-      '<a href="../agendamento/" data-menu data-agendar="menu">📅 Agendar atendimento</a>'+
-      '<a href="#loja" data-menu>🛍️ Loja de aparelhos</a>'+
-      '<a href="#galeria" data-menu>📷 Trabalhos recentes</a>'+
-      '<a href="#avaliacoes" data-menu>⭐ Avaliações</a>'+
-      '<a href="#mensagem" data-menu>💬 Mensagem direta</a>'+
-      '<a href="#servicos" data-menu>🔧 Serviços</a>'+
-      '<a href="#cantinho" data-menu>🌙 Cantinho da Luna</a>'+
-      '<a href="https://wa.me/'+WHATS_WS+'?text='+encodeURIComponent("Olá, WS Soluções! Quero um atendimento.")+'" target="_blank" rel="noopener" data-menu>💬 WhatsApp</a>'+
-      '<button type="button" id="menuInstalar">📲 Instalar app</button>'+
-      '</div>';
+      '<div class="menu-hero"><span class="ola">Bem-vindo</span><b>Olá!</b>' +
+      '<small>Entre para acompanhar seus serviços, garantias e pontos.</small>' +
+      '<div class="menu-hero-botoes"><button type="button" class="entrar" id="menuEntrar">Entrar</button>' +
+      '<button type="button" class="criar" id="menuCadastrar">Criar conta</button></div></div>' +
+      '<div class="menu-acoes">' +
+      '<a class="menu-acao agendar" href="#agendar" data-menu data-agendar="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Agendar<small>Escolha o melhor horário</small></a>' +
+      '<a class="menu-acao whats" href="https://wa.me/'+WHATS_WS+'" target="_blank" rel="noopener" data-menu><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>WhatsApp<small>Falar agora</small></a>' +
+      '</div>'+
+      '<div class="menu-grupo"><h3>Explorar</h3><div class="menu-lista">'+
+      '<a class="menu-item" href="#servicos" data-menu><span class="menu-ico "><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg></span><span class="txt">Serviços<small>Tudo que a WS faz por você</small></span><span class="chev">›</span></a>'+
+      '<a class="menu-item" href="#loja" data-menu><span class="menu-ico verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.5 13h-11z"/><path d="M8.5 11V6a3.5 3.5 0 0 1 7 0v5"/></svg></span><span class="txt">Loja de aparelhos<small>Aparelhos testados</small></span><span class="chev">›</span></a>'+
+      '<a class="menu-item" href="#galeria" data-menu><span class="menu-ico roxo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/></svg></span><span class="txt">Trabalhos recentes<small>Serviços reais da WS</small></span><span class="chev">›</span></a>'+
+      '<a class="menu-item" href="#avaliacoes" data-menu><span class="menu-ico ambar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8z"/></svg></span><span class="txt">Avaliações<small>O que os clientes dizem</small></span><span class="chev">›</span></a>'+
+      '</div></div>'+
+      '<div class="menu-grupo"><h3>Falar com a WS</h3><div class="menu-lista">'+
+      '<a class="menu-item" href="#mensagem" data-menu><span class="menu-ico verde"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span class="txt">Mensagem direta<small>Resposta no horário comercial</small></span><span class="chev">›</span></a>'+
+      '<a class="menu-item" href="#cantinho" data-menu><span class="menu-ico rosa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/></svg></span><span class="txt">Cantinho da Luna<small>Dicas e novidades</small></span><span class="chev">›</span></a>'+
+      '</div></div>'+
+      '<div class="menu-rodape"><button type="button" id="menuInstalar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18.5h2"/></svg>Instalar app da WS</button></div>';
     const entrar=$("menuEntrar"), cadastrar=$("menuCadastrar");
     if(entrar)entrar.addEventListener("click",()=>{fecharMenu();trocarTab(true);location.hash="area-cliente";});
     if(cadastrar)cadastrar.addEventListener("click",()=>{fecharMenu();trocarTab(false);location.hash="area-cliente";});
@@ -1363,13 +1532,6 @@ aplicarRota();
   });
   var g=document.getElementById("googleConteudo");
   if(g)new MutationObserver(function(){conferir(regras[2]);}).observe(g,{childList:true,subtree:true,characterData:true});
-  function marcar(){
-    var h=(location.hash||"#inicio").slice(1);
-    document.querySelectorAll(".appnav a[data-nav]").forEach(function(a){
-      a.classList.toggle("ativo",a.getAttribute("data-nav")===h||(h===""&&a.getAttribute("data-nav")==="inicio"));
-    });
-  }
-  window.addEventListener("hashchange",marcar);marcar();
 })();
 </script>
 </body>
